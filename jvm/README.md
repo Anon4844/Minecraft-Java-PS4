@@ -44,6 +44,18 @@ Le JDK 21 (Temurin, checksum SHA-256 vérifié contre Adoptium) est dans `tools/
 
 Ce script ne produit pas de PKG et ne prépare rien pour une console.
 
+## Launcher PS4 de test (ShadPS4 uniquement)
+
+`launcher_ps4/build_launcher.sh` compile un ELF PS4 qui contient l'interpréteur et `Hello.class` (embarqué dans `launcher_ps4/hello_class_data.h`). Le launcher parse la classe, exécute son `main` et affiche :
+
+```
+launcher: classe embarquee de 685 octets
+Bonjour 5
+launcher: fin normale
+```
+
+Ce launcher ne lance pas Minecraft. Il prouve seulement que la chaîne (parseur, interpréteur, build PS4, émulateur) fonctionne de bout en bout. Le code de sortie 133 de ShadPS4 est le même que pour le test précédent.
+
 ## Ce qui n'est pas fait
 
 - Aucun build pour PS4, aucun PKG, aucun lancement sur console. Ces étapes demandent un système modifié, que je ne prépare pas.
