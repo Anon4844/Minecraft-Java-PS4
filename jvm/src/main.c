@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include "classfile.h"
 
-#define CP_MAX      1024
+#define CP_MAX      8192
 #define FIELD_MAX   128
 #define METHOD_MAX  256
 #define ATTR_MAX    2048

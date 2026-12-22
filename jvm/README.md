@@ -7,8 +7,9 @@
 ```bash
 cd jvm
 gcc -std=c99 -Wall -Wextra -Werror -pedantic -o build/classtool src/classfile.c src/main.c
-gcc -std=c99 -Wall -Wextra -Werror -pedantic -o build/interp src/classfile.c src/interp.c tests/interp_main.c
+gcc -std=c99 -Wall -Wextra -Werror -pedantic -o build/interp src/classfile.c src/jimage.c src/interp.c tests/interp_main.c
 bash tests/run_tests.sh
+bash tests/jdk_expected_check.sh              # programmes utilisant des classes du JDK
 ./build/interp tests/classes/Hello.class      # affiche "Bonjour 5"
 ```
 
@@ -26,17 +27,18 @@ Le JDK 21 (Temurin, checksum SHA-256 vérifié contre Adoptium) est dans `tools/
 ## Structure
 
 - `src/classfile.h` / `src/classfile.c` : parseur de l'en-tête, de la constant pool, des champs, des méthodes et de l'attribut `Code`. Aucune allocation dynamique, bornes vérifiées.
-- `src/interp.h` / `src/interp.c` : interpréteur minimal. Il exécute `main` et émule en C les appels de bibliothèque utilisés par `Hello` (`System.out`, `StringBuilder`, `println`). Aucune classe du JDK n'est chargée.
+- `src/interp.h` / `src/interp.c` : interpréteur minimal. Il exécute `main` et le bytecode des classes chargées à la demande par un chargeur fourni par l'appelant. `System.out`, `StringBuilder`, `println` et quelques méthodes (surtout natives) sont émulés en C : liste en tête de fichier et dans la table `stubs`.
+- `src/jimage.h` / `src/jimage.c` : lecture des classes du JDK dans `lib/modules`. `tests/interp_main.c` branche ce lecteur sur l'interpréteur (autre image possible avec la variable `JVM_MODULES`).
 - `src/main.c` : outil qui affiche le contenu d'un `.class`.
 - `tests/` : fichiers de test et suite automatique.
 
 ## Limites connues
 
-- L'interpréteur exécute une seule classe utilisateur (branchements, `int`, `int[]`, champs, objets, exceptions courantes). Il ne gère ni `long`, `float` ou `double`, ni les autres tableaux, ni `switch`, ni l'héritage, ni les interfaces.
+- L'interpréteur gère l'héritage, les interfaces et les classes du module `java.base`, mais seule une partie des opcodes et des méthodes natives. Pas de `switch`, pas de tableaux `long`, `short`, `float` ou `double`, et presque aucun calcul sur `long`, `float` et `double`. `ArrStr` (`append(char)`) et `LongDouble` ne s'exécutent donc pas encore.
+- Sans chargeur (cas du launcher PS4), seules la classe principale et des versions réduites d'`Object` et `String` existent : pas d'exceptions.
 - Avec un JDK 9 ou plus sans `--release 8`, la concaténation de chaînes passe par `invokedynamic`, non géré.
-- Pas de ramasse-miettes : nombre fixe d'objets par exécution.
+- Pas de ramasse-miettes : nombre fixe d'objets par exécution (limites dans `src/interp.h`).
 - L'état est statique, donc l'interpréteur n'est pas réentrant.
-- Les chaînes sont en « modified UTF-8 » : les caractères hors du plan de base sortent mal.
 
 ## Test ELF PS4 dans ShadPS4 (émulateur uniquement)
 
