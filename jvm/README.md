@@ -1,0 +1,44 @@
+# jvm : runtime Java minimal en C
+
+État : **prototype PC**. Il contient un parseur de `.class` et un interpréteur minimal, testés sur PC avec le JDK 21 local. Rien n'a été compilé pour la PS4, et rien n'est prêt à être installé sur une console.
+
+## Build et tests (PC)
+
+```bash
+cd jvm
+gcc -std=c99 -Wall -Wextra -Werror -pedantic -o build/classtool src/classfile.c src/main.c
+gcc -std=c99 -Wall -Wextra -Werror -pedantic -o build/interp src/classfile.c src/interp.c tests/interp_main.c
+bash tests/run_tests.sh
+./build/interp tests/classes/Hello.class      # affiche "Bonjour 5"
+```
+
+`tests/run_tests.sh` compile le parseur et des programmes Java de test avec le JDK local, puis vérifie les champs et méthodes lus face à `javap`.
+
+## JDK local (confiné dans ce dossier)
+
+Le JDK 21 (Temurin, checksum SHA-256 vérifié contre Adoptium) est dans `tools/jdk21/`. Il n'est pas installé sur le système.
+
+```bash
+./tools/jdk21/bin/javac --release 8 -d tests/classes tests/java/Hello.java
+./tools/jdk21/bin/java -cp tests/classes Hello      # référence
+```
+
+## Structure
+
+- `src/classfile.h` / `src/classfile.c` : parseur de l'en-tête, de la constant pool, des champs, des méthodes et de l'attribut `Code`. Aucune allocation dynamique, bornes vérifiées.
+- `src/interp.h` / `src/interp.c` : interpréteur minimal. Il exécute `main` et émule en C les appels de bibliothèque utilisés par `Hello` (`System.out`, `StringBuilder`, `println`). Aucune classe du JDK n'est chargée.
+- `src/main.c` : outil qui affiche le contenu d'un `.class`.
+- `tests/` : fichiers de test et suite automatique.
+
+## Limites connues
+
+- L'interpréteur ne gère ni branchements (`if`, `goto`), ni division, ni tableaux, ni champs, ni objets utilisateur, ni exceptions, ni `long`, `float` ou `double`.
+- Avec un JDK 9 ou plus sans `--release 8`, la concaténation de chaînes passe par `invokedynamic`, non géré.
+- Pas de ramasse-miettes : nombre fixe d'objets par exécution.
+- L'état est statique, donc l'interpréteur n'est pas réentrant.
+- Les chaînes sont en « modified UTF-8 » : les caractères hors du plan de base sortent mal.
+
+## Ce qui n'est pas fait
+
+- Aucun build pour PS4, aucun PKG, aucun lancement sur console. Ces étapes demandent un système modifié, que je ne prépare pas.
+- Minecraft Java n'est pas exécutable : il faudrait une JVM complète, un rendu OpenGL 3.3 et OpenAL, voir `../matrice_symboles_ps4_jvm.md`.
