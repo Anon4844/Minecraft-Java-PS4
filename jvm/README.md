@@ -38,6 +38,12 @@ Le JDK 21 (Temurin, checksum SHA-256 vérifié contre Adoptium) est dans `tools/
 - L'état est statique, donc l'interpréteur n'est pas réentrant.
 - Les chaînes sont en « modified UTF-8 » : les caractères hors du plan de base sortent mal.
 
+## Test ELF PS4 dans ShadPS4 (émulateur uniquement)
+
+`tests/ps4/build_and_run_shadps4.sh` compile `tests/ps4/hello_ps4.c` avec la toolchain OpenOrbis et clang (tous deux dans `tools/`), crée un `eboot.bin` non signé avec `create-fself`, puis le lance dans ShadPS4. La sortie `hello from ELF PS4 test` est bien produite. ShadPS4 se termine ensuite avec un code 133 (trap) côté émulateur, ce qui n'est pas dû au programme de test.
+
+Ce script ne produit pas de PKG et ne prépare rien pour une console.
+
 ## Ce qui n'est pas fait
 
 - Aucun build pour PS4, aucun PKG, aucun lancement sur console. Ces étapes demandent un système modifié, que je ne prépare pas.
