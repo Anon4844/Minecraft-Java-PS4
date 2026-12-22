@@ -32,7 +32,7 @@ Le JDK 21 (Temurin, checksum SHA-256 vérifié contre Adoptium) est dans `tools/
 
 ## Limites connues
 
-- L'interpréteur ne gère ni branchements (`if`, `goto`), ni division, ni tableaux, ni champs, ni objets utilisateur, ni exceptions, ni `long`, `float` ou `double`.
+- L'interpréteur exécute une seule classe utilisateur (branchements, `int`, `int[]`, champs, objets, exceptions courantes). Il ne gère ni `long`, `float` ou `double`, ni les autres tableaux, ni `switch`, ni l'héritage, ni les interfaces.
 - Avec un JDK 9 ou plus sans `--release 8`, la concaténation de chaînes passe par `invokedynamic`, non géré.
 - Pas de ramasse-miettes : nombre fixe d'objets par exécution.
 - L'état est statique, donc l'interpréteur n'est pas réentrant.
