@@ -1,0 +1,13 @@
+# Outils tiers et binaires téléchargés (non versionnés)
+jvm/tools/
+# Sorties de build et fichiers générés
+jvm/build/
+jvm/tests/classes/
+jvm/tests/classes_gen/
+*.o
+*.elf
+*.zip
+*.tar
+*.tar.gz
+*.tar.xz
+*.AppImage
