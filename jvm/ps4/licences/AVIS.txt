@@ -1,0 +1,59 @@
+Atelier Minecraft PS4 : composants tiers présents dans le paquet (PKG) et leurs licences
+========================================================================================
+
+Code de ce projet et scripts de construction : https://github.com/Anon4844/Minecraft-Java-PS4
+Licence de ce code : GPL version 2 ou, à votre choix, toute version ultérieure (OpenJDK-GPL-2.0.txt).
+Les textes de licence cités sont dans ce dossier. Le paquet ne contient aucun fichier de Minecraft.
+Aucun de ces composants n'est garanti par ses auteurs ni par ce projet.
+
+JAVA
+- OpenJDK et HotSpot, liés dans les programmes, modifiés pour la PS4.
+  Licence : GPL version 2 ; certaines parties avec l'exception « Classpath ».
+  Textes : OpenJDK-GPL-2.0.txt, OpenJDK-ASSEMBLY_EXCEPTION.txt, OpenJDK8-tiers.txt, OpenJDK17-21-25-tiers.txt.
+  Sources (portage BSD) :
+    Java 8  : https://github.com/battleblow/jdk8u   35c9244216e1f31d5003da17f145d66e960331b2
+    Java 17 : https://github.com/battleblow/jdk17u  4393b4c31a406bdf46aea1c092c1828846a5b962
+    Java 21 : https://github.com/battleblow/jdk21u  610b994c8dcb1957f6732c1ea64734d1f544a61e
+    Java 25 : https://github.com/battleblow/jdk25u  65a3a1146cfc1b2e927a365874305d7bead02e74
+  Nos modifications : dossiers ps4/hotspot* et ps4/jdk*_ps4.c du dépôt.
+- Classes Java d'Eclipse Temurin 8.0.514, 17.0.21.1, 21.0.13.1 et 25.0.5.1 (dont zipfs.jar et nashorn.jar).
+  Licence : GPL version 2 avec exception « Classpath ».
+  Sources : https://github.com/adoptium/jdk8u, jdk17u, jdk21u, jdk25u
+- Courbes elliptiques « sunec » (Java 8). Licence : LGPL 2.1 ou ultérieure (LGPL-2.1.txt). Sources : avec OpenJDK 8.
+- zlib 1.3.2 (copie d'OpenJDK). Licence zlib (zlib.txt).
+- fdlibm (copie d'OpenJDK). Copyright Sun Microsystems ; utilisation libre si l'avis des sources est conservé.
+
+BIBLIOTHÈQUES
+- Mbed TLS 3.6.8 (HTTPS, SHA-1, SHA-256). Double licence Apache-2.0 ou GPL-2.0-or-later ; pris ici sous
+  GPL version 2 ou ultérieure (OpenJDK-GPL-2.0.txt). https://github.com/Mbed-TLS/mbedtls
+- TweetNaCl 20140427 (signature Ed25519 des mises à jour), non modifié. Domaine public.
+  Daniel J. Bernstein et coauteurs. https://tweetnacl.cr.yp.to
+- libwebp (4fa2191). BSD-3-Clause (libwebp.txt). https://github.com/webmproject/libwebp
+- stb (2186693). MIT ou domaine public (stb.txt). https://github.com/nothings/stb
+- LWJGL 2.9.4 et 3.2.2, modifiés. BSD-3-Clause (LWJGL.txt). https://github.com/LWJGL/lwjgl et /lwjgl3
+- dyncall (copie de LWJGL). ISC (LWJGL.txt). https://dyncall.org
+- Mesa 26.3.0-devel (c93afff). MIT principalement, en-têtes Khronos Apache-2.0 (Mesa.txt).
+  https://github.com/CyreneLauncher/mesa-orbis
+- orbis-compat (6922a7b). MIT, un en-tête BSD-3-Clause (Mesa.txt). https://github.com/orbis-ports/orbis-compat
+- musl (via OpenOrbis). MIT (musl.txt). https://github.com/OpenOrbis/musl
+- libc++ et libc++abi (via OpenOrbis). Apache-2.0 avec exception LLVM (LLVM.txt).
+  https://github.com/llvm/llvm-project
+
+OPENORBIS (https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain, GPL-3.0, GPL-3.0.txt)
+- Édition de liens et objet de démarrage crt1.o (issu de musl, MIT).
+- sce_module/libc.prx et sce_module/libSceFios2.prx : modules vides construits par OpenOrbis
+  (sources : src/modules/libc et src/modules/libSceFios2). Ce ne sont pas des fichiers de Sony.
+- sce_sys/about/right.sprx : écran d'information, par IDC (sources : src/modules/right).
+
+DONNÉES
+- Certificats racines de Mozilla. MPL 2.0 (MPL-2.0.txt). https://wiki.mozilla.org/CA
+- Police Source Sans Pro Semibold, Adobe. SIL Open Font License 1.1 (polices.txt).
+  https://github.com/adobe-fonts/source-sans
+- Police DejaVu Sans Mono. Licence Bitstream Vera et DejaVu (polices.txt). https://dejavu-fonts.github.io
+
+VARIANTE D'ESSAI SEULEMENT (absente du paquet publié)
+- wolfSSL 5.9.6 et wolfSSH 1.6.0 (HTTPS et atelier SSH des essais). GPL version 3 ou ultérieure, incompatible avec
+  HotSpot (GPL version 2 seulement) : cette variante ne se distribue pas. Le paquet publié se construit avec PUBLIC=1.
+  https://github.com/wolfSSL/wolfssl et https://github.com/wolfSSL/wolfssh
+
+GnmScale n'est pas inclus : c'est un greffon indépendant que chacun installe lui-même.

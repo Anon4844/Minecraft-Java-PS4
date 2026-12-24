@@ -1,0 +1,46 @@
+# Crée un monde plat, puis marche, regarde, ouvre l'inventaire et la pause
+attendre menu
+attendre 4500
+viser 640 354
+attendre 600
+appui croix
+attendre 4500
+viser 877 592
+attendre 600
+appui croix
+attendre 4500
+viser 640 580
+attendre 900
+appui croix
+attendre 2400
+viser 877 329
+attendre 900
+appui croix
+attendre 1800
+dire creation
+attendre 900
+viser 399 666
+attendre 900
+appui croix
+attendre jeu
+dire entree
+attendre 15000
+clavier 61
+attendre 1500
+dire monde
+attendre 1500
+droite 60 0 1000
+gauche 0 -100 3000
+attendre 1500
+dire marche
+attendre 900
+clavier 61
+appui triangle
+attendre 4500
+dire inventaire
+attendre 1500
+appui rond
+attendre 3000
+appui options
+attendre 4500
+dire pause

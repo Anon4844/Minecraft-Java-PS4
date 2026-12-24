@@ -1,0 +1,40 @@
+# menu : clavier, lettres, accents, effacer ; Entrée passe en « partie » ; sprint puis discussion
+attendre menu
+appui pave
+attendre 500
+appui croix 80
+appui droite 80
+appui croix 80
+appui l2 80
+appui croix 80
+appui l2 80
+appui carre 80
+appui bas 80
+appui bas 80
+appui droite 80
+appui droite 80
+appui droite 80
+appui droite 80
+appui droite 80
+appui croix 80
+attendre 500
+dire clavier
+attendre 2000
+appui r2
+attendre jeu
+attendre 500
+dire partie
+appui l3
+gauche 0 -100 1000
+dire sprint
+appui rond
+gauche 0 -100 500
+attendre 1000
+dire arret
+appui pave
+attendre menu
+attendre 800
+dire discussion
+attendre 2000
+appui rond
+attendre 30000

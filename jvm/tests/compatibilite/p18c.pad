@@ -1,0 +1,32 @@
+# 1.18 et plus
+attendre menu
+attendre 30000
+viser 640 354
+attendre 600
+appui croix
+attendre 3000
+dire creation
+viser 354 666
+attendre 600
+appui croix
+attendre jeu
+dire monde
+attendre 12000
+appui pave
+attendre 1500
+appui croix 90
+appui droite 90
+appui croix 90
+appui triangle 90
+appui bas 90
+appui croix 90
+dire mesure
+attendre 9000
+appui r2
+attendre 1500
+dire fini
+attendre 5000
+appui options
+attendre 1500
+dire pause
+fin

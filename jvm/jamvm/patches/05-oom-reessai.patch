@@ -1,0 +1,19 @@
+diff --git a/src/alloc.c b/src/alloc.c
+index d8e7e2a..0873878 100644
+--- a/src/alloc.c
++++ b/src/alloc.c
+@@ -2042,6 +2042,14 @@ void *gcMalloc(int len) {
+                    OOM in each thread, but if we're this low on memory I
+                    doubt it'll make much difference.  */
+ 
++                /* L'état reste ici jusqu'au prochain échec, même bien après : la place
++                   a pu revenir entre-temps. On fait le ménage avant de renoncer. */
++                largest = gc0(FALSE, TRUE);
++                if(n <= largest) {
++                    state = gc;
++                    break;
++                }
++
+                 if(verbosegc)
+                     jam_printf("<GC: completely out of heap space"
+                                " - throwing prepared OutOfMemoryError>\n");

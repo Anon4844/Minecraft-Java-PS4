@@ -1,0 +1,4 @@
+-Xms32m
+-Xmx512m
+-Djava.class.path=/app0/classes
+Memoire

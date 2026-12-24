@@ -1,0 +1,21 @@
+# Écran partagé 1.8.9, joueur 1 : crée un monde en plein écran, joue, puis quitte
+attendre menu
+attendre 12000
+viser 640 354
+attendre 600
+appui croix
+attendre 3000
+viser 877 592
+attendre 600
+appui croix
+attendre 2500
+dire creation
+viser 399 666
+attendre 600
+appui croix
+attendre jeu
+dire monde
+attendre 17000
+droite 40 0 6000
+dire fini
+fin

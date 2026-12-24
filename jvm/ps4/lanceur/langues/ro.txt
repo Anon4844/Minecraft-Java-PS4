@@ -1,0 +1,295 @@
+Instanță nouă
+Moduri Modrinth
+Moduri instalate
+Modpack-uri Modrinth
+Opțiunile instanței
+Setări
+Descărcări
+Relevanță
+Recente
+Toate
+Optimizare
+Utilitare
+Biblioteci
+Aventură
+Tehnologie
+Magie
+Decorațiuni
+Generarea lumii
+Creaturi
+Echipament
+Hrană
+Depozitare
+Mecanici
+Gestionare
+Transport
+Misiuni
+Ușoare
+Multiplayer
+De toate
+Dificile
+Luptă
+Versiunea %.60s, recomandată
+Versiunea %.60s
+Fără moduri
+Jocul original
+Alege o versiune Minecraft și un încărcător de moduri
+Modpack-uri
+Colecții de moduri gata de jucat, de pe Modrinth
+Joacă
+Descarcă ce lipsește și pornește jocul.
+Adaugă moduri
+Caută pe Modrinth moduri pentru această versiune și încărcător.
+Vezi modurile instanței, dezactivează-le sau reactivează-le.
+Ecran împărțit: da
+Ecran împărțit: nu
+Doi pe aceeași consolă: după încărcarea lumii, jucătorul 2 pornește controlerul și apasă Cruce.
+Șterge instanța
+Șterge instanța, lumile, modurile și setările ei.
+Plugin GoldHEN pentru upscaling și cadre intermediare.
+Actualizare
+Noile versiuni ale launcherului.
+Pregătire
+Instalare
+Ștergere
+Încărcare
+Memorie insuficientă
+Instanță ștearsă
+Eșec
+Niciun mod instalat
+Niciun rezultat
+Modpack instalat: gata de joc
+Instanță creată
+Mod instalat, cu ce îi trebuie
+Mod eliminat
+Activat: se aplică la următoarea pornire a aplicației
+Dezactivat: se aplică la următoarea pornire a aplicației
+Modrinth nu recunoaște fișierul: fără pagină
+Această instanță nu are încărcător de moduri
+Instanțele mele
+Actualizarea %s e gata  ·  OPTIONS
+Actualizarea %s e în curs  ·  OPTIONS
+Actualizare %s disponibilă  ·  OPTIONS
+%d instanță
+%d instanțe
+Încă nicio instanță: creează una sau alege un modpack.
+fără moduri
+Moduri
+Opțiuni
+Creează
+Vezi
+Netestată
+Nu merge
+Medie
+Bună
+Excelentă
+%s, %d FPS
+Copiază PKG-ul în /data/pkg sau pe un stick USB.
+Instalează-l cu Package Installer din GoldHEN.
+Deschide o dată aplicația GnmScale.
+Neinstalat
+Instalat, activ pentru Minecraft
+Instalat, oprit
+Există deja un PKG GnmScale în /data/pkg: treci la pasul 2.
+Niciun PKG GnmScale în /data/pkg.
+plugins.ini nu poate fi citit sau e neașteptat: launcherul nu îl atinge.
+Linia e în [default]: o încarcă toate aplicațiile. Launcherul nu modifică secțiunea.
+Pentru Minecraft
+Schimbarea se aplică la următoarea pornire a aplicației.
+Reglajele fine se fac în aplicația GnmScale. Pluginurile trebuie activate în GoldHEN.
+Compatibilitatea cu acest launcher nu e încă verificată.
+GnmScale, al dezvoltatorului său; proiect independent, neinclus în launcher.
+Versiune instalată: %s
+Nicio actualizare disponibilă.
+Versiune propusă: %s
+De descărcat: %.1f MB
+Se descarcă: %.1f din %.1f MB
+Gata: se aplică la următoarea pornire.
+Versiunea nu a pornit: s-a revenit la cea veche.
+Instalează automat
+Nimic de afișat.
+Lansată la %s
+Compatibilitate măsurată pe PS4, fără moduri adăugate:
+Neîncercată pe PS4: poate să nu pornească.
+Cel mai folosit pentru moduri de la 1.7 la 1.20.1.
+Succesorul Forge, des întâlnit din 1.20.2.
+Încărcător ușor, des întâlnit din 1.14.
+Apropiat de Fabric, merge cu majoritatea modurilor sale.
+Minecraft simplu. Nu se pot adăuga moduri.
+Instalat
+Oprit
+descărcări
+de %s
+Categorie: %s
+Sortare: %s
+Niciun mod în această instanță.
+Instalează
+Dezactivează
+Reactivează
+%.1f MB
+%ld KB
+Instalat, oprit
+%s descărcări  ·  %s urmăritori  ·  actualizat la %s
+%s descărcări
+Descriere
+Detalii
+Galerie (%d)
+Galerie
+Compatibilitate PS4
+Modpack netestat
+Mod netestat
+Doar jocul: %s
+Versiune propusă
+Pentru instanța ta
+Versiuni neprimite: verifică rețeaua.
+Nicio versiune pentru launcher.
+Nicio versiune compatibilă.
+Instalarea creează o instanță nouă.
+Dependențe obligatorii
+Niciuna
+Necunoscute
+și încă %d
+Fără descriere.
+Imagine indisponibilă
+Se încarcă imaginea…
+Proiectul nu are imagini în galerie.
+Încărcătoare
+Rulează pe
+Categorii
+Licență
+Publicat
+Actualizat
+Urmăritori
+Nespecificat
+Pagina nu a putut fi încărcată.
+Se încarcă pagina…
+Verifică conexiunea consolei, întoarce-te și încearcă din nou.
+Pagina %d
+Pasul 1 din 2: versiunea
+Pasul 2 din 2: încărcătorul pentru %s
+Versiunea %s
+Alege
+Confirmă
+Anulează
+Schimbă
+Repornește
+Automat
+Verifică
+Înapoi
+Oprește
+Activează
+Verifică din nou
+Imagine
+Elimină
+Mărește
+Filă
+Derulează
+Caută
+Instalate
+Pagină
+Salt
+Detalii
+Caută un modpack
+Caută un mod
+spațiu
+Scrie
+Șterge
+Închide
+%d fișiere din %d
+%.0f / %.0f MB
+Actualizarea %s e gata
+Elimini „%s”?
+Ștergi „%s”?
+Repornești acum? Altfel se aplică la următoarea pornire.
+Fișierul se șterge din instanță. Modurile cerute de el rămân.
+Lumile, modurile și setările se șterg de pe consolă. Definitiv.
+Mai târziu
+Șterge
+Limbă
+Limba launcherului și a instanțelor noi.
+Automată (limba consolei)
+Limba actuală: %s
+nu se poate scrie: %s
+lipsește %s
+fișier stricat: %.140s
+refuzat (%d): %.140s
+eșec: %.80s: %.80s
+anulat
+catalog ilizibil: %s
+Lista resurselor
+lista resurselor e ilizibilă
+Fabric %s negăsit pentru Minecraft %s
+nume de instanță gol
+instanță refuzată: %s
+instanță negăsită: %s
+nu e un dosar de instanță: %s
+nu e o instanță: %s
+ștergere incompletă: %s
+prea multe componente
+componentă refuzată: %s
+%s %s cere Minecraft %s
+lipsește indexul resurselor
+instanță ilizibilă: %s
+Catalog
+Minecraft %s cere un Java mai nou decât al consolei
+componente incomplete
+Minecraft și bibliotecile
+Sunete, limbi și texturi
+Setări PS4
+prea multe biblioteci
+Gata
+Eșec
+această instanță nu are încărcător de moduri
+mod refuzat
+nicio versiune pentru Minecraft %s și %s
+fișier de mod refuzat
+Se caută modul
+Activ
+Oprit: jocul îl ignoră
+nu se poate elimina %s
+nu se poate modifica %s
+nu se poate scrie: %s (%d)
+Se caută modpack-ul
+modpack refuzat
+modpack-ul nu are fișier pentru versiunile noastre
+modpack ilizibil
+modpack fără listă
+încărcător nesuportat: %s
+modpack-ul cere Minecraft %s
+fișier refuzat în modpack: %s
+Modurile din modpack
+Setările modpack-ului
+modpack stricat
+Toate drepturile rezervate
+Client și server
+Doar client
+Client (server opțional)
+Doar server
+Server (client opțional)
+Client sau server
+%s cere OpenGL 4.5: problemă cunoscută pe PS4.
+%s %s, care cere OpenGL 4.5: problemă cunoscută pe PS4.
+Conține
+Cere
+proiect refuzat
+criptare indisponibilă
+%s negăsit
+socket: %d
+%s nu răspunde (%d)
+%s: conexiune securizată refuzată (%d %.80s)
+adresă refuzată
+%s: răspuns întrerupt
+%s: transfer întrerupt
+răspuns %d de la %.120s
+Versiunea actuală nu e încă confirmată: încearcă din nou.
+Spațiu insuficient: trebuie %lld MB.
+Nu se poate scrie: verifică spațiul liber al consolei.
+Descărcare întreruptă sau fișier stricat. Nimic nu s-a schimbat.
+GnmScale nu este instalat.
+plugins.ini nu poate fi citit sau e neașteptat: nu a fost atins.
+Memorie insuficientă.
+Copia de siguranță a eșuat: plugins.ini nu a fost atins.
+Nu se poate scrie (disc plin?): plugins.ini nu a fost atins.
+Jucătorul 2: pornește controlerul și apasă Cruce
+Jucătorul 2: aproape gata...
+Jucătorul 2: lumea nu a putut fi deschisă

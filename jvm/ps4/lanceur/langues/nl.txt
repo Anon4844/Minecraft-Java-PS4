@@ -1,0 +1,295 @@
+Nieuwe instantie
+Modrinth-mods
+Geïnstalleerde mods
+Modrinth-modpacks
+Instantieopties
+Instellingen
+Downloads
+Relevantie
+Recent
+Alle
+Optimalisatie
+Hulpmiddelen
+Bibliotheken
+Avontuur
+Technologie
+Magie
+Decoratie
+Wereldgeneratie
+Wezens
+Uitrusting
+Voedsel
+Opslag
+Spelmechanieken
+Beheer
+Vervoer
+Quests
+Lichtgewicht
+Multiplayer
+Van alles wat
+Uitdagend
+Gevechten
+Versie %.60s, aanbevolen
+Versie %.60s
+Zonder mods
+Het originele spel
+Kies een Minecraft-versie en een modloader
+Modpacks
+Speelklare modverzamelingen op Modrinth
+Spelen
+Downloadt wat ontbreekt en start het spel.
+Mods toevoegen
+Zoek op Modrinth mods voor deze versie en loader.
+Bekijk de mods van deze instantie en zet ze uit of aan.
+Gedeeld scherm: aan
+Gedeeld scherm: uit
+Met twee op één console: is de wereld geladen, dan zet speler 2 de controller aan en drukt op Kruisje.
+Instantie verwijderen
+Wist de instantie met werelden, mods en instellingen.
+GoldHEN-plugin voor opschalen en tussenbeelden.
+Update
+Nieuwe versies van de launcher.
+Voorbereiden
+Installeren
+Verwijderen
+Laden
+Geen geheugen meer
+Instantie verwijderd
+Mislukt
+Geen mods geïnstalleerd
+Geen resultaten
+Modpack geïnstalleerd: klaar om te spelen
+Instantie gemaakt
+Mod geïnstalleerd, met wat hij nodig heeft
+Mod verwijderd
+Aan: geldt bij de volgende start van de app
+Uit: geldt bij de volgende start van de app
+Modrinth herkent dit bestand niet: geen pagina
+Deze instantie heeft geen modloader
+Mijn instanties
+Update %s klaar  ·  OPTIONS
+Update %s bezig  ·  OPTIONS
+Update %s beschikbaar  ·  OPTIONS
+%d instantie
+%d instanties
+Nog geen instanties: maak er een of kies een modpack.
+zonder mods
+Mods
+Opties
+Maken
+Bekijken
+Niet getest
+Werkt niet
+Matig
+Goed
+Uitstekend
+%s, %d fps
+Kopieer de PKG naar /data/pkg of naar een USB-stick.
+Installeer hem met de Package Installer van GoldHEN.
+Open de app GnmScale één keer.
+Niet geïnstalleerd
+Geïnstalleerd, aan voor Minecraft
+Geïnstalleerd, uit
+Er staat al een GnmScale-PKG in /data/pkg: ga naar stap 2.
+Geen GnmScale-PKG gevonden in /data/pkg.
+plugins.ini is onleesbaar of onverwacht: de launcher blijft ervan af.
+De regel staat in [default]: elke app laadt hem. De launcher wijzigt dat deel niet.
+Voor Minecraft
+De wijziging geldt bij de volgende start van de app.
+Fijnafstelling doe je in de app GnmScale. Plugins moeten aanstaan in GoldHEN.
+Compatibiliteit met deze launcher nog niet gecontroleerd.
+GnmScale, van de eigen ontwikkelaar; een los project, niet meegeleverd met deze launcher.
+Geïnstalleerde versie: %s
+Geen update beschikbaar.
+Beschikbare versie: %s
+Te downloaden: %.1f MB
+Downloaden: %.1f van %.1f MB
+Klaar: wordt bij de volgende start toegepast.
+Deze versie startte niet: de vorige is teruggezet.
+Automatisch installeren
+Niets te tonen.
+Uitgebracht op %s
+Op PS4 gemeten compatibiliteit, zonder extra mods:
+Nog niet op PS4 geprobeerd: start misschien niet.
+Het meest gebruikt voor mods van versie 1.7 tot 1.20.1.
+De opvolger van Forge, gangbaar vanaf 1.20.2.
+Lichte loader, gangbaar vanaf 1.14.
+Lijkt op Fabric en draait de meeste mods ervan.
+Gewoon Minecraft. Mods toevoegen kan niet.
+Geïnstalleerd
+Uit
+downloads
+door %s
+Categorie: %s
+Sorteren: %s
+Geen mods in deze instantie.
+Installeren
+Uitzetten
+Aanzetten
+%.1f MB
+%ld KB
+Geïnstalleerd, uit
+%s downloads  ·  %s volgers  ·  bijgewerkt op %s
+%s downloads
+Beschrijving
+Details
+Galerij (%d)
+Galerij
+PS4-compatibiliteit
+Modpack niet getest
+Mod niet getest
+Alleen het spel: %s
+Aangeboden versie
+Voor je instantie
+Versies niet ontvangen: controleer het netwerk.
+Geen versie voor deze launcher.
+Geen compatibele versie.
+Installeren maakt een nieuwe instantie.
+Vereiste afhankelijkheden
+Geen
+Onbekend
+en nog %d
+Geen beschrijving.
+Afbeelding niet beschikbaar
+Afbeelding laden…
+Dit project heeft geen afbeeldingen in zijn galerij.
+Loaders
+Werkt op
+Categorieën
+Licentie
+Gepubliceerd
+Bijgewerkt
+Volgers
+Niet opgegeven
+De pagina kon niet worden geladen.
+Pagina laden…
+Controleer de verbinding van de console, ga terug en probeer opnieuw.
+Pagina %d
+Stap 1 van 2: de versie
+Stap 2 van 2: de modloader voor %s
+Versie %s
+Kiezen
+Bevestigen
+Annuleren
+Wisselen
+Herstarten
+Automatisch
+Controleren
+Terug
+Uitzetten
+Aanzetten
+Opnieuw controleren
+Afbeelding
+Verwijderen
+Vergroten
+Tabblad
+Scrollen
+Zoeken
+Geïnstalleerd
+Pagina
+Springen
+Info
+Modpack zoeken
+Mod zoeken
+spatie
+Typen
+Wissen
+Sluiten
+%d van %d bestanden
+%.0f / %.0f MB
+Update %s klaar
+“%s” verwijderen?
+“%s” verwijderen?
+Nu herstarten? Anders wordt hij bij de volgende start toegepast.
+Het bestand wordt uit de instantie gewist. De vereiste mods blijven staan.
+Werelden, mods en instellingen worden van de console gewist. Definitief.
+Later
+Verwijderen
+Taal
+De taal van de launcher en van nieuwe instanties.
+Automatisch (taal van de console)
+Huidige taal: %s
+kan niet schrijven: %s
+%s ontbreekt
+beschadigd bestand: %.140s
+geweigerd (%d): %.140s
+mislukt: %.80s: %.80s
+geannuleerd
+onleesbare catalogus: %s
+Lijst met bronnen
+onleesbare lijst met bronnen
+Fabric %s niet gevonden voor Minecraft %s
+lege instantienaam
+instantie geweigerd: %s
+instantie niet gevonden: %s
+geen instantiemap: %s
+geen instantie: %s
+onvolledig verwijderd: %s
+te veel onderdelen
+onderdeel geweigerd: %s
+%s %s vereist Minecraft %s
+bronnenindex ontbreekt
+onleesbare instantie: %s
+Catalogus
+Minecraft %s vereist een nieuwere Java dan die van de console
+onvolledige onderdelen
+Minecraft en bibliotheken
+Geluiden, talen en texturen
+PS4-instellingen
+te veel bibliotheken
+Klaar
+Mislukt
+deze instantie heeft geen modloader
+mod geweigerd
+geen versie voor Minecraft %s en %s
+modbestand geweigerd
+Mod zoeken
+Aan
+Uit: het spel negeert hem
+kan %s niet verwijderen
+kan %s niet wijzigen
+kan niet schrijven: %s (%d)
+Modpack zoeken
+modpack geweigerd
+dit modpack heeft geen bestand voor onze versies
+onleesbaar modpack
+modpack zonder lijst
+loader niet ondersteund: %s
+dit modpack vereist Minecraft %s
+bestand in modpack geweigerd: %s
+Mods van het modpack
+Instellingen van het modpack
+beschadigd modpack
+Alle rechten voorbehouden
+Client en server
+Alleen client
+Client (server optioneel)
+Alleen server
+Server (client optioneel)
+Client of server
+%s vereist OpenGL 4.5: bekend probleem op PS4.
+%s %s, dat OpenGL 4.5 vereist: bekend probleem op PS4.
+Bevat
+Vereist
+project geweigerd
+versleuteling niet beschikbaar
+%s niet gevonden
+socket: %d
+%s reageert niet (%d)
+%s: beveiligde verbinding geweigerd (%d %.80s)
+adres geweigerd
+%s: antwoord onderbroken
+%s: overdracht afgebroken
+antwoord %d van %.120s
+De huidige versie is nog niet bevestigd: probeer opnieuw.
+Niet genoeg vrije ruimte: %lld MB nodig.
+Kan niet schrijven: controleer de vrije ruimte van de console.
+Download onderbroken of bestand beschadigd. Er is niets gewijzigd.
+GnmScale is niet geïnstalleerd.
+plugins.ini is onleesbaar of onverwacht: niet aangeraakt.
+Geen geheugen meer.
+Back-up mislukt: plugins.ini is niet aangeraakt.
+Kan niet schrijven (schijf vol?): plugins.ini is niet aangeraakt.
+Speler 2: zet je controller aan en druk op Kruisje
+Speler 2: bijna klaar...
+Speler 2: de wereld kon niet worden geopend

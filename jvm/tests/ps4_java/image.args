@@ -1,0 +1,5 @@
+-Xms32m
+-Xmx128m
+-Djava.class.path=/app0/classes
+Image
+600

@@ -1,0 +1,295 @@
+Neue Instanz
+Modrinth-Mods
+Installierte Mods
+Modrinth-Modpacks
+Instanzoptionen
+Einstellungen
+Downloads
+Relevanz
+Neueste
+Alle
+Optimierung
+Werkzeuge
+Bibliotheken
+Abenteuer
+Technik
+Magie
+Dekoration
+Weltgenerierung
+Kreaturen
+Ausrüstung
+Nahrung
+Lagerung
+Spielmechanik
+Verwaltung
+Transport
+Quests
+Leichtgewichtig
+Mehrspieler
+Bunt gemischt
+Anspruchsvoll
+Kampf
+Version %.60s, empfohlen
+Version %.60s
+Ohne Mods
+Das Originalspiel
+Minecraft-Version und Mod-Loader wählen
+Modpacks
+Spielfertige Mod-Sammlungen auf Modrinth
+Spielen
+Lädt Fehlendes herunter und startet das Spiel.
+Mods hinzufügen
+Auf Modrinth Mods für diese Version und diesen Loader suchen.
+Mods dieser Instanz ansehen, aus- oder wieder einschalten.
+Geteilter Bildschirm: an
+Geteilter Bildschirm: aus
+Zu zweit an einer Konsole: Ist die Welt geladen, schaltet Spieler 2 den Controller ein und drückt Kreuz.
+Instanz löschen
+Löscht die Instanz mit Welten, Mods und Einstellungen.
+GoldHEN-Plugin für Hochskalierung und Zwischenbilder.
+Update
+Neue Versionen des Launchers.
+Vorbereiten
+Installieren
+Löschen
+Laden
+Kein Speicher mehr
+Instanz gelöscht
+Fehlgeschlagen
+Keine Mods installiert
+Keine Ergebnisse
+Modpack installiert: spielbereit
+Instanz erstellt
+Mod samt Abhängigkeiten installiert
+Mod entfernt
+Aktiviert: gilt ab dem nächsten App-Start
+Deaktiviert: gilt ab dem nächsten App-Start
+Modrinth kennt diese Datei nicht: keine Infoseite
+Diese Instanz hat keinen Mod-Loader
+Meine Instanzen
+Update %s bereit  ·  OPTIONS
+Update %s läuft  ·  OPTIONS
+Update %s verfügbar  ·  OPTIONS
+%d Instanz
+%d Instanzen
+Noch keine Instanz: Erstelle eine oder wähle ein Modpack.
+ohne Mods
+Mods
+Optionen
+Erstellen
+Ansehen
+Ungetestet
+Läuft nicht
+Mäßig
+Gut
+Sehr gut
+%s, %d FPS
+Kopiere das PKG nach /data/pkg oder auf einen USB-Stick.
+Installiere es mit dem Package Installer von GoldHEN.
+Öffne die App GnmScale einmal.
+Nicht installiert
+Installiert, für Minecraft aktiv
+Installiert, aus
+In /data/pkg liegt schon ein GnmScale-PKG: weiter mit Schritt 2.
+Kein GnmScale-PKG in /data/pkg gefunden.
+plugins.ini ist unlesbar oder unerwartet: Der Launcher lässt sie unberührt.
+Die Zeile steht in [default]: Alle Apps laden es. Der Launcher ändert diesen Abschnitt nicht.
+Für Minecraft
+Die Änderung gilt ab dem nächsten App-Start.
+Feineinstellungen erfolgen in der App GnmScale. Plugins müssen in GoldHEN aktiviert sein.
+Kompatibilität mit diesem Launcher noch nicht geprüft.
+GnmScale stammt von seinem Entwickler; ein eigenes Projekt, nicht im Launcher enthalten.
+Installierte Version: %s
+Kein Update verfügbar.
+Verfügbare Version: %s
+Download: %.1f MB
+Wird geladen: %.1f von %.1f MB
+Bereit: wird beim nächsten Start eingesetzt.
+Diese Version startete nicht: Die alte wurde wiederhergestellt.
+Automatisch installieren
+Hier gibt es nichts.
+Erschienen am %s
+Auf PS4 gemessene Kompatibilität, ohne Mods:
+Noch nicht auf PS4 getestet: startet vielleicht nicht.
+Am weitesten verbreitet für Mods der Versionen 1.7 bis 1.20.1.
+Nachfolger von Forge, üblich ab 1.20.2.
+Schlanker Loader, üblich ab 1.14.
+Ähnlich wie Fabric, nutzt die meisten seiner Mods.
+Minecraft pur. Mods können nicht hinzugefügt werden.
+Installiert
+Aus
+Downloads
+von %s
+Kategorie: %s
+Sortierung: %s
+Keine Mods in dieser Instanz.
+Installieren
+Ausschalten
+Einschalten
+%.1f MB
+%ld KB
+Installiert, aus
+%s Downloads  ·  %s Follower  ·  aktualisiert am %s
+%s Downloads
+Beschreibung
+Details
+Galerie (%d)
+Galerie
+PS4-Kompatibilität
+Modpack ungetestet
+Mod ungetestet
+Spiel allein: %s
+Angebotene Version
+Für deine Instanz
+Versionen nicht empfangen: Netzwerk prüfen.
+Keine Version für diesen Launcher.
+Keine passende Version.
+Die Installation erstellt eine neue Instanz.
+Erforderliche Abhängigkeiten
+Keine
+Unbekannt
+und %d weitere
+Keine Beschreibung.
+Bild nicht verfügbar
+Bild wird geladen…
+Die Galerie dieses Projekts ist leer.
+Loader
+Läuft auf
+Kategorien
+Lizenz
+Erschienen
+Aktualisiert
+Follower
+Keine Angabe
+Die Seite konnte nicht geladen werden.
+Seite wird geladen…
+Prüfe die Verbindung der Konsole, geh zurück und versuch es erneut.
+Seite %d
+Schritt 1 von 2: die Version
+Schritt 2 von 2: der Mod-Loader für %s
+Version %s
+Wählen
+Bestätigen
+Abbrechen
+Wechseln
+Neu starten
+Automatik
+Prüfen
+Zurück
+Ausschalten
+Einschalten
+Erneut prüfen
+Bild
+Entfernen
+Vergrößern
+Tab
+Blättern
+Suchen
+Installierte
+Seite
+Springen
+Infos
+Modpack suchen
+Mod suchen
+Leer
+Schreiben
+Löschen
+Schließen
+%d von %d Dateien
+%.0f / %.0f MB
+Update %s bereit
+„%s“ entfernen?
+„%s“ löschen?
+Jetzt neu starten? Sonst wird es beim nächsten Start eingesetzt.
+Die Datei wird aus der Instanz gelöscht. Benötigte Mods bleiben erhalten.
+Welten, Mods und Einstellungen werden von der Konsole gelöscht. Endgültig.
+Später
+Löschen
+Sprache
+Die Sprache des Launchers und neuer Instanzen.
+Automatisch (Konsolensprache)
+Aktuelle Sprache: %s
+Schreiben nicht möglich: %s
+%s fehlt
+beschädigte Datei: %.140s
+abgelehnt (%d): %.140s
+Fehler: %.80s: %.80s
+abgebrochen
+Katalog unlesbar: %s
+Ressourcenliste
+Ressourcenliste unlesbar
+Fabric %s für Minecraft %s nicht gefunden
+leerer Instanzname
+Instanz abgelehnt: %s
+Instanz nicht gefunden: %s
+kein Instanzordner: %s
+keine Instanz: %s
+unvollständig gelöscht: %s
+zu viele Komponenten
+Komponente abgelehnt: %s
+%s %s benötigt Minecraft %s
+Ressourcenindex fehlt
+Instanz unlesbar: %s
+Katalog
+Minecraft %s braucht ein neueres Java als das der Konsole
+unvollständige Komponenten
+Minecraft und Bibliotheken
+Klänge, Sprachen und Texturen
+PS4-Einstellungen
+zu viele Bibliotheken
+Fertig
+Fehlgeschlagen
+diese Instanz hat keinen Mod-Loader
+Mod abgelehnt
+keine Version für Minecraft %s und %s
+Mod-Datei abgelehnt
+Mod wird gesucht
+An
+Aus: Das Spiel ignoriert ihn
+%s kann nicht entfernt werden
+%s kann nicht geändert werden
+Schreiben nicht möglich: %s (%d)
+Modpack wird gesucht
+Modpack abgelehnt
+dieses Modpack hat keine Datei für unsere Versionen
+Modpack unlesbar
+Modpack ohne Liste
+Loader nicht unterstützt: %s
+dieses Modpack benötigt Minecraft %s
+Datei im Modpack abgelehnt: %s
+Mods des Modpacks
+Modpack-Einstellungen
+Modpack beschädigt
+Alle Rechte vorbehalten
+Client und Server
+Nur Client
+Client (Server optional)
+Nur Server
+Server (Client optional)
+Client oder Server
+%s benötigt OpenGL 4.5: bekanntes Problem auf PS4.
+%s %s, das OpenGL 4.5 benötigt: bekanntes Problem auf PS4.
+Enthält
+Benötigt
+Projekt abgelehnt
+Verschlüsselung nicht verfügbar
+%s nicht gefunden
+Socket: %d
+%s antwortet nicht (%d)
+%s: sichere Verbindung abgelehnt (%d %.80s)
+Adresse abgelehnt
+%s: Antwort unterbrochen
+%s: Übertragung abgebrochen
+Antwort %d von %.120s
+Die aktuelle Version ist noch nicht bestätigt: erneut versuchen.
+Nicht genug freier Platz: %lld MB nötig.
+Schreiben nicht möglich: freien Speicher der Konsole prüfen.
+Download unterbrochen oder Datei beschädigt. Nichts wurde geändert.
+GnmScale ist nicht installiert.
+plugins.ini ist unlesbar oder unerwartet: nicht angerührt.
+Kein Speicher mehr.
+Sicherungskopie fehlgeschlagen: plugins.ini nicht angerührt.
+Schreiben nicht möglich (Speicher voll?): plugins.ini nicht angerührt.
+Spieler 2: Schalte deinen Controller ein und drücke Kreuz
+Spieler 2: gleich bereit...
+Spieler 2: Die Welt konnte nicht geöffnet werden

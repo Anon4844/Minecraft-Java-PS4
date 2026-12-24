@@ -1,0 +1,295 @@
+Nowa instancja
+Mody z Modrinth
+Zainstalowane mody
+Paczki modów z Modrinth
+Opcje instancji
+Ustawienia
+Pobrania
+Trafność
+Najnowsze
+Wszystkie
+Optymalizacja
+Narzędzia
+Biblioteki
+Przygoda
+Technologia
+Magia
+Dekoracje
+Generowanie świata
+Stworzenia
+Wyposażenie
+Jedzenie
+Magazynowanie
+Mechaniki
+Zarządzanie
+Transport
+Zadania
+Lekkie
+Wieloosobowe
+Wszystkiego po trochu
+Trudne
+Walka
+Wersja %.60s, zalecana
+Wersja %.60s
+Bez modów
+Oryginalna gra
+Wybierz wersję Minecrafta i loader modów
+Paczki modów
+Gotowe do gry zestawy modów z Modrinth
+Graj
+Pobiera brakujące pliki i uruchamia grę.
+Dodaj mody
+Szukaj na Modrinth modów do tej wersji i loadera.
+Zobacz mody tej instancji, wyłącz je lub włącz ponownie.
+Podzielony ekran: tak
+Podzielony ekran: nie
+Dwóch graczy na jednej konsoli: po wczytaniu świata gracz 2 włącza kontroler i naciska Krzyżyk.
+Usuń instancję
+Usuwa instancję, jej światy, mody i ustawienia.
+Wtyczka GoldHEN do skalowania i klatek pośrednich.
+Aktualizacja
+Nowe wersje launchera.
+Przygotowanie
+Instalowanie
+Usuwanie
+Wczytywanie
+Brak pamięci
+Instancja usunięta
+Niepowodzenie
+Brak zainstalowanych modów
+Brak wyników
+Paczka zainstalowana: gotowe do gry
+Instancja utworzona
+Mod zainstalowany wraz z wymaganymi
+Mod usunięty
+Włączono: zadziała po ponownym uruchomieniu aplikacji
+Wyłączono: zadziała po ponownym uruchomieniu aplikacji
+Modrinth nie rozpoznaje tego pliku: brak strony
+Ta instancja nie ma loadera modów
+Moje instancje
+Aktualizacja %s gotowa  ·  OPTIONS
+Aktualizacja %s trwa  ·  OPTIONS
+Aktualizacja %s dostępna  ·  OPTIONS
+Instancje: %d
+Instancje: %d
+Nie ma jeszcze instancji: utwórz ją lub wybierz paczkę modów.
+bez modów
+Mody
+Opcje
+Utwórz
+Zobacz
+Nietestowana
+Nie działa
+Średnia
+Dobra
+Świetna
+%s, %d kl./s
+Skopiuj jego PKG do /data/pkg lub na pendrive.
+Zainstaluj go przez Package Installer w GoldHEN.
+Uruchom raz aplikację GnmScale.
+Niezainstalowany
+Zainstalowany, włączony dla Minecrafta
+Zainstalowany, wyłączony
+PKG GnmScale jest już w /data/pkg: przejdź do kroku 2.
+Nie znaleziono PKG GnmScale w /data/pkg.
+plugins.ini jest nieczytelny lub nietypowy: launcher go nie rusza.
+Wpis jest w [default]: ładują go wszystkie aplikacje. Launcher nie zmienia tej sekcji.
+Dla Minecrafta
+Zmiana zadziała po ponownym uruchomieniu aplikacji.
+Dokładne ustawienia są w aplikacji GnmScale. Wtyczki muszą być włączone w GoldHEN.
+Zgodność z tym launcherem jeszcze niesprawdzona.
+GnmScale od jego twórcy; osobny projekt, niedołączony do tego launchera.
+Zainstalowana wersja: %s
+Brak dostępnych aktualizacji.
+Dostępna wersja: %s
+Do pobrania: %.1f MB
+Pobieranie: %.1f z %.1f MB
+Gotowa: zostanie wgrana przy następnym uruchomieniu.
+Ta wersja się nie uruchomiła: przywrócono poprzednią.
+Instaluj automatycznie
+Nie ma nic do pokazania.
+Wydana %s
+Zgodność sprawdzona na PS4, bez dodanych modów:
+Jeszcze nietestowana na PS4: może się nie uruchomić.
+Najczęściej używany dla modów do wersji od 1.7 do 1.20.1.
+Następca Forge, popularny od 1.20.2.
+Lekki loader, popularny od 1.14.
+Podobny do Fabric, obsługuje większość jego modów.
+Czysty Minecraft. Nie da się dodać modów.
+Zainstalowany
+Wyłączony
+pobrań
+od %s
+Kategoria: %s
+Sortuj: %s
+Brak modów w tej instancji.
+Zainstaluj
+Wyłącz
+Włącz
+%.1f MB
+%ld KB
+Zainstalowany, wyłączony
+%s pobrań  ·  %s obserwujących  ·  aktualizacja %s
+%s pobrań
+Opis
+Szczegóły
+Galeria (%d)
+Galeria
+Zgodność z PS4
+Paczka nietestowana
+Mod nietestowany
+Sama gra: %s
+Proponowana wersja
+Dla twojej instancji
+Nie otrzymano wersji: sprawdź sieć.
+Brak wersji dla tego launchera.
+Brak zgodnej wersji.
+Instalacja utworzy nową instancję.
+Wymagane zależności
+Brak
+Nieznane
+i jeszcze %d
+Brak opisu.
+Obraz niedostępny
+Wczytywanie obrazu…
+Ten projekt nie ma obrazów w galerii.
+Loadery
+Działa po
+Kategorie
+Licencja
+Opublikowano
+Zaktualizowano
+Obserwujący
+Nie podano
+Nie udało się wczytać strony.
+Wczytywanie strony…
+Sprawdź połączenie konsoli, wróć i spróbuj ponownie.
+Strona %d
+Krok 1 z 2: wersja
+Krok 2 z 2: loader modów dla %s
+Wersja %s
+Wybierz
+Zatwierdź
+Anuluj
+Zmień
+Uruchom ponownie
+Automat
+Sprawdź
+Wstecz
+Wyłącz
+Włącz
+Sprawdź ponownie
+Obraz
+Usuń
+Powiększ
+Karta
+Przewiń
+Szukaj
+Zainstalowane
+Strona
+Skocz
+Opis
+Szukaj paczki modów
+Szukaj moda
+spacja
+Pisz
+Kasuj
+Zamknij
+Pliki: %d z %d
+%.0f / %.0f MB
+Aktualizacja %s gotowa
+Usunąć „%s”?
+Usunąć „%s”?
+Uruchomić ponownie teraz? Inaczej wejdzie przy następnym uruchomieniu.
+Plik zostanie usunięty z instancji. Wymagane przez niego mody zostaną.
+Światy, mody i ustawienia zostaną usunięte z konsoli. Tego nie da się cofnąć.
+Później
+Usuń
+Język
+Język launchera i nowych instancji.
+Automatycznie (język konsoli)
+Obecny język: %s
+nie można zapisać: %s
+brak %s
+uszkodzony plik: %.140s
+odmowa (%d): %.140s
+błąd: %.80s: %.80s
+anulowano
+nieczytelny katalog: %s
+Lista zasobów
+nieczytelna lista zasobów
+Nie znaleziono Fabric %s dla Minecrafta %s
+pusta nazwa instancji
+odrzucona instancja: %s
+nie znaleziono instancji: %s
+to nie folder instancji: %s
+to nie instancja: %s
+niepełne usunięcie: %s
+za dużo składników
+odrzucony składnik: %s
+%s %s wymaga Minecrafta %s
+brak indeksu zasobów
+nieczytelna instancja: %s
+Katalog
+Minecraft %s wymaga nowszej Javy niż ta na konsoli
+niepełne składniki
+Minecraft i biblioteki
+Dźwięki, języki i tekstury
+Ustawienia PS4
+za dużo bibliotek
+Gotowe
+Niepowodzenie
+ta instancja nie ma loadera modów
+mod odrzucony
+brak wersji dla Minecrafta %s i %s
+odrzucony plik moda
+Szukanie moda
+Włączony
+Wyłączony: gra go pomija
+nie można usunąć %s
+nie można zmienić %s
+nie można zapisać: %s (%d)
+Szukanie paczki modów
+paczka odrzucona
+ta paczka nie ma pliku dla naszych wersji
+nieczytelna paczka
+paczka bez listy
+nieobsługiwany loader: %s
+ta paczka wymaga Minecrafta %s
+odrzucony plik w paczce: %s
+Mody z paczki
+Ustawienia paczki
+uszkodzona paczka
+Wszelkie prawa zastrzeżone
+Klient i serwer
+Tylko klient
+Klient (serwer opcjonalny)
+Tylko serwer
+Serwer (klient opcjonalny)
+Klient lub serwer
+%s wymaga OpenGL 4.5: znany problem na PS4.
+%s %s, który wymaga OpenGL 4.5: znany problem na PS4.
+Zawiera
+Wymaga
+projekt odrzucony
+szyfrowanie niedostępne
+nie znaleziono %s
+socket: %d
+%s nie odpowiada (%d)
+%s: odrzucono bezpieczne połączenie (%d %.80s)
+adres odrzucony
+%s: przerwana odpowiedź
+%s: przerwany transfer
+odpowiedź %d z %.120s
+Obecna wersja nie jest jeszcze potwierdzona: spróbuj ponownie.
+Za mało miejsca: potrzeba %lld MB.
+Nie można zapisać: sprawdź wolne miejsce na konsoli.
+Przerwane pobieranie lub uszkodzony plik. Nic nie zmieniono.
+GnmScale nie jest zainstalowany.
+plugins.ini jest nieczytelny lub nietypowy: nie został zmieniony.
+Brak pamięci.
+Kopia zapasowa nieudana: plugins.ini nie został zmieniony.
+Nie można zapisać (pełny dysk?): plugins.ini nie został zmieniony.
+Gracz 2: włącz kontroler i naciśnij Krzyżyk
+Gracz 2: już prawie...
+Gracz 2: nie udało się otworzyć świata

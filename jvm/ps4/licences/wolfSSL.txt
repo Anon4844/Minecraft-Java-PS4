@@ -1,0 +1,72 @@
+===== wolfSSL =====
+The wolfSSL, Inc. software (“wolfSSL Software”) to which this text is appended
+is made available under the GNU General Public License version 3 (“GPLv3”) with
+the following exception:  When this wolfSSL Software is combined with the
+software listed below (“Exception Software”), licensee may elect to license
+this wolfSSL Software under the GNU General Public License version 2 (“GPLv2”)
+instead of GPLv3.
+
+Exception Software:
+
+MariaDB Server
+
+MariaDB Client Libraries
+
+OpenVPN-NL
+
+Fetchmail
+
+OpenVPN
+
+SWUpdate
+
+RPCS3
+
+VDE - Virtual Distributed Ethernet
+
+U-Boot (from Cisco Systems, Inc. only)
+
+
+For our users who cannot use wolfSSL under GPLv3, a commercial license to
+wolfSSL and wolfCrypt is available.
+
+Please contact wolfSSL Inc. directly at:
+
+Email: licensing@wolfssl.com
+Phone: +1 425 245-8247
+
+More information can be found on the wolfSSL website at www.wolfssl.com.
+
+
+ * Copyright (C) 2006-2026 wolfSSL Inc.
+ *
+ * This file is part of wolfSSL.
+ *
+ * wolfSSL is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * wolfSSL is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1335, USA
+ */
+===== wolfSSH =====
+
+wolfSSH is either licensed for use under the GPLv3 or a standard commercial
+license. For our users who cannot use wolfSSH under GPLv3, a commercial license
+to wolfSSH is available.
+
+Please contact wolfSSL Inc. directly at:
+
+Email: licensing@wolfssl.com
+Phone: +1 425 245-8247
+
+More information can be found on the wolfSSL website at www.wolfssl.com.
+
+Texte de la GPL version 3 : GPL-3.0.txt

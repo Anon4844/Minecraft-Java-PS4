@@ -1,0 +1,68 @@
+# Sources natives du JDK 17 (tools/jdk17u-bsd/src) liées dans l'exécutable.
+# libjava, libfdlibm et vérification
+java.base/share/native/libfdlibm/*.c
+java.base/share/native/libjava/*.c
+java.base/unix/native/libjava/Console_md.c
+java.base/unix/native/libjava/FileDescriptor_md.c
+java.base/unix/native/libjava/FileOutputStream_md.c
+java.base/unix/native/libjava/ProcessEnvironment_md.c
+java.base/unix/native/libjava/TimeZone_md.c
+java.base/unix/native/libjava/UnixFileSystem_md.c
+java.base/unix/native/libjava/VM_md.c
+java.base/unix/native/libjava/canonicalize_md.c
+java.base/unix/native/libjava/io_util_md.c
+java.base/unix/native/libjava/java_props_md.c
+java.base/unix/native/libjava/jni_util_md.c
+java.base/share/native/libverify/check_code.c
+# libjimage (modules)
+java.base/share/native/libjimage/*.cpp
+java.base/unix/native/libjimage/osSupport_unix.cpp
+# libzip
+java.base/share/native/libzip/*.c
+java.base/share/native/libzip/zlib/*.c
+# libnet (NetworkInterface, DefaultProxySelector, ResolverConfiguration, portconfig : jdk_ps4.c)
+java.base/share/native/libnet/*.c
+java.base/bsd/native/libnet/bsd_close.c
+java.base/unix/native/libnet/Inet4AddressImpl.c
+java.base/unix/native/libnet/Inet6AddressImpl.c
+java.base/unix/native/libnet/InetAddressImplFactory.c
+java.base/unix/native/libnet/PlainDatagramSocketImpl.c
+java.base/unix/native/libnet/PlainSocketImpl.c
+java.base/unix/native/libnet/SdpSupport.c
+java.base/unix/native/libnet/SocketImpl.c
+java.base/unix/native/libnet/SocketInputStream.c
+java.base/unix/native/libnet/SocketOutputStream.c
+java.base/unix/native/libnet/net_util_md.c
+# libnio
+java.base/share/native/libnio/nio_util.c
+java.base/share/native/libnio/ch/NativeSocketAddress.c
+java.base/unix/native/libnio/MappedMemoryUtils.c
+java.base/unix/native/libnio/ch/DatagramChannelImpl.c
+java.base/unix/native/libnio/ch/DatagramDispatcher.c
+java.base/unix/native/libnio/ch/FileChannelImpl.c
+java.base/unix/native/libnio/ch/FileDispatcherImpl.c
+java.base/unix/native/libnio/ch/FileKey.c
+java.base/unix/native/libnio/ch/IOUtil.c
+java.base/unix/native/libnio/ch/NativeThread.c
+java.base/unix/native/libnio/ch/Net.c
+java.base/unix/native/libnio/ch/PollSelectorImpl.c
+java.base/unix/native/libnio/ch/SocketDispatcher.c
+java.base/unix/native/libnio/ch/UnixDomainSockets.c
+java.base/unix/native/libnio/fs/UnixNativeDispatcher.c
+java.base/unix/native/libnio/fs/UnixCopyFile.c
+# libmanagement
+java.management/share/native/libmanagement/*.c
+jdk.management/share/native/libmanagement_ext/*.c
+# libawt sans écran : images et dessin Java2D dedans, sans mediaLib (Java a son repli)
+java.desktop/share/native/libawt/awt/image/awt_ImageRep.c
+java.desktop/share/native/libawt/awt/image/awt_parseImage.c
+java.desktop/share/native/libawt/awt/image/BufImgSurfaceData.c
+java.desktop/share/native/libawt/awt/image/DataBufferNative.c
+java.desktop/share/native/libawt/awt/image/dither.c
+java.desktop/share/native/libawt/awt/image/imageInitIDs.c
+java.desktop/share/native/libawt/awt/image/cvutils/*.c
+java.desktop/share/native/common/awt/debug/*.c
+java.desktop/share/native/libawt/java2d/*.c
+java.desktop/share/native/libawt/java2d/loops/*.c
+java.desktop/share/native/libawt/java2d/pipe/*.c
+java.desktop/unix/native/libawt/awt/initIDs.c

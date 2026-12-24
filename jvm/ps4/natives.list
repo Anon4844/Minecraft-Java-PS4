@@ -1,0 +1,80 @@
+# Sources natives du JDK 8 (tools/jdk8u-bsd/jdk/src) liées dans l'exécutable.
+# libjava et vérification
+share/native/common/check_code.c
+share/native/common/check_format.c
+share/native/common/check_version.c
+share/native/common/jdk_util.c
+share/native/common/jni_util.c
+share/native/java/io/*.c
+share/native/java/lang/*.c
+share/native/java/lang/reflect/*.c
+share/native/java/lang/fdlibm/src/*.c
+share/native/java/nio/Bits.c
+share/native/java/security/*.c
+share/native/java/util/TimeZone.c
+share/native/java/util/concurrent/atomic/*.c
+share/native/sun/misc/*.c
+share/native/sun/reflect/*.c
+solaris/native/common/*.c
+solaris/native/java/io/*.c
+solaris/native/java/lang/java_props_md.c
+solaris/native/java/lang/ProcessEnvironment_md.c
+solaris/native/java/util/TimeZone_md.c
+# libzip
+share/native/java/util/zip/*.c
+share/native/java/util/zip/zlib/*.c
+# libnet
+share/native/java/net/*.c
+solaris/native/java/net/bsd_close.c
+solaris/native/java/net/Inet4AddressImpl.c
+solaris/native/java/net/Inet6AddressImpl.c
+solaris/native/java/net/InetAddressImplFactory.c
+solaris/native/java/net/net_util_md.c
+# NetworkInterface.c : remplacé par jdk_ps4.c
+solaris/native/java/net/PlainDatagramSocketImpl.c
+solaris/native/java/net/PlainSocketImpl.c
+solaris/native/java/net/SocketInputStream.c
+solaris/native/java/net/SocketOutputStream.c
+# libnio
+solaris/native/java/nio/MappedByteBuffer.c
+solaris/native/sun/nio/ch/DatagramChannelImpl.c
+solaris/native/sun/nio/ch/DatagramDispatcher.c
+solaris/native/sun/nio/ch/FileChannelImpl.c
+solaris/native/sun/nio/ch/FileDispatcherImpl.c
+solaris/native/sun/nio/ch/FileKey.c
+solaris/native/sun/nio/ch/IOUtil.c
+solaris/native/sun/nio/ch/NativeThread.c
+solaris/native/sun/nio/ch/Net.c
+solaris/native/sun/nio/ch/PollArrayWrapper.c
+solaris/native/sun/nio/ch/ServerSocketChannelImpl.c
+solaris/native/sun/nio/ch/SocketChannelImpl.c
+solaris/native/sun/nio/ch/SocketDispatcher.c
+solaris/native/sun/nio/fs/UnixNativeDispatcher.c
+solaris/native/sun/nio/fs/UnixCopyFile.c
+# libmanagement
+share/native/sun/management/*.c
+solaris/native/sun/management/FileSystemImpl.c
+# libawt sans écran : images (BufferedImage, ImageIO) et dessin Java2D dedans.
+# Sans mediaLib (awt_ImagingLib, awt_Mlib) : Java a sa propre version de repli.
+share/native/sun/awt/image/awt_ImageRep.c
+share/native/sun/awt/image/awt_parseImage.c
+share/native/sun/awt/image/BufImgSurfaceData.c
+share/native/sun/awt/image/DataBufferNative.c
+share/native/sun/awt/image/dither.c
+share/native/sun/awt/image/imageInitIDs.c
+share/native/sun/awt/image/cvutils/img_globals.c
+share/native/sun/awt/debug/*.c
+share/native/sun/java2d/Disposer.c
+share/native/sun/java2d/SurfaceData.c
+share/native/sun/java2d/Trace.c
+share/native/sun/java2d/loops/*.c
+share/native/sun/java2d/pipe/BufferedMaskBlit.c
+share/native/sun/java2d/pipe/BufferedRenderPipe.c
+share/native/sun/java2d/pipe/Region.c
+share/native/sun/java2d/pipe/ShapeSpanIterator.c
+share/native/sun/java2d/pipe/SpanClipRenderer.c
+solaris/native/sun/awt/initIDs.c
+share/native/sun/awt/image/cvutils/img_colors.c
+# libsunec : courbes elliptiques, exigées par les serveurs HTTPS d'aujourd'hui (comptes, têtes des joueurs)
+share/native/sun/security/ec/ECC_JNI.cpp
+share/native/sun/security/ec/impl/*.c

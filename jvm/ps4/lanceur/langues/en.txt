@@ -1,0 +1,295 @@
+New instance
+Modrinth mods
+Installed mods
+Modrinth modpacks
+Instance options
+Settings
+Downloads
+Relevance
+Recent
+All
+Optimization
+Utility
+Libraries
+Adventure
+Technology
+Magic
+Decoration
+World generation
+Mobs
+Equipment
+Food
+Storage
+Game mechanics
+Management
+Transportation
+Quests
+Lightweight
+Multiplayer
+Kitchen sink
+Challenging
+Combat
+Version %.60s, recommended
+Version %.60s
+No mods
+The original game
+Pick a Minecraft version and a mod loader
+Modpacks
+Ready-to-play mod collections from Modrinth
+Play
+Downloads what is missing, then starts the game.
+Add mods
+Search Modrinth for mods made for this version and loader.
+See this instance's mods and turn them off or back on.
+Split screen: on
+Split screen: off
+Two players on one console: once the world is loaded, player 2 turns on their controller and presses Cross.
+Delete instance
+Erases the instance, its worlds, mods and settings.
+GoldHEN plugin for upscaling and frame generation.
+Update
+New versions of the launcher.
+Preparing
+Installing
+Deleting
+Loading
+Out of memory
+Instance deleted
+Failed
+No mods installed
+No results
+Modpack installed: ready to play
+Instance created
+Mod installed, with what it requires
+Mod removed
+Enabled: takes effect the next time the app starts
+Disabled: takes effect the next time the app starts
+Modrinth doesn't recognize this file: no info page
+This instance has no mod loader
+My instances
+Update %s ready  ·  OPTIONS
+Update %s in progress  ·  OPTIONS
+Update %s available  ·  OPTIONS
+%d instance
+%d instances
+No instances yet: create one, or pick a modpack.
+no mods
+Mods
+Options
+Create
+View
+Not tested
+Doesn't work
+Fair
+Good
+Excellent
+%s, %d fps
+Copy its PKG to /data/pkg, or to a USB drive.
+Install it with GoldHEN's Package Installer.
+Open the GnmScale app once.
+Not installed
+Installed, on for Minecraft
+Installed, off
+A GnmScale PKG is already in /data/pkg: go to step 2.
+No GnmScale PKG found in /data/pkg.
+plugins.ini is unreadable or unexpected: the launcher leaves it alone.
+Its line is in [default]: every app loads it. The launcher does not edit that section.
+For Minecraft
+The change takes effect the next time the app starts.
+Fine-tuning is done in the GnmScale app. Plugins must be enabled in GoldHEN.
+Compatibility with this launcher not verified yet.
+GnmScale, by its developer; an independent project, not included with this launcher.
+Installed version: %s
+No update available.
+Available version: %s
+To download: %.1f MB
+Downloading: %.1f of %.1f MB
+Ready: it will be applied at the next start.
+This version failed to start: the previous one was restored.
+Install automatically
+Nothing to show here.
+Released %s
+Compatibility measured on PS4, without added mods:
+Not tried on PS4 yet: it may not start.
+The most common choice for mods on versions 1.7 to 1.20.1.
+Forge's successor, common from 1.20.2 onward.
+Lightweight loader, common from 1.14 onward.
+Close to Fabric, and runs most of its mods.
+Plain Minecraft. No mods can be added.
+Installed
+Off
+downloads
+by %s
+Category: %s
+Sort: %s
+No mods in this instance.
+Install
+Turn off
+Turn on
+%.1f MB
+%ld KB
+Installed, off
+%s downloads  ·  %s followers  ·  updated %s
+%s downloads
+Description
+Details
+Gallery (%d)
+Gallery
+PS4 compatibility
+Modpack not tested
+Mod not tested
+Game alone: %s
+Offered version
+For your instance
+Versions not received: check the network.
+No version for this launcher.
+No compatible version.
+Installing it creates a new instance.
+Required dependencies
+None
+Unknown
+and %d more
+No description.
+Image unavailable
+Loading image…
+This project has no images in its gallery.
+Loaders
+Runs on
+Categories
+License
+Published
+Updated
+Followers
+Not specified
+The page could not be loaded.
+Loading page…
+Check the console's connection, then go back and try again.
+Page %d
+Step 1 of 2: the version
+Step 2 of 2: the mod loader for %s
+Version %s
+Choose
+Confirm
+Cancel
+Switch
+Restart
+Automatic
+Check
+Back
+Turn off
+Turn on
+Check again
+Image
+Remove
+Enlarge
+Tab
+Scroll
+Search
+Installed
+Page
+Jump
+Info
+Search for a modpack
+Search for a mod
+space
+Type
+Delete
+Close
+%d of %d files
+%.0f / %.0f MB
+Update %s ready
+Remove “%s”?
+Delete “%s”?
+Restart now? Otherwise it will be applied at the next start.
+Its file will be deleted from the instance. The mods it required stay.
+Its worlds, mods and settings will be erased from the console. This is permanent.
+Later
+Delete
+Language
+The language of the launcher and of new instances.
+Automatic (console language)
+Current language: %s
+cannot write: %s
+%s is missing
+damaged file: %.140s
+refused (%d): %.140s
+failed: %.80s: %.80s
+cancelled
+unreadable catalog: %s
+Asset list
+unreadable asset list
+Fabric %s not found for Minecraft %s
+empty instance name
+instance refused: %s
+instance not found: %s
+not an instance folder: %s
+not an instance: %s
+incomplete deletion: %s
+too many components
+component refused: %s
+%s %s requires Minecraft %s
+asset index missing
+unreadable instance: %s
+Catalog
+Minecraft %s needs a newer Java than the console has
+incomplete components
+Minecraft and its libraries
+Sounds, languages and textures
+PS4 settings
+too many libraries
+Ready
+Failed
+this instance has no mod loader
+mod refused
+no version for Minecraft %s and %s
+mod file refused
+Looking up the mod
+On
+Off: the game ignores it
+could not remove %s
+could not change %s
+cannot write: %s (%d)
+Looking up the modpack
+modpack refused
+this modpack has no file for our versions
+unreadable modpack
+modpack without a list
+unsupported loader: %s
+this modpack needs Minecraft %s
+file refused in the modpack: %s
+Modpack mods
+Modpack settings
+damaged modpack
+All rights reserved
+Client and server
+Client only
+Client (server optional)
+Server only
+Server (client optional)
+Client or server
+%s requires OpenGL 4.5: known issue on PS4.
+%s %s, which requires OpenGL 4.5: known issue on PS4.
+Contains
+Requires
+project refused
+encryption unavailable
+%s not found
+socket: %d
+%s is not responding (%d)
+%s: secure connection refused (%d %.80s)
+address refused
+%s: response interrupted
+%s: transfer cut off
+response %d from %.120s
+The current version is not confirmed yet: try again.
+Not enough free space: %lld MB needed.
+Cannot write: check the console's free space.
+Download interrupted or file damaged. Nothing was changed.
+GnmScale is not installed.
+plugins.ini is unreadable or unexpected: it was not touched.
+Out of memory.
+Backup copy failed: plugins.ini was not touched.
+Cannot write (disk full?): plugins.ini was not touched.
+Player 2: turn on your controller and press Cross
+Player 2: almost ready...
+Player 2: the world could not be opened

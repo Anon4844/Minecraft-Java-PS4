@@ -1,0 +1,5 @@
+-Xms6m
+-Xmx12m
+-Djava.class.path=/app0/classes
+Pression
+20

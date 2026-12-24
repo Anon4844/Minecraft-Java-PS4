@@ -1,0 +1,25 @@
+# 1.14 et 1.15
+attendre menu
+attendre 30000
+viser 640 354
+attendre 600
+appui croix
+attendre 3000
+viser 877 593
+attendre 600
+appui croix
+attendre 3000
+dire creation
+viser 480 684
+attendre 600
+appui croix
+attendre jeu
+dire monde
+attendre 12000
+dire mesure
+droite 40 0 20000
+dire fini
+appui options
+attendre 1500
+dire pause
+fin

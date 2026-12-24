@@ -1,0 +1,295 @@
+Új telepítés
+Modrinth modok
+Telepített modok
+Modrinth modcsomagok
+Telepítés beállításai
+Beállítások
+Letöltések
+Relevancia
+Legújabb
+Mind
+Optimalizálás
+Segédprogramok
+Könyvtárak
+Kaland
+Technológia
+Mágia
+Díszítés
+Világgenerálás
+Lények
+Felszerelés
+Étel
+Tárolás
+Játékmechanika
+Kezelés
+Közlekedés
+Küldetések
+Könnyű
+Többjátékos
+Mindenből egy kicsit
+Nehéz
+Harc
+%.60s verzió, ajánlott
+%.60s verzió
+Modok nélkül
+Az eredeti játék
+Válassz Minecraft-verziót és mod betöltőt
+Modcsomagok
+Játékra kész modgyűjtemények a Modrinthről
+Játék
+Letölti a hiányzókat, majd indítja a játékot.
+Modok hozzáadása
+Modok keresése a Modrinthen ehhez a verzióhoz és betöltőhöz.
+A telepítés modjai: ki- és bekapcsolás.
+Osztott képernyő: be
+Osztott képernyő: ki
+Ketten egy konzolon: ha betöltött a világ, a 2. játékos bekapcsolja a kontrollerét és megnyomja a Keresztet.
+Telepítés törlése
+Törli a telepítést, a világait, modjait és beállításait.
+GoldHEN bővítmény felskálázáshoz és köztes képkockákhoz.
+Frissítés
+A launcher új verziói.
+Előkészítés
+Telepítés
+Törlés
+Betöltés
+Elfogyott a memória
+Telepítés törölve
+Sikertelen
+Nincs telepített mod
+Nincs találat
+Modcsomag telepítve: játékra kész
+Telepítés létrehozva
+Mod telepítve a szükségesekkel
+Mod eltávolítva
+Bekapcsolva: az alkalmazás újraindítása után érvényes
+Kikapcsolva: az alkalmazás újraindítása után érvényes
+A Modrinth nem ismeri ezt a fájlt: nincs adatlap
+Ebben a telepítésben nincs mod betöltő
+Telepítéseim
+A(z) %s frissítés kész  ·  OPTIONS
+A(z) %s frissítés folyik  ·  OPTIONS
+A(z) %s frissítés elérhető  ·  OPTIONS
+%d telepítés
+%d telepítés
+Még nincs telepítés: hozz létre egyet, vagy válassz modcsomagot.
+modok nélkül
+Modok
+Opciók
+Létrehozás
+Megnyitás
+Nem tesztelt
+Nem működik
+Közepes
+Jó
+Kiváló
+%s, %d FPS
+Másold a PKG-t a /data/pkg mappába vagy USB-meghajtóra.
+Telepítsd a GoldHEN Package Installerével.
+Nyisd meg egyszer a GnmScale alkalmazást.
+Nincs telepítve
+Telepítve, Minecrafthoz bekapcsolva
+Telepítve, kikapcsolva
+Már van GnmScale PKG a /data/pkg mappában: jöhet a 2. lépés.
+Nincs GnmScale PKG a /data/pkg mappában.
+A plugins.ini olvashatatlan vagy szokatlan: a launcher nem nyúl hozzá.
+A sora a [default] részben van: minden alkalmazás betölti. A launcher ezt a részt nem módosítja.
+Minecrafthoz
+A változás az alkalmazás újraindítása után érvényes.
+A finombeállítás a GnmScale alkalmazásban történik. A bővítményeket a GoldHEN-ben engedélyezni kell.
+A kompatibilitás ezzel a launcherrel még nincs ellenőrizve.
+GnmScale a saját fejlesztőjétől; független projekt, a launcher nem tartalmazza.
+Telepített verzió: %s
+Nincs elérhető frissítés.
+Elérhető verzió: %s
+Letöltendő: %.1f MB
+Letöltés: %.1f / %.1f MB
+Kész: a következő indításkor lép életbe.
+Ez a verzió nem indult el: visszaállt az előző.
+Automatikus telepítés
+Nincs mit megjeleníteni.
+Megjelent: %s
+PS4-en mért kompatibilitás, hozzáadott modok nélkül:
+PS4-en még nem próbált: lehet, hogy nem indul.
+A legelterjedtebb az 1.7–1.20.1 verziók modjaihoz.
+A Forge utódja, 1.20.2-től elterjedt.
+Könnyű betöltő, 1.14-től elterjedt.
+A Fabrichoz hasonló, a legtöbb modját futtatja.
+Sima Minecraft. Modot nem lehet hozzáadni.
+Telepítve
+Kikapcsolva
+letöltés
+készítette: %s
+Kategória: %s
+Rendezés: %s
+Ebben a telepítésben nincs mod.
+Telepítés
+Kikapcsolás
+Bekapcsolás
+%.1f MB
+%ld KB
+Telepítve, kikapcsolva
+%s letöltés  ·  %s követő  ·  frissítve: %s
+%s letöltés
+Leírás
+Részletek
+Galéria (%d)
+Galéria
+PS4-kompatibilitás
+Nem tesztelt modcsomag
+Nem tesztelt mod
+Csak a játék: %s
+Kínált verzió
+A telepítésedhez
+Nem érkeztek verziók: ellenőrizd a hálózatot.
+Nincs verzió ehhez a launcherhez.
+Nincs kompatibilis verzió.
+A telepítés új példányt hoz létre.
+Kötelező függőségek
+Nincs
+Ismeretlen
+és még %d
+Nincs leírás.
+A kép nem elérhető
+Kép betöltése…
+A projekt galériájában nincs kép.
+Betöltők
+Hol fut
+Kategóriák
+Licenc
+Közzétéve
+Frissítve
+Követők
+Nincs megadva
+Az oldalt nem sikerült betölteni.
+Oldal betöltése…
+Ellenőrizd a konzol kapcsolatát, lépj vissza, és próbáld újra.
+%d. oldal
+1. lépés a 2-ből: a verzió
+2. lépés a 2-ből: mod betöltő ehhez: %s
+%s verzió
+Választ
+Elfogad
+Mégse
+Váltás
+Újraindítás
+Automatikus
+Ellenőrzés
+Vissza
+Kikapcsol
+Bekapcsol
+Újraellenőrzés
+Kép
+Eltávolít
+Nagyítás
+Fül
+Görgetés
+Keresés
+Telepítettek
+Oldal
+Ugrás
+Adatlap
+Modcsomag keresése
+Mod keresése
+szóköz
+Beírás
+Törlés
+Bezárás
+%d / %d fájl
+%.0f / %.0f MB
+A(z) %s frissítés kész
+Eltávolítod: „%s”?
+Törlöd: „%s”?
+Újraindítod most? Különben a következő indításkor lép életbe.
+A fájlja törlődik a telepítésből. A szükséges modok maradnak.
+Világai, modjai és beállításai törlődnek a konzolról. Végleges.
+Később
+Törlés
+Nyelv
+A launcher és az új telepítések nyelve.
+Automatikus (a konzol nyelve)
+Jelenlegi nyelv: %s
+nem írható: %s
+hiányzik: %s
+sérült fájl: %.140s
+elutasítva (%d): %.140s
+hiba: %.80s: %.80s
+megszakítva
+olvashatatlan katalógus: %s
+Erőforráslista
+olvashatatlan erőforráslista
+Fabric %s nem található ehhez: Minecraft %s
+üres telepítésnév
+telepítés elutasítva: %s
+telepítés nem található: %s
+nem telepítésmappa: %s
+nem telepítés: %s
+hiányos törlés: %s
+túl sok összetevő
+összetevő elutasítva: %s
+%s %s ehhez Minecraft %s kell
+hiányzik az erőforrás-index
+olvashatatlan telepítés: %s
+Katalógus
+Minecraft %s újabb Javát igényel, mint a konzolé
+hiányos összetevők
+Minecraft és könyvtárai
+Hangok, nyelvek és textúrák
+PS4-beállítások
+túl sok könyvtár
+Kész
+Sikertelen
+ebben a telepítésben nincs mod betöltő
+mod elutasítva
+nincs verzió: Minecraft %s és %s
+modfájl elutasítva
+Mod keresése
+Aktív
+Kikapcsolva: a játék nem veszi figyelembe
+nem távolítható el: %s
+nem módosítható: %s
+nem írható: %s (%d)
+Modcsomag keresése
+modcsomag elutasítva
+ennek a csomagnak nincs fájlja a verzióinkhoz
+olvashatatlan modcsomag
+modcsomag lista nélkül
+nem támogatott betöltő: %s
+ehhez a csomaghoz Minecraft %s kell
+elutasított fájl a csomagban: %s
+A csomag modjai
+A csomag beállításai
+sérült modcsomag
+Minden jog fenntartva
+Kliens és szerver
+Csak kliens
+Kliens (szerver opcionális)
+Csak szerver
+Szerver (kliens opcionális)
+Kliens vagy szerver
+%s OpenGL 4.5-öt igényel: ismert hiba PS4-en.
+%s %s, ami OpenGL 4.5-öt igényel: ismert hiba PS4-en.
+Tartalmazza:
+Igényli:
+projekt elutasítva
+a titkosítás nem elérhető
+%s nem található
+socket: %d
+%s nem válaszol (%d)
+%s: biztonságos kapcsolat elutasítva (%d %.80s)
+cím elutasítva
+%s: megszakadt a válasz
+%s: megszakadt az átvitel
+%d válasz innen: %.120s
+A jelenlegi verzió még nincs megerősítve: próbáld újra.
+Nincs elég szabad hely: %lld MB kell.
+Nem írható: ellenőrizd a konzol szabad helyét.
+Megszakadt letöltés vagy sérült fájl. Semmi sem változott.
+A GnmScale nincs telepítve.
+A plugins.ini olvashatatlan vagy szokatlan: érintetlen maradt.
+Elfogyott a memória.
+A biztonsági mentés nem sikerült: a plugins.ini érintetlen.
+Nem írható (megtelt a lemez?): a plugins.ini érintetlen.
+2. játékos: kapcsold be a kontrollered és nyomd meg a Keresztet
+2. játékos: mindjárt kész...
+2. játékos: a világot nem sikerült megnyitni

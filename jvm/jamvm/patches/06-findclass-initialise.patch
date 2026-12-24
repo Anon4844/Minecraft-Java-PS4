@@ -1,0 +1,13 @@
+--- a/src/jni.c	2026-12-23 04:49:13.727217799 +0100
++++ b/src/jni.c	2026-12-23 04:49:13.735178586 +0100
+@@ -517,6 +517,10 @@
+ 
+     class = findClassFromClassLoader((char*) name, loader);
+ 
++    /* Comme HotSpot : le code natif du JDK (Disposer.c) compte dessus */
++    if(class != NULL)
++        class = initClass(class);
++
+     return addJNILref(class);
+ }
+ 

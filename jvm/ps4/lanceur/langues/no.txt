@@ -1,0 +1,295 @@
+Ny instans
+Modder fra Modrinth
+Installerte modder
+Modpakker fra Modrinth
+Instansvalg
+Innstillinger
+Nedlastinger
+Relevans
+Nyeste
+Alle
+Optimalisering
+Verktøy
+Biblioteker
+Eventyr
+Teknologi
+Magi
+Dekorasjon
+Verdensgenerering
+Skapninger
+Utstyr
+Mat
+Lagring
+Spillmekanikk
+Styring
+Transport
+Oppdrag
+Lette
+Flerspiller
+Litt av alt
+Utfordrende
+Kamp
+Versjon %.60s, anbefalt
+Versjon %.60s
+Uten modder
+Originalspillet
+Velg en Minecraft-versjon og en modlaster
+Modpakker
+Spillklare modsamlinger fra Modrinth
+Spill
+Laster ned det som mangler og starter spillet.
+Legg til modder
+Søk på Modrinth etter modder for denne versjonen og lasteren.
+Se instansens modder, slå dem av eller på.
+Delt skjerm: ja
+Delt skjerm: nei
+To på samme konsoll: når verdenen er lastet, slår spiller 2 på kontrolleren og trykker Kryss.
+Slett instansen
+Sletter instansen med verdener, modder og innstillinger.
+GoldHEN-tillegg for oppskalering og mellombilder.
+Oppdatering
+Nye versjoner av launcheren.
+Forbereder
+Installerer
+Sletter
+Laster
+Tomt for minne
+Instansen er slettet
+Mislyktes
+Ingen modder installert
+Ingen treff
+Modpakken er installert: klar til spill
+Instans opprettet
+Mod installert med det den krever
+Mod fjernet
+Slått på: gjelder neste gang appen starter
+Slått av: gjelder neste gang appen starter
+Modrinth kjenner ikke filen: ingen side
+Denne instansen har ingen modlaster
+Mine instanser
+Oppdatering %s klar  ·  OPTIONS
+Oppdatering %s pågår  ·  OPTIONS
+Oppdatering %s tilgjengelig  ·  OPTIONS
+%d instans
+%d instanser
+Ingen instanser ennå: lag en eller velg en modpakke.
+uten modder
+Modder
+Valg
+Lag
+Vis
+Ikke testet
+Virker ikke
+Middels
+Bra
+Utmerket
+%s, %d bilder/s
+Kopier PKG-filen til /data/pkg eller til en USB-pinne.
+Installer den med Package Installer i GoldHEN.
+Åpne appen GnmScale én gang.
+Ikke installert
+Installert, på for Minecraft
+Installert, av
+Det ligger alt en GnmScale-PKG i /data/pkg: gå til trinn 2.
+Fant ingen GnmScale-PKG i /data/pkg.
+plugins.ini kan ikke leses eller er uventet: launcheren rører den ikke.
+Linjen står i [default]: alle apper laster den. Launcheren endrer ikke den delen.
+For Minecraft
+Endringen gjelder neste gang appen starter.
+Finjustering gjøres i appen GnmScale. Tillegg må være slått på i GoldHEN.
+Kompatibilitet med denne launcheren er ikke bekreftet ennå.
+GnmScale, fra sin egen utvikler; et frittstående prosjekt som ikke følger med.
+Installert versjon: %s
+Ingen oppdatering tilgjengelig.
+Tilbudt versjon: %s
+Må lastes ned: %.1f MB
+Laster ned: %.1f av %.1f MB
+Klar: tas i bruk ved neste oppstart.
+Versjonen startet ikke: den forrige er gjenopprettet.
+Installer automatisk
+Ingenting å vise her.
+Utgitt %s
+Kompatibilitet målt på PS4, uten ekstra modder:
+Ikke prøvd på PS4 ennå: starter kanskje ikke.
+Vanligst for modder til versjon 1.7 til 1.20.1.
+Etterfølgeren til Forge, vanlig fra 1.20.2.
+Lett laster, vanlig fra 1.14.
+Ligner Fabric og kjører de fleste modsene derfra.
+Vanlig Minecraft. Modder kan ikke legges til.
+Installert
+Av
+nedlastinger
+av %s
+Kategori: %s
+Sortering: %s
+Ingen modder i denne instansen.
+Installer
+Slå av
+Slå på
+%.1f MB
+%ld KB
+Installert, av
+%s nedlastinger  ·  %s følgere  ·  oppdatert %s
+%s nedlastinger
+Beskrivelse
+Detaljer
+Galleri (%d)
+Galleri
+PS4-kompatibilitet
+Modpakken ikke testet
+Modden ikke testet
+Bare spillet: %s
+Tilbudt versjon
+For din instans
+Ingen versjoner mottatt: sjekk nettverket.
+Ingen versjon for launcheren.
+Ingen kompatibel versjon.
+Installasjon lager en ny instans.
+Påkrevde avhengigheter
+Ingen
+Ukjente
+og %d til
+Ingen beskrivelse.
+Bildet er ikke tilgjengelig
+Laster bilde…
+Prosjektet har ingen bilder i galleriet.
+Lastere
+Kjører på
+Kategorier
+Lisens
+Publisert
+Oppdatert
+Følgere
+Ikke oppgitt
+Siden kunne ikke lastes.
+Laster siden…
+Sjekk konsollens tilkobling, gå tilbake og prøv igjen.
+Side %d
+Trinn 1 av 2: versjonen
+Trinn 2 av 2: modlaster for %s
+Versjon %s
+Velg
+Bekreft
+Avbryt
+Bytt
+Start på nytt
+Automatisk
+Sjekk
+Tilbake
+Slå av
+Slå på
+Sjekk igjen
+Bilde
+Fjern
+Forstørr
+Fane
+Rull
+Søk
+Installerte
+Side
+Hopp
+Info
+Søk etter modpakke
+Søk etter mod
+mellomrom
+Skriv
+Slett
+Lukk
+%d av %d filer
+%.0f / %.0f MB
+Oppdatering %s klar
+Fjerne «%s»?
+Slette «%s»?
+Starte på nytt nå? Ellers tas den i bruk ved neste oppstart.
+Filen slettes fra instansen. Modder den krevde, blir værende.
+Verdener, modder og innstillinger slettes fra konsollen. Kan ikke angres.
+Senere
+Slett
+Språk
+Språket i launcheren og i nye instanser.
+Automatisk (konsollens språk)
+Gjeldende språk: %s
+kan ikke skrive: %s
+%s mangler
+skadet fil: %.140s
+avvist (%d): %.140s
+feil: %.80s: %.80s
+avbrutt
+uleselig katalog: %s
+Ressursliste
+uleselig ressursliste
+Fant ikke Fabric %s for Minecraft %s
+tomt instansnavn
+instans avvist: %s
+fant ikke instansen: %s
+ikke en instansmappe: %s
+ikke en instans: %s
+ufullstendig sletting: %s
+for mange komponenter
+komponent avvist: %s
+%s %s krever Minecraft %s
+ressursindeks mangler
+uleselig instans: %s
+Katalog
+Minecraft %s krever nyere Java enn konsollens
+ufullstendige komponenter
+Minecraft og bibliotekene
+Lyder, språk og teksturer
+PS4-innstillinger
+for mange biblioteker
+Klar
+Mislyktes
+denne instansen har ingen modlaster
+mod avvist
+ingen versjon for Minecraft %s og %s
+modfil avvist
+Søker etter modden
+På
+Av: spillet ignorerer den
+kan ikke fjerne %s
+kan ikke endre %s
+kan ikke skrive: %s (%d)
+Søker etter modpakken
+modpakke avvist
+modpakken har ingen fil for våre versjoner
+uleselig modpakke
+modpakke uten liste
+lasteren støttes ikke: %s
+modpakken krever Minecraft %s
+fil i modpakken avvist: %s
+Modpakkens modder
+Modpakkens innstillinger
+skadet modpakke
+Alle rettigheter forbeholdt
+Klient og tjener
+Bare klient
+Klient (tjener valgfri)
+Bare tjener
+Tjener (klient valgfri)
+Klient eller tjener
+%s krever OpenGL 4.5: kjent problem på PS4.
+%s %s, som krever OpenGL 4.5: kjent problem på PS4.
+Inneholder
+Krever
+prosjekt avvist
+kryptering utilgjengelig
+fant ikke %s
+socket: %d
+%s svarer ikke (%d)
+%s: sikker tilkobling avvist (%d %.80s)
+adresse avvist
+%s: svaret ble avbrutt
+%s: overføringen ble avbrutt
+svar %d fra %.120s
+Gjeldende versjon er ikke bekreftet ennå: prøv igjen.
+Ikke nok ledig plass: %lld MB trengs.
+Kan ikke skrive: sjekk ledig plass på konsollen.
+Nedlasting avbrutt eller fil skadet. Ingenting er endret.
+GnmScale er ikke installert.
+plugins.ini kan ikke leses eller er uventet: den er ikke rørt.
+Tomt for minne.
+Sikkerhetskopien mislyktes: plugins.ini er ikke rørt.
+Kan ikke skrive (full disk?): plugins.ini er ikke rørt.
+Spiller 2: slå på kontrolleren og trykk Kryss
+Spiller 2: snart klar...
+Spiller 2: verdenen kunne ikke åpnes

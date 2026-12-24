@@ -1,0 +1,295 @@
+Nova instância
+Mods do Modrinth
+Mods instalados
+Modpacks do Modrinth
+Opções da instância
+Definições
+Transferências
+Relevância
+Recentes
+Todas
+Otimização
+Utilitários
+Bibliotecas
+Aventura
+Tecnologia
+Magia
+Decoração
+Geração de mundo
+Criaturas
+Equipamento
+Comida
+Armazenamento
+Mecânicas
+Gestão
+Transporte
+Missões
+Leves
+Multijogador
+De tudo um pouco
+Difíceis
+Combate
+Versão %.60s, recomendada
+Versão %.60s
+Sem mods
+O jogo original
+Escolha uma versão do Minecraft e um carregador de mods
+Modpacks
+Conjuntos de mods prontos para jogar, no Modrinth
+Jogar
+Transfere o que falta e abre o jogo.
+Adicionar mods
+Procurar no Modrinth mods feitos para esta versão e este carregador.
+Ver os mods desta instância, desativá-los ou reativá-los.
+Ecrã dividido: sim
+Ecrã dividido: não
+Dois na mesma consola: com o mundo carregado, o jogador 2 liga o comando e prime Cruz.
+Eliminar a instância
+Apaga a instância, seus mundos, mods e definições.
+Plugin GoldHEN de upscaling e quadros intermediários.
+Atualização
+As novas versões do launcher.
+A preparar
+A instalar
+A eliminar
+A carregar
+Sem memória
+Instância eliminada
+Falhou
+Nenhum mod instalado
+Nenhum resultado
+Modpack instalado: pronto para jogar
+Instância criada
+Mod instalado, com o que ele exige
+Mod removido
+Ativado: vale na próxima vez que a aplicação abrir
+Desativado: vale na próxima vez que a aplicação abrir
+O Modrinth não reconhece este ficheiro: sem página
+Esta instância não tem carregador de mods
+Minhas instâncias
+Atualização %s pronta  ·  OPTIONS
+Atualização %s em andamento  ·  OPTIONS
+Atualização %s disponível  ·  OPTIONS
+%d instância
+%d instâncias
+Nenhuma instância ainda: crie uma ou escolha um modpack.
+sem mods
+Mods
+Opções
+Criar
+Ver
+Não testada
+Não funciona
+Média
+Boa
+Excelente
+%s, %d FPS
+Copie o PKG dele para /data/pkg ou para um pen USB.
+Instale com o Package Installer do GoldHEN.
+Abra a aplicação GnmScale uma vez.
+Não instalado
+Instalado, ativo no Minecraft
+Instalado, desativado
+Já há um PKG do GnmScale em /data/pkg: vá para o passo 2.
+Nenhum PKG do GnmScale em /data/pkg.
+plugins.ini está ilegível ou inesperado: o launcher não mexe nele.
+A linha dele está em [default]: todas as aplicações o carregam. O launcher não altera essa secção.
+Para o Minecraft
+A mudança vale na próxima vez que a aplicação abrir.
+Os ajustes finos são feitos na aplicação GnmScale. Os plugins têm de estar ativados no GoldHEN.
+Compatibilidade com este launcher ainda não verificada.
+GnmScale, do seu desenvolvedor; projeto independente, não incluído neste launcher.
+Versão instalada: %s
+Nenhuma atualização disponível.
+Versão disponível: %s
+A transferir: %.1f MB
+A transferir: %.1f de %.1f MB
+Pronta: será aplicada na próxima inicialização.
+Esta versão não iniciou: a anterior foi restaurada.
+Instalar automaticamente
+Nada para mostrar aqui.
+Lançada em %s
+Compatibilidade medida no PS4, sem mods adicionados:
+Ainda não testada no PS4: pode não iniciar.
+O mais usado para mods das versões 1.7 a 1.20.1.
+O sucessor do Forge, comum a partir da 1.20.2.
+Carregador leve, comum a partir da 1.14.
+Parecido com o Fabric; aceita a maioria dos mods dele.
+Minecraft puro. Nenhum mod poderá ser adicionado.
+Instalado
+Desativado
+transferências
+por %s
+Categoria: %s
+Ordem: %s
+Nenhum mod nesta instância.
+Instalar
+Desativar
+Reativar
+%.1f MB
+%ld KB
+Instalado, desativado
+%s transferências  ·  %s seguidores  ·  atualizado em %s
+%s transferências
+Descrição
+Detalhes
+Galeria (%d)
+Galeria
+Compatibilidade PS4
+Modpack não testado
+Mod não testado
+Só o jogo: %s
+Versão oferecida
+Para sua instância
+Versões não recebidas: verifique a rede.
+Nenhuma versão para este launcher.
+Nenhuma versão compatível.
+Instalar cria uma nova instância.
+Dependências obrigatórias
+Nenhuma
+Desconhecidas
+e mais %d
+Sem descrição.
+Imagem indisponível
+A carregar imagem…
+Este projeto não tem imagens na galeria.
+Carregadores
+Funciona em
+Categorias
+Licença
+Publicado em
+Atualizado em
+Seguidores
+Não informado
+Não foi possível carregar a página.
+A carregar a página…
+Verifique a conexão da consola, volte e tente de novo.
+Página %d
+Passo 1 de 2: a versão
+Passo 2 de 2: o carregador de mods para %s
+Versão %s
+Escolher
+Confirmar
+Cancelar
+Mudar
+Reiniciar
+Automática
+Verificar
+Voltar
+Desativar
+Ativar
+Verificar de novo
+Imagem
+Remover
+Ampliar
+Separador
+Deslocar
+Procurar
+Instalados
+Página
+Saltar
+Página
+Procurar um modpack
+Procurar um mod
+esp.
+Escrever
+Apagar
+Fechar
+%d de %d ficheiros
+%.0f / %.0f MB
+Atualização %s pronta
+Remover “%s”?
+Eliminar “%s”?
+Reiniciar agora? Caso contrário, será aplicada na próxima inicialização.
+O ficheiro será apagado da instância. Os mods que ele exigia ficam.
+Mundos, mods e definições serão apagados da consola. É irreversível.
+Mais tarde
+Eliminar
+Idioma
+O idioma do launcher e das próximas instâncias.
+Automático (idioma da consola)
+Idioma atual: %s
+não foi possível escrever: %s
+%s ausente
+ficheiro danificado: %.140s
+recusado (%d): %.140s
+falha: %.80s: %.80s
+cancelado
+catálogo ilegível: %s
+Lista de recursos
+lista de recursos ilegível
+Fabric %s não encontrado para Minecraft %s
+nome de instância vazio
+instância recusada: %s
+instância não encontrada: %s
+não é uma pasta de instância: %s
+não é uma instância: %s
+eliminação incompleta: %s
+componentes demais
+componente recusado: %s
+%s %s exige Minecraft %s
+índice de recursos ausente
+instância ilegível: %s
+Catálogo
+Minecraft %s exige um Java mais novo que o da consola
+componentes incompletos
+Minecraft e suas bibliotecas
+Sons, idiomas e texturas
+Ajustes do PS4
+bibliotecas demais
+Pronto
+Falhou
+esta instância não tem carregador de mods
+mod recusado
+sem versão para Minecraft %s e %s
+ficheiro de mod recusado
+A procurar o mod
+Ativo
+Desativado: o jogo o ignora
+não foi possível remover %s
+não foi possível alterar %s
+não foi possível escrever: %s (%d)
+A procurar o modpack
+modpack recusado
+este modpack não tem ficheiro para nossas versões
+modpack ilegível
+modpack sem lista
+carregador não suportado: %s
+este modpack exige Minecraft %s
+ficheiro recusado no modpack: %s
+Mods do modpack
+Ajustes do modpack
+modpack danificado
+Todos os direitos reservados
+Cliente e servidor
+Só cliente
+Cliente (servidor opcional)
+Só servidor
+Servidor (cliente opcional)
+Cliente ou servidor
+%s exige OpenGL 4.5: problema conhecido no PS4.
+%s %s, que exige OpenGL 4.5: problema conhecido no PS4.
+Contém
+Exige
+projeto recusado
+encriptação indisponível
+%s não encontrado
+socket: %d
+%s não responde (%d)
+%s: conexão segura recusada (%d %.80s)
+endereço recusado
+%s: resposta interrompida
+%s: transferência cortada
+resposta %d de %.120s
+A versão atual ainda não foi confirmada: tente de novo.
+Espaço livre insuficiente: são necessários %lld MB.
+Não foi possível escrever: verifique o espaço livre da consola.
+Transferência interrompida ou ficheiro danificado. Nada foi alterado.
+O GnmScale não está instalado.
+plugins.ini está ilegível ou inesperado: não foi alterado.
+Sem memória.
+Falha na cópia de segurança: plugins.ini não foi alterado.
+Não foi possível escrever (disco cheio?): plugins.ini não foi alterado.
+Jogador 2: ligue o comando e prima Cruz
+Jogador 2: quase pronto...
+Jogador 2: não foi possível abrir o mundo

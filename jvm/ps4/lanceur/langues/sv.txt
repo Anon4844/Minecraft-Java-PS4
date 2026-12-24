@@ -1,0 +1,295 @@
+Ny instans
+Moddar från Modrinth
+Installerade moddar
+Modpaket från Modrinth
+Instansalternativ
+Inställningar
+Nedladdningar
+Relevans
+Senaste
+Alla
+Optimering
+Verktyg
+Bibliotek
+Äventyr
+Teknik
+Magi
+Dekoration
+Världsgenerering
+Varelser
+Utrustning
+Mat
+Förvaring
+Spelmekanik
+Hantering
+Transport
+Uppdrag
+Lätta
+Flerspelar
+Lite av allt
+Utmanande
+Strid
+Version %.60s, rekommenderad
+Version %.60s
+Utan moddar
+Originalspelet
+Välj en Minecraft-version och en modladdare
+Modpaket
+Färdiga modsamlingar från Modrinth
+Spela
+Hämtar det som saknas och startar spelet.
+Lägg till moddar
+Sök på Modrinth efter moddar för den här versionen och laddaren.
+Visa instansens moddar, stäng av eller slå på dem.
+Delad skärm: ja
+Delad skärm: nej
+Två på samma konsol: när världen laddats slår spelare 2 på handkontrollen och trycker på Kryss.
+Ta bort instansen
+Raderar instansen med världar, moddar och inställningar.
+GoldHEN-tillägg för uppskalning och mellanbilder.
+Uppdatering
+Nya versioner av launchern.
+Förbereder
+Installerar
+Tar bort
+Laddar
+Slut på minne
+Instansen borttagen
+Misslyckades
+Inga moddar installerade
+Inga träffar
+Modpaketet installerat: klart att spela
+Instansen skapad
+Modden installerad, med det den kräver
+Modden borttagen
+Påslaget: gäller nästa gång appen startar
+Avstängt: gäller nästa gång appen startar
+Modrinth känner inte igen filen: ingen sida
+Den här instansen har ingen modladdare
+Mina instanser
+Uppdatering %s klar  ·  OPTIONS
+Uppdatering %s pågår  ·  OPTIONS
+Uppdatering %s finns  ·  OPTIONS
+%d instans
+%d instanser
+Inga instanser än: skapa en eller välj ett modpaket.
+utan moddar
+Moddar
+Alternativ
+Skapa
+Visa
+Ej testad
+Fungerar inte
+Medel
+Bra
+Utmärkt
+%s, %d bilder/s
+Kopiera dess PKG till /data/pkg eller till en USB-sticka.
+Installera den med Package Installer i GoldHEN.
+Öppna appen GnmScale en gång.
+Inte installerat
+Installerat, på för Minecraft
+Installerat, av
+Det finns redan en GnmScale-PKG i /data/pkg: gå till steg 2.
+Ingen GnmScale-PKG hittades i /data/pkg.
+plugins.ini går inte att läsa eller är oväntad: launchern rör den inte.
+Raden ligger i [default]: alla appar laddar tillägget. Launchern ändrar inte den delen.
+För Minecraft
+Ändringen gäller nästa gång appen startar.
+Fininställningar görs i appen GnmScale. Tillägg måste vara påslagna i GoldHEN.
+Kompatibiliteten med denna launcher är inte verifierad än.
+GnmScale, av dess utvecklare; ett fristående projekt som inte ingår här.
+Installerad version: %s
+Ingen uppdatering finns.
+Erbjuden version: %s
+Att hämta: %.1f MB
+Hämtar: %.1f av %.1f MB
+Klar: börjar gälla vid nästa start.
+Versionen startade inte: den förra är återställd.
+Installera automatiskt
+Inget att visa här.
+Släppt %s
+Kompatibilitet uppmätt på PS4, utan extra moddar:
+Inte testad på PS4 än: den kanske inte startar.
+Vanligast för moddar till version 1.7 till 1.20.1.
+Efterföljaren till Forge, vanlig från 1.20.2.
+Lätt laddare, vanlig från 1.14.
+Lik Fabric och kör de flesta av dess moddar.
+Vanligt Minecraft. Inga moddar kan läggas till.
+Installerad
+Av
+nedladdningar
+av %s
+Kategori: %s
+Sortering: %s
+Inga moddar i den här instansen.
+Installera
+Stäng av
+Slå på
+%.1f MB
+%ld KB
+Installerad, av
+%s nedladdningar  ·  %s följare  ·  uppdaterad %s
+%s nedladdningar
+Beskrivning
+Detaljer
+Galleri (%d)
+Galleri
+PS4-kompatibilitet
+Modpaketet ej testat
+Modden ej testad
+Bara spelet: %s
+Erbjuden version
+För din instans
+Inga versioner mottagna: kontrollera nätverket.
+Ingen version för launchern.
+Ingen kompatibel version.
+Installationen skapar en ny instans.
+Obligatoriska beroenden
+Inga
+Okända
+och %d till
+Ingen beskrivning.
+Bilden saknas
+Laddar bild…
+Projektet har inga bilder i sitt galleri.
+Laddare
+Körs på
+Kategorier
+Licens
+Publicerad
+Uppdaterad
+Följare
+Ej angivet
+Sidan kunde inte laddas.
+Laddar sidan…
+Kontrollera konsolens anslutning, gå tillbaka och försök igen.
+Sida %d
+Steg 1 av 2: versionen
+Steg 2 av 2: modladdare för %s
+Version %s
+Välj
+Bekräfta
+Avbryt
+Byt
+Starta om
+Automatiskt
+Kontrollera
+Tillbaka
+Stäng av
+Slå på
+Kontrollera igen
+Bild
+Ta bort
+Förstora
+Flik
+Rulla
+Sök
+Installerade
+Sida
+Hoppa
+Info
+Sök ett modpaket
+Sök en mod
+blank
+Skriv
+Sudda
+Stäng
+%d av %d filer
+%.0f / %.0f MB
+Uppdatering %s klar
+Ta bort ”%s”?
+Radera ”%s”?
+Starta om nu? Annars börjar den gälla vid nästa start.
+Filen raderas från instansen. Moddar den krävde finns kvar.
+Världar, moddar och inställningar raderas från konsolen. Kan inte ångras.
+Senare
+Radera
+Språk
+Språket i launchern och i nya instanser.
+Automatiskt (konsolens språk)
+Nuvarande språk: %s
+kan inte skriva: %s
+%s saknas
+skadad fil: %.140s
+nekad (%d): %.140s
+fel: %.80s: %.80s
+avbrutet
+oläslig katalog: %s
+Resurslista
+oläslig resurslista
+Fabric %s hittades inte för Minecraft %s
+tomt instansnamn
+instansen nekad: %s
+instansen hittades inte: %s
+inte en instansmapp: %s
+inte en instans: %s
+ofullständig borttagning: %s
+för många komponenter
+komponent nekad: %s
+%s %s kräver Minecraft %s
+resursindex saknas
+oläslig instans: %s
+Katalog
+Minecraft %s kräver en nyare Java än konsolens
+ofullständiga komponenter
+Minecraft och dess bibliotek
+Ljud, språk och texturer
+PS4-inställningar
+för många bibliotek
+Klar
+Misslyckades
+den här instansen har ingen modladdare
+modden nekad
+ingen version för Minecraft %s och %s
+modfilen nekad
+Söker modden
+På
+Av: spelet ignorerar den
+kan inte ta bort %s
+kan inte ändra %s
+kan inte skriva: %s (%d)
+Söker modpaketet
+modpaketet nekat
+modpaketet har ingen fil för våra versioner
+oläsligt modpaket
+modpaket utan lista
+laddaren stöds inte: %s
+modpaketet kräver Minecraft %s
+fil i modpaketet nekad: %s
+Modpaketets moddar
+Modpaketets inställningar
+skadat modpaket
+Alla rättigheter förbehållna
+Klient och server
+Endast klient
+Klient (server valfri)
+Endast server
+Server (klient valfri)
+Klient eller server
+%s kräver OpenGL 4.5: känt problem på PS4.
+%s %s, som kräver OpenGL 4.5: känt problem på PS4.
+Innehåller
+Kräver
+projektet nekat
+kryptering ej tillgänglig
+%s hittades inte
+socket: %d
+%s svarar inte (%d)
+%s: säker anslutning nekad (%d %.80s)
+adressen nekad
+%s: svaret avbröts
+%s: överföringen avbröts
+svar %d från %.120s
+Nuvarande version är inte bekräftad än: försök igen.
+För lite ledigt utrymme: %lld MB behövs.
+Kan inte skriva: kontrollera konsolens lediga utrymme.
+Hämtningen avbröts eller filen är skadad. Inget ändrades.
+GnmScale är inte installerat.
+plugins.ini går inte att läsa eller är oväntad: den rördes inte.
+Slut på minne.
+Säkerhetskopian misslyckades: plugins.ini rördes inte.
+Kan inte skriva (full disk?): plugins.ini rördes inte.
+Spelare 2: slå på handkontrollen och tryck på Kryss
+Spelare 2: snart klar...
+Spelare 2: världen kunde inte öppnas

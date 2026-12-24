@@ -1,0 +1,6 @@
+1.7.10	forge	Arrêt au chargement : plus de place pour ouvrir un fichier (le système refuse au-delà de 250 fichiers ouverts, les sons restent ouverts)
+1.15.2	-	Contour lumineux des entités absent (shader entity_outline refusé), comme sur 1.14.4 et 1.15.2 Forge
+1.14.4	-	Contour lumineux des entités absent (shader entity_outline refusé)
+1.14.4	forge	Le tout premier lancement (installation de Forge) s'est arrêté une fois ; le suivant a réussi. Contour lumineux absent
+1.15.2	forge	Le tout premier lancement (installation de Forge) s'est arrêté une fois ; le suivant a réussi. Contour lumineux absent
+26.1.2	-	Ne démarre pas avec les réglages actuels : Java 25 refuse l'option UseBASE64Intrinsics ajoutée par les métadonnées

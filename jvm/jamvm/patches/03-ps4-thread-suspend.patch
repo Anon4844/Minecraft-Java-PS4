@@ -1,0 +1,248 @@
+diff --git a/src/alloc.c b/src/alloc.c
+index 536c720..d8e7e2a 100644
+--- a/src/alloc.c
++++ b/src/alloc.c
+@@ -439,6 +439,14 @@ void scanThread(Thread *thread) {
+     /* Mark any pending exception raised on this thread */
+     markConservativeRoot(ee->exception);
+ 
++    /* Registres du thread interrompu */
++    if(thread->suspend_regs != NULL) {
++        int i;
++        for(i = 0; i < 15; i++)
++            if(IS_OBJECT(thread->suspend_regs[i]))
++                markConservativeRoot((Object*)thread->suspend_regs[i]);
++    }
++
+     /* Scan the thread's C stack and mark all references */
+     slot = (uintptr_t*)getStackTop(thread);
+     end = (uintptr_t*)getStackBase(thread);
+diff --git a/src/thread.c b/src/thread.c
+index e4fb7d1..d29fb7f 100644
+--- a/src/thread.c
++++ b/src/thread.c
+@@ -71,6 +71,24 @@ static pthread_key_t self;
+ /* Attributes for spawned threads */
+ static pthread_attr_t attributes;
+ 
++/* PS4 : la suspension passe par les exceptions de libkernel (os_ps4.c) et le
++   thread suspendu attend en boucle ; il n'y a donc pas de signal de reprise. */
++#ifdef __ORBIS__
++extern int ps4InstallSuspendHandler(void (*handler)(int, void*));
++extern int ps4RaiseSuspend(pthread_t thread);
++extern void ps4RetrySuspend(pthread_t thread);
++extern int sceKernelUsleep(unsigned int us);
++#define SEND_SUSPEND(tid) ps4RaiseSuspend(tid)
++#define SEND_RESUME(tid)
++/* ShadPS4 : un thread occupé dans l'émulateur refuse ; on redemande. */
++#define WAIT_SUSPEND(thread) do { sceKernelUsleep(200); \
++    if((thread)->suspend_state == SUSP_NONE) ps4RetrySuspend((thread)->tid); } while(0)
++#else
++#define WAIT_SUSPEND(thread) sched_yield()
++#define SEND_SUSPEND(tid) pthread_kill(tid, SIGUSR1)
++#define SEND_RESUME(tid)  pthread_kill(tid, SIGUSR1)
++#endif
++
+ /* The main thread info - head of the thread list */
+ static Thread main_thread;
+ 
+@@ -218,7 +236,7 @@ void threadInterrupt(Thread *thread) {
+        it will deadlock.  To prevent this, disable suspension. */
+ 
+     fastDisableSuspend(self);
+-    pthread_kill(thread->tid, SIGUSR1);
++    SEND_SUSPEND(thread->tid);
+     fastEnableSuspend(self);
+ }
+ 
+@@ -493,6 +511,7 @@ void initThread(Thread *thread, char is_daemon, void *stack_base) {
+ 
+     /* Record the thread's stack base */
+     thread->stack_base = stack_base;
++    thread->suspend_regs = NULL;
+ 
+     /* Grab thread list lock.  This also stops suspension */
+     pthread_mutex_lock(&lock);
+@@ -874,14 +893,14 @@ void suspendThread(Thread *thread) {
+     if(thread->suspend_state == SUSP_NONE) {
+         TRACE("Sending suspend signal to thread %p id: %d\n",
+               thread, thread->id);
+-        pthread_kill(thread->tid, SIGUSR1);
++        SEND_SUSPEND(thread->tid);
+     }
+ 
+     while(thread->suspend_state != SUSP_BLOCKING &&
+           thread->suspend_state != SUSP_SUSPENDED) {
+         TRACE("Waiting for thread %p id: %d to suspend\n",
+               thread, thread->id);
+-        sched_yield();
++        WAIT_SUSPEND(thread);
+     }
+ }
+ 
+@@ -892,7 +911,7 @@ void resumeThread(Thread *thread) {
+     if(thread->suspend_state == SUSP_SUSPENDED) {
+         TRACE("Sending resume signal to thread %p id: %d\n",
+               thread, thread->id);
+-        pthread_kill(thread->tid, SIGUSR1);
++        SEND_RESUME(thread->tid);
+     }
+ 
+     while(thread->suspend_state == SUSP_SUSPENDED) {
+@@ -918,7 +937,7 @@ void suspendAllThreads(Thread *self) {
+         if(thread->suspend_state == SUSP_NONE) {
+             TRACE("Sending suspend signal to thread %p id: %d\n",
+                   thread, thread->id);
+-            if(pthread_kill(thread->tid, SIGUSR1) == ESRCH) {
++            if(SEND_SUSPEND(thread->tid) == ESRCH) {
+                 /* ESRCH indicates that the thread has died.  This can only
+                    occur when an external thread has been attached to the VM
+                    via JNI and it has exited without detaching.  Although it
+@@ -943,7 +962,7 @@ void suspendAllThreads(Thread *self) {
+               thread->suspend_state != SUSP_SUSPENDED) {
+             TRACE("Waiting for thread %p id: %d to suspend\n",
+                   thread, thread->id);
+-            sched_yield();
++            WAIT_SUSPEND(thread);
+         }
+     }
+ 
+@@ -969,7 +988,7 @@ void resumeAllThreads(Thread *self) {
+         if(thread->suspend_state == SUSP_SUSPENDED) {
+             TRACE("Sending resume signal to thread %p id: %d\n",
+                   thread, thread->id);
+-            pthread_kill(thread->tid, SIGUSR1);
++            SEND_RESUME(thread->tid);
+         }
+     }
+ 
+@@ -991,14 +1010,49 @@ void resumeAllThreads(Thread *self) {
+     pthread_mutex_unlock(&lock);
+ }
+ 
+-static void suspendLoop(Thread *thread) {
++static void suspendLoop(Thread *thread, void *context) {
+     char old_state = thread->suspend_state;
+     sigjmp_buf env;
+     sigset_t mask;
+ 
++#ifdef __ORBIS__
++    void *top = &env;
++
++    /* Arrivé pendant une section critique ou bloquante : surtout ne pas passer
++       pour suspendu, le thread continue. Il s'arrêtera à la fin de la section. */
++    if(old_state != SUSP_NONE)
++        return;
++
++    /* Le gestionnaire peut tourner sur une autre pile (c'est le cas dans
++       ShadPS4) : la pile à examiner est celle du contexte interrompu, moins
++       les 128 octets que le code peut utiliser sous rsp ; ses registres sont
++       examinés à part (scanThread). */
++    if(context != NULL) {
++        uintptr_t *regs = (uintptr_t*)((char*)context + 64);    /* mcontext */
++        char *sp = (char*)(regs[23] & ~7UL), *base = thread->stack_base;
++        if(sp < base && base - sp < 256*1024*1024) {
++            if((char*)top > sp || sp - (char*)top > 1024*1024)
++                top = sp - 128;
++            thread->suspend_regs = regs + 1;    /* rdi ... r15 */
++        }
++    }
++
++    setjmp(env);
++    /* demande annulée entre-temps : ne pas passer pour suspendu */
++    if(!thread->suspend) {
++        thread->suspend_regs = NULL;
++        return;
++    }
++again:
++#else
+     sigsetjmp(env, FALSE);
++#endif
+ 
++#ifdef __ORBIS__
++    thread->stack_top = top;
++#else
+     thread->stack_top = &env;
++#endif
+     thread->suspend_state = SUSP_SUSPENDED;
+     MBARRIER();
+ 
+@@ -1007,15 +1061,31 @@ static void suspendLoop(Thread *thread) {
+     sigdelset(&mask, SIGTERM);
+ 
+     while(thread->suspend && old_state == SUSP_NONE)
++#ifdef __ORBIS__
++        sceKernelUsleep(50);
++
++#else
+         sigsuspend(&mask);
++#endif
+ 
+     thread->suspend_state = old_state;
+     MBARRIER();
++#ifdef __ORBIS__
++    /* nouvelle demande arrivée pendant la reprise */
++    if(thread->suspend && old_state == SUSP_NONE)
++        goto again;
++    thread->suspend_regs = NULL;
++#endif
+ }
+ 
++#ifdef __ORBIS__
++static void suspendHandler(int sig, void *context) {
++#else
+ static void suspendHandler(int sig) {
++    void *context = NULL;
++#endif
+     Thread *thread = threadSelf();
+-    suspendLoop(thread);
++    suspendLoop(thread, context);
+ }
+ 
+ /* The "slow" disable.  Normally used when a thread enters
+@@ -1041,7 +1111,7 @@ void enableSuspend(Thread *thread) {
+ 
+     if(thread->suspend) {
+         TRACE("Thread %p id: %d is self suspending\n", thread, thread->id);
+-        suspendLoop(thread);
++        suspendLoop(thread, NULL);
+         TRACE("Thread %p id: %d resumed\n", thread, thread->id);
+     }
+ 
+@@ -1071,7 +1141,7 @@ void fastEnableSuspend(Thread *thread) {
+         TRACE("Thread %p id: %d is fast self suspending\n",
+               thread, thread->id);
+ 
+-        suspendLoop(thread);
++        suspendLoop(thread, NULL);
+ 
+         TRACE("Thread %p id: %d resumed\n", thread, thread->id);
+ 
+@@ -1155,10 +1225,15 @@ static int initialiseSignals() {
+     /* Setup signal handler for thread suspension.  Signal
+        handlers are process-wide */
+ 
++#ifdef __ORBIS__
++    if(ps4InstallSuspendHandler(suspendHandler) != 0)
++        return FALSE;
++#else
+     act.sa_handler = suspendHandler;
+     sigemptyset(&act.sa_mask);
+     act.sa_flags = SA_RESTART;
+     sigaction(SIGUSR1, &act, NULL);
++#endif
+ 
+     /* Do classlib specific initialisation */
+     return classlibInitialiseSignals();
+diff --git a/src/thread.h b/src/thread.h
+index 4c1d77b..86897c4 100644
+--- a/src/thread.h
++++ b/src/thread.h
+@@ -97,6 +97,7 @@ struct thread {
+     ExecEnv *ee;
+     void *stack_top;
+     void *stack_base;
++    uintptr_t *suspend_regs;    /* PS4 : registres au moment de la suspension */
+     Monitor *wait_mon;
+     Monitor *blocked_mon;
+     Thread *wait_prev;

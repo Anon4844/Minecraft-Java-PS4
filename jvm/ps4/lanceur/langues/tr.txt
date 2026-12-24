@@ -1,0 +1,295 @@
+Yeni kurulum
+Modrinth modları
+Yüklü modlar
+Modrinth mod paketleri
+Kurulum seçenekleri
+Ayarlar
+İndirmeler
+Alaka
+En yeni
+Tümü
+İyileştirme
+Araçlar
+Kütüphaneler
+Macera
+Teknoloji
+Büyü
+Dekorasyon
+Dünya oluşturma
+Yaratıklar
+Ekipman
+Yiyecek
+Depolama
+Oyun mekanikleri
+Yönetim
+Ulaşım
+Görevler
+Hafif
+Çok oyunculu
+Her şeyden biraz
+Zorlu
+Dövüş
+Sürüm %.60s, önerilen
+Sürüm %.60s
+Modsuz
+Oyunun aslı
+Bir Minecraft sürümü ve mod yükleyici seçin
+Mod paketleri
+Modrinth'te oynamaya hazır mod derlemeleri
+Oyna
+Eksikleri indirir, sonra oyunu başlatır.
+Mod ekle
+Modrinth'te bu sürüm ve yükleyici için mod ara.
+Bu kurulumun modlarını gör, kapat veya yeniden aç.
+Bölünmüş ekran: açık
+Bölünmüş ekran: kapalı
+Tek konsolda iki kişi: dünya yüklenince 2. oyuncu kolunu açıp Çarpı'ya basar.
+Kurulumu sil
+Kurulumu, dünyalarını, modlarını ve ayarlarını siler.
+Ölçek büyütme ve ara kareler için GoldHEN eklentisi.
+Güncelleme
+Başlatıcının yeni sürümleri.
+Hazırlanıyor
+Yükleniyor
+Siliniyor
+Yükleniyor
+Bellek yetersiz
+Kurulum silindi
+Başarısız
+Yüklü mod yok
+Sonuç yok
+Mod paketi kuruldu: oynamaya hazır
+Kurulum oluşturuldu
+Mod, gerektirdikleriyle yüklendi
+Mod kaldırıldı
+Açıldı: uygulama yeniden açılınca geçerli olur
+Kapatıldı: uygulama yeniden açılınca geçerli olur
+Modrinth bu dosyayı tanımıyor: sayfa yok
+Bu kurulumda mod yükleyici yok
+Kurulumlarım
+%s güncellemesi hazır  ·  OPTIONS
+%s güncellemesi sürüyor  ·  OPTIONS
+%s güncellemesi var  ·  OPTIONS
+%d kurulum
+%d kurulum
+Henüz kurulum yok: bir tane oluşturun veya mod paketi seçin.
+modsuz
+Modlar
+Seçenekler
+Oluştur
+Görüntüle
+Denenmedi
+Çalışmıyor
+Orta
+İyi
+Çok iyi
+%s, %d FPS
+PKG dosyasını /data/pkg'ye veya USB belleğe kopyalayın.
+GoldHEN'in Package Installer'ı ile yükleyin.
+GnmScale uygulamasını bir kez açın.
+Yüklü değil
+Yüklü, Minecraft için açık
+Yüklü, kapalı
+/data/pkg'de bir GnmScale PKG'si var: 2. adıma geçin.
+/data/pkg'de GnmScale PKG'si bulunamadı.
+plugins.ini okunamıyor veya beklenmedik: başlatıcı ona dokunmaz.
+Satırı [default] içinde: her uygulama yükler. Başlatıcı bu bölümü değiştirmez.
+Minecraft için
+Değişiklik uygulama yeniden açılınca geçerli olur.
+İnce ayarlar GnmScale uygulamasında yapılır. Eklentiler GoldHEN'de açık olmalı.
+Bu başlatıcıyla uyumluluk henüz doğrulanmadı.
+GnmScale kendi geliştiricisinindir; bağımsız proje, bu başlatıcıyla gelmez.
+Yüklü sürüm: %s
+Güncelleme yok.
+Sunulan sürüm: %s
+İndirilecek: %.1f MB
+İndiriliyor: %.1f / %.1f MB
+Hazır: bir sonraki açılışta uygulanacak.
+Bu sürüm açılmadı: eskisi geri getirildi.
+Otomatik yükle
+Gösterilecek bir şey yok.
+Çıkış tarihi: %s
+PS4'te ölçülen uyumluluk, ek mod olmadan:
+PS4'te henüz denenmedi: açılmayabilir.
+1.7 – 1.20.1 sürümlerinin modları için en yaygını.
+Forge'un devamı, 1.20.2'den itibaren yaygın.
+Hafif yükleyici, 1.14'ten itibaren yaygın.
+Fabric'e yakın, modlarının çoğunu çalıştırır.
+Sade Minecraft. Mod eklenemez.
+Yüklü
+Kapalı
+indirme
+yapan: %s
+Kategori: %s
+Sıralama: %s
+Bu kurulumda mod yok.
+Yükle
+Kapat
+Aç
+%.1f MB
+%ld KB
+Yüklü, kapalı
+%s indirme  ·  %s takipçi  ·  güncelleme %s
+%s indirme
+Açıklama
+Ayrıntılar
+Galeri (%d)
+Galeri
+PS4 uyumluluğu
+Paket denenmedi
+Mod denenmedi
+Yalnız oyun: %s
+Sunulan sürüm
+Kurulumunuz için
+Sürümler alınamadı: ağı denetleyin.
+Bu başlatıcıya uygun sürüm yok.
+Uyumlu sürüm yok.
+Yüklemek yeni bir kurulum oluşturur.
+Zorunlu bağımlılıklar
+Yok
+Bilinmiyor
+ve %d tane daha
+Açıklama yok.
+Görsel yok
+Görsel yükleniyor…
+Bu projenin galerisinde görsel yok.
+Yükleyiciler
+Çalıştığı yer
+Kategoriler
+Lisans
+Yayımlanma
+Güncellenme
+Takipçiler
+Belirtilmemiş
+Sayfa yüklenemedi.
+Sayfa yükleniyor…
+Konsolun bağlantısını denetleyin, geri dönüp yeniden deneyin.
+Sayfa %d
+Adım 1 / 2: sürüm
+Adım 2 / 2: %s için mod yükleyici
+Sürüm %s
+Seç
+Onayla
+İptal
+Değiştir
+Yeniden başlat
+Otomatik
+Denetle
+Geri
+Kapat
+Aç
+Yeniden denetle
+Görsel
+Kaldır
+Büyüt
+Sekme
+Kaydır
+Ara
+Yüklüler
+Sayfa
+Atla
+Sayfa
+Mod paketi ara
+Mod ara
+boşluk
+Yaz
+Sil
+Kapat
+Dosya: %d / %d
+%.0f / %.0f MB
+%s güncellemesi hazır
+“%s” kaldırılsın mı?
+“%s” silinsin mi?
+Şimdi yeniden başlatılsın mı? Yoksa sonraki açılışta uygulanır.
+Dosyası kurulumdan silinecek. Gerektirdiği modlar kalır.
+Dünyaları, modları ve ayarları konsoldan silinecek. Geri alınamaz.
+Daha sonra
+Sil
+Dil
+Başlatıcının ve yeni kurulumların dili.
+Otomatik (konsol dili)
+Geçerli dil: %s
+yazılamıyor: %s
+%s yok
+bozuk dosya: %.140s
+reddedildi (%d): %.140s
+başarısız: %.80s: %.80s
+iptal edildi
+okunamayan katalog: %s
+Kaynak listesi
+okunamayan kaynak listesi
+Fabric %s, Minecraft %s için bulunamadı
+kurulum adı boş
+kurulum reddedildi: %s
+kurulum bulunamadı: %s
+kurulum klasörü değil: %s
+kurulum değil: %s
+eksik silme: %s
+çok fazla bileşen
+bileşen reddedildi: %s
+%s %s için Minecraft %s gerekir
+kaynak dizini yok
+okunamayan kurulum: %s
+Katalog
+Minecraft %s, konsoldakinden yeni bir Java ister
+eksik bileşenler
+Minecraft ve kütüphaneleri
+Sesler, diller ve dokular
+PS4 ayarları
+çok fazla kütüphane
+Hazır
+Başarısız
+bu kurulumda mod yükleyici yok
+mod reddedildi
+Minecraft %s ve %s için sürüm yok
+mod dosyası reddedildi
+Mod aranıyor
+Açık
+Kapalı: oyun yok sayar
+%s kaldırılamadı
+%s değiştirilemedi
+yazılamıyor: %s (%d)
+Mod paketi aranıyor
+mod paketi reddedildi
+bu pakette sürümlerimiz için dosya yok
+okunamayan mod paketi
+listesiz mod paketi
+desteklenmeyen yükleyici: %s
+bu paket Minecraft %s ister
+pakette reddedilen dosya: %s
+Paketin modları
+Paket ayarları
+bozuk mod paketi
+Tüm hakları saklıdır
+İstemci ve sunucu
+Yalnız istemci
+İstemci (sunucu isteğe bağlı)
+Yalnız sunucu
+Sunucu (istemci isteğe bağlı)
+İstemci veya sunucu
+%s OpenGL 4.5 ister: PS4'te bilinen sorun.
+%s %s; OpenGL 4.5 ister: PS4'te bilinen sorun.
+İçeriyor:
+Gerektiriyor:
+proje reddedildi
+şifreleme kullanılamıyor
+%s bulunamadı
+soket: %d
+%s yanıt vermiyor (%d)
+%s: güvenli bağlantı reddedildi (%d %.80s)
+adres reddedildi
+%s: yanıt kesildi
+%s: aktarım kesildi
+yanıt %d: %.120s
+Geçerli sürüm henüz onaylanmadı: yeniden deneyin.
+Yeterli boş yer yok: %lld MB gerekli.
+Yazılamıyor: konsoldaki boş yeri denetleyin.
+İndirme kesildi veya dosya bozuk. Hiçbir şey değiştirilmedi.
+GnmScale yüklü değil.
+plugins.ini okunamıyor veya beklenmedik: dokunulmadı.
+Bellek yetersiz.
+Yedekleme başarısız: plugins.ini'ye dokunulmadı.
+Yazılamıyor (disk dolu mu?): plugins.ini'ye dokunulmadı.
+2. oyuncu: kolunu aç ve Çarpı'ya bas
+2. oyuncu: neredeyse hazır...
+2. oyuncu: dünya açılamadı

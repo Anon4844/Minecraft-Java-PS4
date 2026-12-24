@@ -1,0 +1,295 @@
+Nová instance
+Mody z Modrinth
+Nainstalované mody
+Modpacky z Modrinth
+Možnosti instance
+Nastavení
+Stažení
+Relevance
+Nejnovější
+Vše
+Optimalizace
+Nástroje
+Knihovny
+Dobrodružství
+Technologie
+Magie
+Dekorace
+Generování světa
+Tvorové
+Vybavení
+Jídlo
+Úložiště
+Herní mechaniky
+Správa
+Doprava
+Úkoly
+Lehké
+Pro více hráčů
+Od všeho trochu
+Náročné
+Boj
+Verze %.60s, doporučená
+Verze %.60s
+Bez modů
+Původní hra
+Vyberte verzi Minecraftu a mod loader
+Modpacky
+Sady modů připravené ke hraní z Modrinth
+Hrát
+Stáhne, co chybí, a spustí hru.
+Přidat mody
+Hledat na Modrinth mody pro tuto verzi a loader.
+Zobrazit mody instance, vypnout je nebo zapnout.
+Rozdělená obrazovka: ano
+Rozdělená obrazovka: ne
+Dva na jedné konzoli: po načtení světa hráč 2 zapne ovladač a stiskne Křížek.
+Smazat instanci
+Smaže instanci, její světy, mody a nastavení.
+Plugin GoldHEN pro upscaling a mezisnímky.
+Aktualizace
+Nové verze launcheru.
+Příprava
+Instalace
+Mazání
+Načítání
+Nedostatek paměti
+Instance smazána
+Chyba
+Žádné mody
+Žádné výsledky
+Modpack nainstalován: lze hrát
+Instance vytvořena
+Mod nainstalován i se závislostmi
+Mod odebrán
+Zapnuto: platí po dalším spuštění aplikace
+Vypnuto: platí po dalším spuštění aplikace
+Modrinth tento soubor nezná: bez stránky
+Tato instance nemá mod loader
+Moje instance
+Aktualizace %s připravena  ·  OPTIONS
+Aktualizace %s probíhá  ·  OPTIONS
+Aktualizace %s k dispozici  ·  OPTIONS
+Instancí: %d
+Instancí: %d
+Zatím žádná instance: vytvořte ji nebo vyberte modpack.
+bez modů
+Mody
+Možnosti
+Vytvořit
+Zobrazit
+Netestováno
+Nefunguje
+Průměrná
+Dobrá
+Výborná
+%s, %d FPS
+Zkopírujte jeho PKG do /data/pkg nebo na USB disk.
+Nainstalujte ho přes Package Installer v GoldHEN.
+Jednou spusťte aplikaci GnmScale.
+Nenainstalováno
+Nainstalováno, zapnuto pro Minecraft
+Nainstalováno, vypnuto
+PKG GnmScale už je v /data/pkg: přejděte ke kroku 2.
+V /data/pkg není žádné PKG GnmScale.
+plugins.ini nelze číst nebo je neobvyklý: launcher ho nemění.
+Jeho řádek je v [default]: načítají ho všechny aplikace. Launcher tuto sekci nemění.
+Pro Minecraft
+Změna platí po dalším spuštění aplikace.
+Podrobné volby jsou v aplikaci GnmScale. Pluginy musí být v GoldHEN zapnuté.
+Kompatibilita s tímto launcherem zatím neověřena.
+GnmScale od svého vývojáře; samostatný projekt, není součástí launcheru.
+Nainstalovaná verze: %s
+Žádná aktualizace.
+Nabízená verze: %s
+Ke stažení: %.1f MB
+Stahování: %.1f z %.1f MB
+Připraveno: nasadí se při příštím spuštění.
+Tato verze se nespustila: vrácena předchozí.
+Instalovat automaticky
+Není co zobrazit.
+Vydáno %s
+Kompatibilita změřená na PS4, bez přidaných modů:
+Na PS4 zatím nezkoušeno: nemusí se spustit.
+Nejčastější pro mody verzí 1.7 až 1.20.1.
+Nástupce Forge, běžný od 1.20.2.
+Lehký loader, běžný od 1.14.
+Blízký Fabricu, zvládne většinu jeho modů.
+Čistý Minecraft. Mody nepůjde přidat.
+Nainstalováno
+Vypnuto
+stažení
+od %s
+Kategorie: %s
+Řazení: %s
+V této instanci nejsou mody.
+Instalovat
+Vypnout
+Zapnout
+%.1f MB
+%ld KB
+Nainstalováno, vypnuto
+%s stažení  ·  %s sledujících  ·  aktualizováno %s
+%s stažení
+Popis
+Podrobnosti
+Galerie (%d)
+Galerie
+Kompatibilita s PS4
+Modpack netestován
+Mod netestován
+Jen hra: %s
+Nabízená verze
+Pro vaši instanci
+Verze nedorazily: zkontrolujte síť.
+Žádná verze pro launcher.
+Žádná kompatibilní verze.
+Instalací vznikne nová instance.
+Povinné závislosti
+Žádné
+Neznámé
+a dalších %d
+Bez popisu.
+Obrázek není dostupný
+Načítání obrázku…
+Projekt nemá v galerii žádné obrázky.
+Loadery
+Běží na
+Kategorie
+Licence
+Zveřejněno
+Upraveno
+Sledující
+Neuvedeno
+Stránku se nepodařilo načíst.
+Načítání stránky…
+Zkontrolujte připojení konzole, vraťte se a zkuste to znovu.
+Strana %d
+Krok 1 ze 2: verze
+Krok 2 ze 2: mod loader pro %s
+Verze %s
+Vybrat
+Potvrdit
+Zrušit
+Přepnout
+Restartovat
+Automaticky
+Zkontrolovat
+Zpět
+Vypnout
+Zapnout
+Zkontrolovat znovu
+Obrázek
+Odebrat
+Zvětšit
+Karta
+Posun
+Hledat
+Nainstalované
+Strana
+Skok
+Detail
+Hledat modpack
+Hledat mod
+mezera
+Psát
+Smazat
+Zavřít
+Soubory: %d z %d
+%.0f / %.0f MB
+Aktualizace %s připravena
+Odebrat „%s“?
+Smazat „%s“?
+Restartovat teď? Jinak se nasadí při příštím spuštění.
+Soubor se z instance smaže. Mody, které vyžadoval, zůstanou.
+Světy, mody a nastavení se z konzole smažou. Nelze vrátit.
+Později
+Smazat
+Jazyk
+Jazyk launcheru a nových instancí.
+Automaticky (jazyk konzole)
+Současný jazyk: %s
+nelze zapsat: %s
+chybí %s
+poškozený soubor: %.140s
+odmítnuto (%d): %.140s
+selhání: %.80s: %.80s
+zrušeno
+nečitelný katalog: %s
+Seznam zdrojů
+nečitelný seznam zdrojů
+Fabric %s pro Minecraft %s nenalezen
+prázdný název instance
+instance odmítnuta: %s
+instance nenalezena: %s
+není to složka instance: %s
+není to instance: %s
+neúplné smazání: %s
+příliš mnoho součástí
+součást odmítnuta: %s
+%s %s vyžaduje Minecraft %s
+chybí index zdrojů
+nečitelná instance: %s
+Katalog
+Minecraft %s potřebuje novější Javu, než má konzole
+neúplné součásti
+Minecraft a knihovny
+Zvuky, jazyky a textury
+Nastavení PS4
+příliš mnoho knihoven
+Hotovo
+Chyba
+tato instance nemá mod loader
+mod odmítnut
+žádná verze pro Minecraft %s a %s
+soubor modu odmítnut
+Hledání modu
+Zapnutý
+Vypnutý: hra ho ignoruje
+nelze odebrat %s
+nelze změnit %s
+nelze zapsat: %s (%d)
+Hledání modpacku
+modpack odmítnut
+modpack nemá soubor pro naše verze
+nečitelný modpack
+modpack bez seznamu
+nepodporovaný loader: %s
+modpack vyžaduje Minecraft %s
+soubor v modpacku odmítnut: %s
+Mody z modpacku
+Nastavení modpacku
+poškozený modpack
+Všechna práva vyhrazena
+Klient i server
+Jen klient
+Klient (server volitelný)
+Jen server
+Server (klient volitelný)
+Klient nebo server
+%s vyžaduje OpenGL 4.5: známý problém na PS4.
+%s %s, který vyžaduje OpenGL 4.5: známý problém na PS4.
+Obsahuje
+Vyžaduje
+projekt odmítnut
+šifrování není dostupné
+%s nenalezeno
+socket: %d
+%s neodpovídá (%d)
+%s: zabezpečené spojení odmítnuto (%d %.80s)
+adresa odmítnuta
+%s: odpověď přerušena
+%s: přenos přerušen
+odpověď %d z %.120s
+Současná verze ještě není potvrzena: zkuste to znovu.
+Málo místa: je potřeba %lld MB.
+Nelze zapsat: zkontrolujte volné místo v konzoli.
+Stahování přerušeno nebo soubor poškozen. Nic se nezměnilo.
+GnmScale není nainstalován.
+plugins.ini nelze číst nebo je neobvyklý: nezměněn.
+Nedostatek paměti.
+Záloha selhala: plugins.ini nezměněn.
+Nelze zapsat (plný disk?): plugins.ini nezměněn.
+Hráč 2: zapni ovladač a stiskni Křížek
+Hráč 2: už to bude...
+Hráč 2: svět se nepodařilo otevřít

@@ -1,0 +1,295 @@
+Uusi asennus
+Modrinthin modit
+Asennetut modit
+Modrinthin modipaketit
+Asennuksen asetukset
+Asetukset
+Lataukset
+Osuvuus
+Uusimmat
+Kaikki
+Optimointi
+Apuohjelmat
+Kirjastot
+Seikkailu
+Teknologia
+Taikuus
+Koristelu
+Maailman luonti
+Olennot
+Varusteet
+Ruoka
+Säilytys
+Pelimekaniikat
+Hallinta
+Kuljetus
+Tehtävät
+Kevyet
+Moninpeli
+Vähän kaikkea
+Haastavat
+Taistelu
+Versio %.60s, suositeltu
+Versio %.60s
+Ilman modeja
+Alkuperäinen peli
+Valitse Minecraft-versio ja modilataaja
+Modipaketit
+Pelivalmiita modikokoelmia Modrinthista
+Pelaa
+Lataa puuttuvat ja käynnistää pelin.
+Lisää modeja
+Etsi Modrinthista tälle versiolle ja lataajalle tehtyjä modeja.
+Näytä asennuksen modit, poista käytöstä tai ota käyttöön.
+Jaettu näyttö: kyllä
+Jaettu näyttö: ei
+Kaksi samalla konsolilla: kun maailma on ladattu, pelaaja 2 kytkee ohjaimen ja painaa Ristiä.
+Poista asennus
+Poistaa asennuksen maailmoineen, modeineen ja asetuksineen.
+GoldHEN-liitännäinen skaalaukseen ja välikuviin.
+Päivitys
+Käynnistimen uudet versiot.
+Valmistellaan
+Asennetaan
+Poistetaan
+Ladataan
+Muisti loppui
+Asennus poistettu
+Epäonnistui
+Modeja ei ole asennettu
+Ei tuloksia
+Modipaketti asennettu: valmis pelattavaksi
+Asennus luotu
+Modi asennettu vaatimuksineen
+Modi poistettu
+Käytössä: voimaan sovelluksen seuraavassa käynnistyksessä
+Pois käytöstä: voimaan sovelluksen seuraavassa käynnistyksessä
+Modrinth ei tunnista tiedostoa: ei sivua
+Tässä asennuksessa ei ole modilataajaa
+Omat asennukset
+Päivitys %s valmis  ·  OPTIONS
+Päivitys %s käynnissä  ·  OPTIONS
+Päivitys %s saatavilla  ·  OPTIONS
+%d asennus
+%d asennusta
+Ei vielä asennuksia: luo sellainen tai valitse modipaketti.
+ilman modeja
+Modit
+Valinnat
+Luo
+Näytä
+Testaamaton
+Ei toimi
+Kohtalainen
+Hyvä
+Erinomainen
+%s, %d FPS
+Kopioi sen PKG kansioon /data/pkg tai USB-tikulle.
+Asenna se GoldHENin Package Installerilla.
+Avaa GnmScale-sovellus kerran.
+Ei asennettu
+Asennettu, käytössä Minecraftissa
+Asennettu, pois käytöstä
+/data/pkg-kansiossa on jo GnmScale-PKG: siirry vaiheeseen 2.
+GnmScale-PKG:tä ei löytynyt kansiosta /data/pkg.
+plugins.ini on lukukelvoton tai outo: käynnistin ei koske siihen.
+Rivi on [default]-osassa: kaikki sovellukset lataavat sen. Käynnistin ei muuta sitä osaa.
+Minecraftille
+Muutos tulee voimaan sovelluksen seuraavassa käynnistyksessä.
+Hienosäädöt tehdään GnmScale-sovelluksessa. Liitännäisten on oltava käytössä GoldHENissä.
+Yhteensopivuutta tämän käynnistimen kanssa ei ole varmistettu.
+GnmScale on kehittäjänsä itsenäinen projekti; ei sisälly käynnistimeen.
+Asennettu versio: %s
+Päivityksiä ei ole.
+Tarjolla oleva versio: %s
+Ladattavaa: %.1f Mt
+Ladataan: %.1f / %.1f Mt
+Valmis: otetaan käyttöön seuraavassa käynnistyksessä.
+Versio ei käynnistynyt: edellinen palautettiin.
+Asenna automaattisesti
+Ei näytettävää.
+Julkaistu %s
+PS4:llä mitattu yhteensopivuus ilman lisämodeja:
+Ei vielä kokeiltu PS4:llä: ei ehkä käynnisty.
+Yleisin versioiden 1.7–1.20.1 modeille.
+Forgen seuraaja, yleinen versiosta 1.20.2 alkaen.
+Kevyt lataaja, yleinen versiosta 1.14 alkaen.
+Fabricin sukulainen, ajaa useimmat sen modit.
+Pelkkä Minecraft. Modeja ei voi lisätä.
+Asennettu
+Pois
+latausta
+tekijä: %s
+Luokka: %s
+Järjestys: %s
+Tässä asennuksessa ei ole modeja.
+Asenna
+Poista käytöstä
+Ota käyttöön
+%.1f Mt
+%ld kt
+Asennettu, pois käytöstä
+%s latausta  ·  %s seuraajaa  ·  päivitetty %s
+%s latausta
+Kuvaus
+Tiedot
+Galleria (%d)
+Galleria
+PS4-yhteensopivuus
+Pakettia ei testattu
+Modia ei testattu
+Pelkkä peli: %s
+Tarjottu versio
+Asennukseesi
+Versioita ei saatu: tarkista verkko.
+Ei versiota tälle käynnistimelle.
+Ei yhteensopivaa versiota.
+Asentaminen luo uuden asennuksen.
+Pakolliset riippuvuudet
+Ei ole
+Tuntemattomat
+ja %d muuta
+Ei kuvausta.
+Kuva ei saatavilla
+Ladataan kuvaa…
+Projektin galleriassa ei ole kuvia.
+Lataajat
+Toimii
+Luokat
+Lisenssi
+Julkaistu
+Päivitetty
+Seuraajat
+Ei ilmoitettu
+Sivua ei voitu ladata.
+Ladataan sivua…
+Tarkista konsolin yhteys, palaa takaisin ja yritä uudelleen.
+Sivu %d
+Vaihe 1/2: versio
+Vaihe 2/2: modilataaja versiolle %s
+Versio %s
+Valitse
+Hyväksy
+Peruuta
+Vaihda
+Käynnistä uudelleen
+Automaatti
+Tarkista
+Takaisin
+Pois
+Päälle
+Tarkista uudelleen
+Kuva
+Poista
+Suurenna
+Välilehti
+Vieritä
+Etsi
+Asennetut
+Sivu
+Hyppää
+Tiedot
+Etsi modipakettia
+Etsi modia
+väli
+Kirjoita
+Pyyhi
+Sulje
+%d / %d tiedostoa
+%.0f / %.0f Mt
+Päivitys %s valmis
+Poistetaanko ”%s”?
+Poistetaanko ”%s”?
+Käynnistetäänkö nyt? Muuten otetaan käyttöön seuraavalla kerralla.
+Tiedosto poistetaan asennuksesta. Sen vaatimat modit jäävät.
+Maailmat, modit ja asetukset poistetaan konsolista. Lopullisesti.
+Myöhemmin
+Poista
+Kieli
+Käynnistimen ja uusien asennusten kieli.
+Automaattinen (konsolin kieli)
+Nykyinen kieli: %s
+ei voi kirjoittaa: %s
+%s puuttuu
+vioittunut tiedosto: %.140s
+hylätty (%d): %.140s
+virhe: %.80s: %.80s
+peruttu
+lukukelvoton luettelo: %s
+Resurssiluettelo
+lukukelvoton resurssiluettelo
+Fabric %s ei löydy Minecraftille %s
+tyhjä asennuksen nimi
+asennus hylätty: %s
+asennusta ei löydy: %s
+ei ole asennuskansio: %s
+ei ole asennus: %s
+poisto jäi kesken: %s
+liikaa osia
+osa hylätty: %s
+%s %s vaatii Minecraftin %s
+resurssihakemisto puuttuu
+lukukelvoton asennus: %s
+Luettelo
+Minecraft %s vaatii konsolia uudemman Javan
+puutteelliset osat
+Minecraft ja kirjastot
+Äänet, kielet ja tekstuurit
+PS4-asetukset
+liikaa kirjastoja
+Valmis
+Epäonnistui
+tässä asennuksessa ei ole modilataajaa
+modi hylätty
+ei versiota: Minecraft %s ja %s
+moditiedosto hylätty
+Etsitään modia
+Käytössä
+Pois: peli ohittaa sen
+ei voi poistaa: %s
+ei voi muuttaa: %s
+ei voi kirjoittaa: %s (%d)
+Etsitään modipakettia
+modipaketti hylätty
+paketissa ei ole tiedostoa versioillemme
+lukukelvoton modipaketti
+modipaketti ilman luetteloa
+lataajaa ei tueta: %s
+paketti vaatii Minecraftin %s
+paketin tiedosto hylätty: %s
+Paketin modit
+Paketin asetukset
+vioittunut modipaketti
+Kaikki oikeudet pidätetään
+Asiakas ja palvelin
+Vain asiakas
+Asiakas (palvelin valinnainen)
+Vain palvelin
+Palvelin (asiakas valinnainen)
+Asiakas tai palvelin
+%s vaatii OpenGL 4.5:n: tunnettu ongelma PS4:llä.
+%s %s, joka vaatii OpenGL 4.5:n: tunnettu ongelma PS4:llä.
+Sisältää:
+Vaatii:
+projekti hylätty
+salaus ei käytettävissä
+%s ei löydy
+socket: %d
+%s ei vastaa (%d)
+%s: suojattu yhteys hylätty (%d %.80s)
+osoite hylätty
+%s: vastaus katkesi
+%s: siirto katkesi
+vastaus %d: %.120s
+Nykyistä versiota ei ole vielä vahvistettu: yritä uudelleen.
+Vapaa tila ei riitä: tarvitaan %lld Mt.
+Ei voi kirjoittaa: tarkista konsolin vapaa tila.
+Lataus katkesi tai tiedosto vioittui. Mitään ei muutettu.
+GnmScalea ei ole asennettu.
+plugins.ini on lukukelvoton tai outo: siihen ei koskettu.
+Muisti loppui.
+Varmuuskopio epäonnistui: plugins.ini-tiedostoon ei koskettu.
+Ei voi kirjoittaa (levy täynnä?): plugins.ini-tiedostoon ei koskettu.
+Pelaaja 2: kytke ohjain ja paina Ristiä
+Pelaaja 2: melkein valmista...
+Pelaaja 2: maailmaa ei voitu avata

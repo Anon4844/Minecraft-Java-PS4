@@ -1,0 +1,1 @@
+{ "required": true, "package": "ps4.fabric", "compatibilityLevel": "JAVA_8", "client": ["Morceaux"], "injectors": { "defaultRequire": 1 } }

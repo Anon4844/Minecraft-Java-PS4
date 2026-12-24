@@ -1,0 +1,2 @@
+{ "schemaVersion": 1, "id": "ps4-allegement", "version": "1.0", "name": "PS4", "description": "Morceaux de monde proches refaits par les fils dedies", "environment": "client",
+  "mixins": ["ps4-allegement.mixins.json"], "depends": { "minecraft": "1.8.9" } }

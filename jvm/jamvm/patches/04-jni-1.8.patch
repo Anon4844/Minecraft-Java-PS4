@@ -1,0 +1,15 @@
+diff --git a/src/jni.c b/src/jni.c
+index 6edb60b..92440c1 100644
+--- a/src/jni.c
++++ b/src/jni.c
+@@ -1437,7 +1437,9 @@ jint Jam_DestroyJavaVM(JavaVM *vm) {
+ void *jni_env = &Jam_JNINativeInterface;
+ 
+ int isSupportedJNIVersion(int version) {
+-    return version == JNI_VERSION_1_6 ||
++    /* 1.8 : exigée par le JDK 8 pour les bibliothèques liées statiquement. */
++    return version == 0x00010008 ||
++           version == JNI_VERSION_1_6 ||
+            version == JNI_VERSION_1_4 ||
+            version == JNI_VERSION_1_2;
+ }

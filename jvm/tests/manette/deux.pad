@@ -1,0 +1,19 @@
+# joueur 2 : discussion et clavier dans sa moitié d'écran
+attendre menu
+attendre jeu
+dire monde
+attendre 5000
+appui pave
+attendre 1500
+appui l2 80
+appui croix 80
+appui l2 80
+appui bas 80
+appui croix 80
+attendre 500
+dire clavier2
+attendre 8000
+appui r2
+attendre 1500
+dire envoye2
+attendre 30000

@@ -1,0 +1,46 @@
+diff --git a/src/class.c b/src/class.c
+index af81530..480719f 100644
+--- a/src/class.c
++++ b/src/class.c
+@@ -69,6 +69,25 @@ static HashTable boot_packages;
+ /* Instance of java.lang.Class for java.lang.Class */
+ Class *java_lang_Class = NULL;
+ 
++/* JDK 8 : Class.getClassLoader0() lit le champ Java Class.classLoader, que la
++   VM doit remplir (il est final et jamais écrit par le code Java). */
++static void setClassLoaderField(Class *class, Object *loader) {
++    static int offset = 0;
++
++    if(loader == NULL)
++        return;
++
++    if(offset == 0) {
++        FieldBlock *fb = findField(java_lang_Class, newUtf8("classLoader"),
++                                   SYMBOL(sig_java_lang_ClassLoader));
++        if(fb == NULL)
++            return;
++        offset = fb->u.offset;
++    }
++
++    INST_DATA(class, Object*, offset) = loader;
++}
++
+ /* Method table index of ClassLoader.loadClass - used when
+    requesting a Java-level class loader to load a class.
+    Cached on first use. */
+@@ -379,6 +398,7 @@ Class *parseClass(char *classname, char *data, int offset, int len,
+     }
+ 
+     classblock->class_loader = class_loader;
++    setClassLoaderField(class, class_loader);
+ 
+     READ_U2(intf_count = classblock->interfaces_count, ptr, len);
+     interfaces = classblock->interfaces =
+@@ -813,6 +833,7 @@ Class *createArrayClass(char *classname, Object *class_loader) {
+ 
+     /* The array's classloader is the loader of the element class */
+     classblock->class_loader = elem_cb->class_loader;
++    setClassLoaderField(class, elem_cb->class_loader);
+ 
+     /* The array's visibility (i.e. public, etc.) is that of the element */
+     classblock->access_flags = (elem_cb->access_flags & ~ACC_INTERFACE) |

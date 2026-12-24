@@ -1,0 +1,76 @@
+# menu principal, nouveau monde, clavier sur le nom, puis discussion en jeu
+attendre menu
+attendre 10000
+dire accueil
+appui bas
+attendre 800
+dire croixbas
+attendre 800
+viser 640 354
+attendre 500
+appui croix
+attendre 3000
+viser 877 592
+attendre 500
+appui croix
+attendre 2500
+appui pave
+attendre 800
+appui carre 80
+attendre 200
+appui carre 80
+appui croix 80
+appui droite 80
+appui croix 80
+appui bas 80
+appui bas 80
+appui droite 80
+appui droite 80
+appui droite 80
+appui droite 80
+appui droite 80
+appui croix 80
+appui triangle 80
+appui l2 80
+appui croix 80
+appui l2 80
+attendre 500
+dire nom
+attendre 2000
+appui rond
+attendre 800
+dire ferme
+attendre 1500
+viser 399 666
+attendre 500
+appui croix
+attendre jeu
+attendre 8000
+appui pave
+attendre 1500
+appui croix 80
+appui droite 80
+appui croix 80
+appui triangle 80
+appui bas 80
+appui bas 80
+appui droite 80
+appui droite 80
+appui droite 80
+appui droite 80
+appui droite 80
+appui croix 80
+attendre 500
+dire discussion
+attendre 2500
+appui r2
+attendre 1000
+dire envoye
+attendre 2500
+appui l3
+gauche 0 -100 1500
+dire sprint
+gauche 0 -100 2500
+attendre 1500
+dire fini
+attendre 5000

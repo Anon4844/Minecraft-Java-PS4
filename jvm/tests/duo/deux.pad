@@ -1,0 +1,8 @@
+# joueur 2 : attend d'être rattaché, puis regarde et avance
+attendre jeu
+dire monde
+attendre 8000
+gauche 0 -100 2500
+droite 60 0 2000
+dire marche
+fin

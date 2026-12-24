@@ -1,0 +1,41 @@
+# écran partagé : sprint (statistiques), pause, clavier du joueur 1 dans sa moitié
+attendre menu
+attendre 12000
+viser 640 354
+attendre 600
+appui croix
+attendre 3000
+viser 877 592
+attendre 600
+appui croix
+attendre 2500
+dire creation
+viser 399 666
+attendre 600
+appui croix
+attendre jeu
+dire monde
+attendre 2000
+appui l3
+gauche 0 -100 2500
+droite 70 0 900
+appui l3
+gauche 0 -100 2500
+attendre 800
+appui options
+attendre 1500
+dire pause
+appui rond
+attendre jeu
+attendre 12000
+appui pave
+attendre 1500
+appui croix 80
+appui l2 80
+appui droite 80
+appui croix 80
+attendre 500
+dire clavier1
+attendre 8000
+dire fin1
+attendre 30000

@@ -1,0 +1,85 @@
+# joueur 2 : entre, sort par le menu, revient, huit fois
+attendre jeu
+dire entree1
+attendre 2500
+appui options
+attendre 1200
+viser 320 408
+attendre 400
+appui croix
+dire sortie1
+attendre 1500
+attendre jeu
+dire entree2
+attendre 2500
+appui options
+attendre 1200
+viser 320 408
+attendre 400
+appui croix
+dire sortie2
+attendre 1500
+attendre jeu
+dire entree3
+attendre 2500
+appui options
+attendre 1200
+viser 320 408
+attendre 400
+appui croix
+dire sortie3
+attendre 1500
+attendre jeu
+dire entree4
+attendre 2500
+appui options
+attendre 1200
+viser 320 408
+attendre 400
+appui croix
+dire sortie4
+attendre 1500
+attendre jeu
+dire entree5
+attendre 2500
+appui options
+attendre 1200
+viser 320 408
+attendre 400
+appui croix
+dire sortie5
+attendre 1500
+attendre jeu
+dire entree6
+attendre 2500
+appui options
+attendre 1200
+viser 320 408
+attendre 400
+appui croix
+dire sortie6
+attendre 1500
+attendre jeu
+dire entree7
+attendre 2500
+appui options
+attendre 1200
+viser 320 408
+attendre 400
+appui croix
+dire sortie7
+attendre 1500
+attendre jeu
+dire entree8
+attendre 2500
+appui options
+attendre 1200
+viser 320 408
+attendre 400
+appui croix
+dire sortie8
+attendre 1500
+attendre jeu
+dire marche
+gauche 0 -100 2500
+fin

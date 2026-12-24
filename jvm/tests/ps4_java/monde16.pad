@@ -1,0 +1,30 @@
+# Minecraft 1.16.5 : crée un monde normal, marche, ouvre l'inventaire et la pause
+attendre menu
+attendre 24000
+viser 640 354
+attendre 400
+appui croix
+attendre 2500
+dire creation
+viser 480 684
+attendre 400
+appui croix
+attendre jeu
+dire entree
+attendre 6000
+dire monde
+attendre 500
+droite 60 0 1000
+gauche 0 -100 3000
+attendre 500
+dire marche
+attendre 500
+appui triangle
+attendre 1500
+dire inventaire
+attendre 500
+appui rond
+attendre 1000
+appui options
+attendre 1500
+dire pause

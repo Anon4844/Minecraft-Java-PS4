@@ -1,0 +1,14 @@
+/* Capture d'écran (Minecraft sur PS4) : tampon montré en dernier. */
+bool orbis_gl_ecran(void **adr, unsigned *pas, unsigned *w, unsigned *h);
+bool
+orbis_gl_ecran(void **adr, unsigned *pas, unsigned *w, unsigned *h)
+{
+   struct orbis_gl_window *f = &orbis_gl_window;
+   if (!f->so || !f->surf)
+      return false;
+   *adr = f->addrs[(f->back + ORBIS_GL_BUFFERS - 2) % ORBIS_GL_BUFFERS];
+   *pas = f->pitch_px;
+   *w = f->surf->base.Width;
+   *h = f->surf->base.Height;
+   return true;
+}
