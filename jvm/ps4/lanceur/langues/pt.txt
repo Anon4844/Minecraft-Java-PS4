@@ -197,7 +197,7 @@ Mundos, mods e definições serão apagados da consola. É irreversível.
 Mais tarde
 Eliminar
 Idioma
-O idioma do launcher e das próximas instâncias.
+O idioma do launcher e do jogo, em todas as instâncias.
 Automático (idioma da consola)
 Idioma atual: %s
 não foi possível escrever: %s
@@ -560,3 +560,10 @@ Os seus sons e os dos outros jogadores.
 Clareia os sítios escuros.
 Escreve no ecrã os sons que se ouvem.
 Evita que a imagem se parta em duas ao rodar.
+A atualizar o Atelier
+A instalar e depois reiniciar…
+Não chega mais nada: a ligação pode ter caído.
+Continuar sem atualizar
+Não desligues a consola nem feches a aplicação.
+Em caso de interrupção, a versão atual mantém-se.
+Dois jogadores na mesma consola, com Minecraft 1.8.9. Vale para todas as instâncias; cada uma pode ter a sua escolha nas opções.

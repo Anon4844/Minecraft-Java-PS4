@@ -197,7 +197,7 @@ Maailmat, modit ja asetukset poistetaan konsolista. Lopullisesti.
 Myöhemmin
 Poista
 Kieli
-Käynnistimen ja uusien asennusten kieli.
+Käynnistimen ja pelin kieli kaikissa asennuksissa.
 Automaattinen (konsolin kieli)
 Nykyinen kieli: %s
 ei voi kirjoittaa: %s
@@ -560,3 +560,10 @@ Sinun ja muiden pelaajien äänet.
 Vaalentaa pimeitä paikkoja.
 Kirjoittaa näytölle kuuluvat äänet.
 Estää kuvaa repeytymästä, kun käännyt.
+Atelieria päivitetään
+Asennetaan ja käynnistetään uudelleen…
+Mitään ei saavu: yhteys voi olla poikki.
+Jatka päivittämättä
+Älä sammuta konsolia äläkä sulje sovellusta.
+Jos päivitys keskeytyy, nykyinen versio säilyy.
+Kaksi pelaajaa samalla konsolilla, Minecraft 1.8.9. Koskee kaikkia asennuksia; jokaisella voi olla oma valintansa asetuksissaan.

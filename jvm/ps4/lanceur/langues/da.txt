@@ -197,7 +197,7 @@ Verdener, mods og indstillinger slettes fra konsollen. Kan ikke fortrydes.
 Senere
 Slet
 Sprog
-Sproget i launcheren og i nye instanser.
+Sproget i launcheren og i spillet, i alle instanser.
 Automatisk (konsollens sprog)
 Nuværende sprog: %s
 kan ikke skrive: %s
@@ -560,3 +560,10 @@ Dine og andre spilleres lyde.
 Gør mørke steder lysere.
 Skriver på skærmen, hvilke lyde der høres.
 Forhindrer, at billedet deles i to, når du drejer.
+Atelier opdateres
+Installerer og genstarter derefter…
+Der kommer ikke mere: forbindelsen er måske afbrudt.
+Fortsæt uden at opdatere
+Sluk ikke konsollen, og luk ikke appen.
+Ved afbrydelse bevares den nuværende version.
+To spillere på samme konsol, med Minecraft 1.8.9. Gælder alle instanser; hver af dem kan have sit eget valg i indstillingerne.

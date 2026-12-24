@@ -197,7 +197,7 @@ Welten, Mods und Einstellungen werden von der Konsole gelöscht. Endgültig.
 Später
 Löschen
 Sprache
-Die Sprache des Launchers und neuer Instanzen.
+Die Sprache des Launchers und des Spiels, in allen Instanzen.
 Automatisch (Konsolensprache)
 Aktuelle Sprache: %s
 Schreiben nicht möglich: %s
@@ -560,3 +560,10 @@ Deine Geräusche und die anderer Spieler.
 Hellt dunkle Stellen auf.
 Schreibt die hörbaren Geräusche auf den Bildschirm.
 Verhindert, dass das Bild beim Drehen zerreißt.
+Atelier wird aktualisiert
+Installation, danach Neustart…
+Es kommt nichts mehr an: Die Verbindung ist vielleicht unterbrochen.
+Ohne Update fortfahren
+Schalte die Konsole nicht aus und schließe die Anwendung nicht.
+Bei einer Unterbrechung bleibt die aktuelle Version erhalten.
+Zu zweit an einer Konsole, mit Minecraft 1.8.9. Gilt für alle Instanzen; jede kann in ihren Optionen eine eigene Einstellung haben.

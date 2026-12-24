@@ -197,7 +197,7 @@ Plik zostanie usunięty z instancji. Wymagane przez niego mody zostaną.
 Później
 Usuń
 Język
-Język launchera i nowych instancji.
+Język launchera i gry, we wszystkich instancjach.
 Automatycznie (język konsoli)
 Obecny język: %s
 nie można zapisać: %s
@@ -560,3 +560,10 @@ Twoje odgłosy i odgłosy innych graczy.
 Rozjaśnia ciemne miejsca.
 Wypisuje na ekranie, jakie dźwięki słychać.
 Zapobiega rozrywaniu obrazu podczas obracania się.
+Aktualizowanie Atelier
+Instalacja, potem ponowne uruchomienie…
+Nic nie dociera: połączenie mogło zostać przerwane.
+Kontynuuj bez aktualizacji
+Nie wyłączaj konsoli ani nie zamykaj aplikacji.
+W razie przerwania obecna wersja pozostanie.
+Dwie osoby na jednej konsoli, z Minecraft 1.8.9. Dotyczy wszystkich instancji; każda może mieć własny wybór w swoich opcjach.

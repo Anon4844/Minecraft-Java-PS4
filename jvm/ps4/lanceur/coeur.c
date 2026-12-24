@@ -328,15 +328,28 @@ static void decrire(Json *p, char *mc, char *uid, char *version) {
         else if(nomCourt(u)) { snprintf(uid, 64, "%s", u); snprintf(version, 64, "%s", jsonTexte(c, "version")); }
     }
 }
-/* Écran partagé, 1.8.9 : d'office sans mods ; avec Forge à la demande, les mods étant chargés deux fois. Le choix est gardé
- * dans l'instance, fichier « deux » (1 ou 0). ch : chargeur, nom ou identifiant, vide sans mods. */
+/* Écran partagé, 1.8.9 seulement. Le choix est gardé dans l'instance, fichier « deux » (1 ou 0) ; sans choix, celui des
+ * paramètres vaut pour toutes (fichier « deux_defaut »), non à l'installation. ch : chargeur, nom ou identifiant, vide sans mods. */
 int duoPossible(const char *mc, const char *ch) { return strcmp(mc, "1.8.9") == 0 && (*ch == 0 || strncmp(ch, "Forge", 5) == 0 || strcmp(ch, "net.minecraftforge") == 0); }
+int duoDefaut(void) {
+    char f[400], v[4] = "";
+    FILE *h;
+    snprintf(f, sizeof(f), "%s/deux_defaut", racine);
+    if((h = fopen(f, "r")) != NULL) { if(fgets(v, sizeof(v), h) == NULL) v[0] = 0; fclose(h); }
+    return v[0] == '1';
+}
+void duoDefautRegler(int actif) {
+    char f[400];
+    snprintf(f, sizeof(f), "%s/deux_defaut", racine);
+    ecrireFichier(f, actif ? "1\n" : "0\n");
+}
 int duoActif(const char *id, const char *ch) {
     char f[400], v[4] = "";
     FILE *h;
     snprintf(f, sizeof(f), "%s/instances/%s/deux", racine, id);
     if((h = fopen(f, "r")) != NULL) { if(fgets(v, sizeof(v), h) == NULL) v[0] = 0; fclose(h); }
-    return v[0] ? v[0] == '1' : *ch == 0;
+    (void)ch;
+    return v[0] ? v[0] == '1' : duoDefaut();
 }
 void duoRegler(const char *id, int actif) {
     char f[400];
@@ -365,17 +378,23 @@ int instances(Ligne *l, int max) {
     closedir(o);
     return n;
 }
-/* La langue du jeu, posée à la création d'une instance seulement ; un options.txt de modpack qui en a une la garde. */
+/* Le jeu suit la langue du launcher : posée au premier lancement, puis chaque fois que celle du launcher change (fichier
+ * « langue_jeu », la dernière posée). Entre les deux, la langue choisie dans le jeu est gardée. */
 static void langueJeu(const char *id, const char *mc) {
-    char f[700], code[8], *t, *o;
+    char f[700], m[700], code[8], *t, *o, *p, *q;
     size_t n;
+    langueMinecraft(mc, code, sizeof(code));
+    snprintf(m, sizeof(m), "%s/instances/%s/langue_jeu", racine, id);
+    if((t = lire(m)) != NULL) { int pareil = strncmp(t, code, strlen(code)) == 0; free(t); if(pareil) return; }
     snprintf(f, sizeof(f), "%s/instances/%s/.minecraft/options.txt", racine, id);
     t = lire(f);
-    if(t != NULL && (strncmp(t, "lang:", 5) == 0 || strstr(t, "\nlang:") != NULL)) { free(t); return; }
     n = t ? strlen(t) : 0;
-    langueMinecraft(mc, code, sizeof(code));
-    if((o = malloc(n + 32)) != NULL) { snprintf(o, n + 32, "%s%slang:%s\n", t ? t : "", n && t[n - 1] != '\n' ? "\n" : "", code); ecrireFichier(f, o); free(o); }
-    free(t);
+    if((o = malloc(n + 32)) == NULL) { free(t); return; }
+    p = t == NULL ? NULL : strncmp(t, "lang:", 5) == 0 ? t : (q = strstr(t, "\nlang:")) != NULL ? q + 1 : NULL;
+    if(p != NULL) snprintf(o, n + 32, "%.*slang:%s%s", (int)(p - t), t, code, p + strcspn(p, "\r\n"));
+    else snprintf(o, n + 32, "%s%slang:%s\n", t ? t : "", n && t[n - 1] != '\n' ? "\n" : "", code);
+    ecrireFichier(f, o); ecrireFichier(m, code);
+    free(o); free(t);
 }
 int instanceCreer(const char *nom, const char *mc, const char *uid, const char *version, char *id, int max) {
     char f[600], t[1200], b[48];
@@ -672,6 +691,7 @@ int instancePreparer(const char *id, const char *joueur, char *args, int max) {
     for(i = 0; i < p->ncomp && strcmp(p->uid[i], "org.lwjgl3") != 0; i++) ;
     trois = i < p->ncomp;
     deux = duoPossible(mc, uid) && duoActif(id, uid);
+    langueJeu(id, mc);
     char moteur[40];
     int memoire = reglagesLignes(racine, id, mc, (p->java >= 17 && uid[0]) || deux ? 1536 : 1024, moteur, sizeof(moteur));      /* les choix du joueur, voir reglages.h */
     n = snprintf(o, sizeof(o), "-Dps4.java=%d\n%s-Duser.dir=%s\n-Xms64m\n-Xmx%dm\n-Dsun.nio.MaxDirectMemorySize=268435456\n", p->java, moteur, g, memoire);
@@ -1142,7 +1162,7 @@ int packInstaller(const char *projet, const char *titre, char *id, int max) {
         if(r < 0) break;
     }
     if(r == -1) erreur("modpack abime");
-    else if(r == 0) { langueJeu(id, mc); partageNoterPack(racine, id, projet, vid); }
+    else if(r == 0) { snprintf(f, sizeof(f), "%s/instances/%s/langue_jeu", racine, id); unlink(f); langueJeu(id, mc);      /* le pack a posé son options.txt */ partageNoterPack(racine, id, projet, vid); }
     rc = r;
 fin:
     while(ntaches > 0) { ntaches--; free(taches[ntaches].url); free(taches[ntaches].vers); }

@@ -41,6 +41,8 @@ int instances(Ligne *l, int max);           /* id : dossier, detail : « 1.8.9, 
 int duoPossible(const char *mc, const char *ch);     /* écran partagé : cette version sait-elle le faire ? */
 int duoActif(const char *id, const char *ch);
 void duoRegler(const char *id, int actif);
+int duoDefaut(void);                    /* ... pour les instances sans choix */
+void duoDefautRegler(int actif);
 int instanceCreer(const char *nom, const char *minecraft, const char *uid, const char *version, char *id, int max);
 /* Efface le dossier instances/id et son contenu, sans suivre de lien symbolique. */
 int instanceSupprimer(const char *id);

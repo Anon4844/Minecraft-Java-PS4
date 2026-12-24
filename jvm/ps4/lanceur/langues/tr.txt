@@ -197,7 +197,7 @@ Dünyaları, modları ve ayarları konsoldan silinecek. Geri alınamaz.
 Daha sonra
 Sil
 Dil
-Başlatıcının ve yeni kurulumların dili.
+Başlatıcının ve oyunun dili, tüm kurulumlarda.
 Otomatik (konsol dili)
 Geçerli dil: %s
 yazılamıyor: %s
@@ -560,3 +560,10 @@ Sizin ve diğer oyuncuların sesleri.
 Karanlık yerleri aydınlatır.
 Duyulan sesleri ekrana yazar.
 Dönerken görüntünün ikiye bölünmesini önler.
+Atelier güncelleniyor
+Kuruluyor, ardından yeniden başlatılacak…
+Veri gelmiyor: bağlantı kesilmiş olabilir.
+Güncellemeden devam et
+Konsolu kapatmayın ve uygulamadan çıkmayın.
+Kesinti olursa mevcut sürüm yerinde kalır.
+Aynı konsolda iki kişi, Minecraft 1.8.9 ile. Tüm kurulumlar için geçerlidir; her birinin seçeneklerinde kendi ayarı olabilir.

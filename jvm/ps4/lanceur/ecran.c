@@ -75,6 +75,10 @@ static float tailleRole = 28, ecartRole = 34;
 static Greffon greffon;
 static MajVue mv;                       /* la mise à jour, telle que maj.c la voit à cette image */
 static int majAnnoncee;                 /* « redémarrer maintenant ? » n'est demandé qu'une fois */
+/* Pendant une mise à jour l'écran est verrouillé : 1 téléchargement, 2 tout est reçu, on redémarre. */
+static int majVerrou, majReportee;      /* reportée : la personne a préféré continuer sans, jusqu'à la prochaine ouverture */
+static long majRecuVu; static unsigned long majRecuDepuis, majFinie;
+#define MAJ_FIGEE 30000000ul            /* sans rien recevoir : on propose de sortir, une box coupée ne doit pas bloquer le jeu */
 static const char *racineEssai(void) { const char *r = getenv("ATELIER_RACINE"); return r ? r : ""; }    /* essais : un autre /data */
 /* la fiche d'un mod ou d'un modpack */
 enum { DESCRIPTION, GALERIE, DETAILS, ONGLETS };
@@ -578,8 +582,9 @@ static void ouvrir(int p) {
         nb[p] = 0;
         entree(p, "gnmscale", "GnmScale", _T("Greffon GoldHEN d'agrandissement et d'images intermédiaires."));
         entree(p, "maj", _T("Mise à jour"), _T("Les nouvelles versions du launcher."));
-        entree(p, "langue", _T("Langue"), _T("La langue du launcher, et celle des prochaines instances."));
+        entree(p, "langue", _T("Langue"), _T("La langue du launcher et du jeu, dans toutes les instances."));
         entree(p, "vue", _T("Présentation"), _T("La façon d'afficher vos instances sur l'accueil."));
+        entree(p, "deux", duoDefaut() ? _T("Écran partagé : oui") : _T("Écran partagé : non"), _T("À deux sur la même console, avec Minecraft 1.8.9. Ce choix vaut pour toutes les instances ; chacune peut avoir le sien dans ses options."));
         entree(p, "partage", _T("Partage de compatibilité"), "");
         partageAllume = partageActif(LANCEUR);
         entreesOutils(p);
@@ -1062,10 +1067,11 @@ static void agir(int b) {
         else if(strcmp(l->id, "maj") == 0) {
             if(b & CARRE) majAutomatique(!mv.automatique);
             else if(b & TRIANGLE) majVerifier();
-            else if((b & CROIX) && mv.etat == MAJ_NOUVELLE) majInstaller();
+            else if((b & CROIX) && mv.etat == MAJ_NOUVELLE) { majReportee = 0; majInstaller(); }
             else if((b & CROIX) && mv.etat == MAJ_PRETE) redemarrer();
         }
         else if(strcmp(l->id, "langue") == 0) { if(b & CROIX) { dialogueLangue = 1; curseurLangue = langueChoisie() + 1; message[0] = 0; } }
+        else if(strcmp(l->id, "deux") == 0) { if(b & CROIX) { int ici = choix[PARAMETRES]; duoDefautRegler(!duoDefaut()); ouvrir(PARAMETRES); choix[PARAMETRES] = choixAvant = ici; } }
         else if(strcmp(l->id, "vue") == 0) { if(b & (CROIX | GAUCHE | DROITE)) { message[0] = 0; presentationChoisir(b & CROIX ? !carrousel : b & DROITE ? 1 : 0); } }
         else if(strcmp(l->id, "partage") == 0) { if(b & CROIX) { message[0] = 0; partageChoisir(!partageAllume); } }
         else if(strcmp(l->id, "debug") == 0) {
@@ -1162,10 +1168,12 @@ static void agir(int b) {
             break;
     }
 }
+static int majBloquee(void) { return majVerrou == 1 && maintenant - majRecuDepuis > MAJ_FIGEE; }
 const char *ecranOu(void) {
     static char t[500];
     static const char *const p[] = { "instances", "versions", "chargeurs", "mods", "presents", "modpacks", "options", "fiche", "parametres", "verification", "comptes", "reglages du jeu", "reglages avances" };
 
+    if(majVerrou) { snprintf(t, sizeof(t), "maj %s verrouillée, état %d, sortie %d", mv.version, mv.etat, majBloquee()); return t; }
     if(partageOuvert) { snprintf(t, sizeof(t), "partage, avis %d, réglages %d, qr %d", partageAvisChoisi, partageReglages, coteQr); return t; }
     if(clavier) { snprintf(t, sizeof(t), "clavier « %s », touche « %c »", saisie, touches[ty][tx]); return t; }
     if(confirmer == 5 || confirmer == 6) { snprintf(t, sizeof(t), "%s, choix « %s »", confirmer == 5 ? "arrêt brutal, voir le rapport ?" : "rapport, publier ?", confChoix ? "oui" : "non"); return t; }
@@ -1176,6 +1184,7 @@ const char *ecranOu(void) {
     if(dialogueLangue) { snprintf(t, sizeof(t), "langues, choix %d « %s »", curseurLangue, curseurLangue ? langueNom(curseurLangue - 1) : "auto"); return t; }
     const char *id = page == PARAMETRES ? listes[page][choix[page]].id : "";
     if(!strcmp(id, "maj")) { snprintf(t, sizeof(t), "parametres, Mise à jour %s, état %d, auto %d", mv.version, mv.etat, mv.automatique); return t; }
+    if(!strcmp(id, "deux")) { snprintf(t, sizeof(t), "parametres, deux %d", duoDefaut()); return t; }
     if(!strcmp(id, "vue")) { snprintf(t, sizeof(t), "parametres, Présentation %s", carrousel ? "carrousel" : "grille"); return t; }
     if(!strcmp(id, "langue")) { snprintf(t, sizeof(t), "parametres, Langue « %s », choisie %d", langueNom(langue()), langueChoisie()); return t; }
     if(!strcmp(id, "partage")) { snprintf(t, sizeof(t), "parametres, Partage %s", partageAllume ? "activé" : "coupé"); return t; }
@@ -1596,7 +1605,7 @@ static void panneauLangue(float x, float w) {
     texte(x, 180, 28, CLAIR, w, s);
     if(langueChoisie() < 0) texte(x, 218, 24, GRIS, w, _T("Automatique (langue de la console)"));
     rect(x, 264, w, 2, RELIEF);
-    paragraphe(x, 280, 28, CLAIR, w, 3, _T("La langue du launcher, et celle des prochaines instances."));
+    paragraphe(x, 280, 28, CLAIR, w, 3, _T("La langue du launcher et du jeu, dans toutes les instances."));
 }
 /* La présentation de l'accueil : les deux, en petit, celle qui sert entourée. */
 static void panneauVue(float x, float w) {
@@ -1612,6 +1621,15 @@ static void panneauVue(float x, float w) {
     }
     rect(x, 450, w, 2, RELIEF);
     paragraphe(x, 468, 28, CLAIR, w, 3, _T("La façon d'afficher vos instances sur l'accueil."));
+}
+static void panneauDeux(float x, float w) {
+    int oui = duoDefaut();
+    paragraphe(x, 118, 40, CLAIR, w, 2, oui ? _T("Écran partagé : oui") : _T("Écran partagé : non"));
+    rect(x + w / 2 - 140, 224, 280, 158, oui ? VERT : RELIEF); rect(x + w / 2 - 134, 230, 268, 146, FOND);     /* une télévision, un joueur en haut, l'autre en bas */
+    rect(x + w / 2 - 128, 236, 256, oui ? 65 : 134, oui ? VERT : RELIEF);
+    if(oui) rect(x + w / 2 - 128, 305, 256, 65, RELIEF);
+    rect(x, 410, w, 2, RELIEF);
+    paragraphe(x, 428, 28, CLAIR, w, 4, listes[page][choix[page]].detail);
 }
 /* Seulement si une version Debug est posée sur la console : textes pour qui développe, non traduits. */
 static void panneauDebug(float x, float w) {
@@ -1631,7 +1649,7 @@ static void panneauDetail(void) {
     char s[256], mc[32], ch[64];
     rect(x, LISTE_Y, w, 472, 0xC0231F1Au);
     if(nb[page] == 0) { centre(x + w / 2, 320, 30, GRIS, 560, _T("Rien à afficher ici.")); return; }
-    if(page == PARAMETRES) { if(strcmp(l->id, "maj") == 0) panneauMaj(tx0, tw); else if(strcmp(l->id, "langue") == 0) panneauLangue(tx0, tw); else if(strcmp(l->id, "debug") == 0) panneauDebug(tx0, tw); else if(strcmp(l->id, "vue") == 0) panneauVue(tx0, tw); else if(!strcmp(l->id, "rapport")) panneauRapport(tx0, tw); else if(!strcmp(l->id, "stockage")) panneauStockage(tx0, tw); else if(!strcmp(l->id, "compte")) panneauCompte(tx0, tw); else if(!strcmp(l->id, "partage")) panneauPartage(tx0, tw); else panneauGreffon(tx0, tw); return; }
+    if(page == PARAMETRES) { if(strcmp(l->id, "maj") == 0) panneauMaj(tx0, tw); else if(strcmp(l->id, "langue") == 0) panneauLangue(tx0, tw); else if(strcmp(l->id, "debug") == 0) panneauDebug(tx0, tw); else if(strcmp(l->id, "vue") == 0) panneauVue(tx0, tw); else if(strcmp(l->id, "deux") == 0) panneauDeux(tx0, tw); else if(!strcmp(l->id, "rapport")) panneauRapport(tx0, tw); else if(!strcmp(l->id, "stockage")) panneauStockage(tx0, tw); else if(!strcmp(l->id, "compte")) panneauCompte(tx0, tw); else if(!strcmp(l->id, "partage")) panneauPartage(tx0, tw); else panneauGreffon(tx0, tw); return; }
     if(page == REGLAGES_JEU || page == REGLAGES_AVANCES) { panneauReglage(l, tx0, tw); return; }
     if(page == COMPTES) {
         y = 118 + paragraphe(tx0, 118, 40, CLAIR, tw, 2, l->nom) + 20;
@@ -2150,7 +2168,7 @@ static float boutonsBas(void) {
     else if(page == PARAMETRES && estOutil(listes[page][choix[page]].id)) x = boutonsOutil(x, listes[page][choix[page]].id);
     else if(page == PARAMETRES && !strcmp(listes[page][choix[page]].id, "debug")) { x = bouton(x, 660, CROIX, debugActif(MAJ_RACINE) ? "Version normale" : "Lancer la version Debug"); x = bouton(x, 660, ROND, _T("Retour")); }
     else if(page == PARAMETRES && !strcmp(listes[page][choix[page]].id, "partage")) { x = bouton(x, 660, CROIX, partageAllume ? _T("Couper") : _T("Activer")); x = bouton(x, 660, ROND, _T("Retour")); }
-    else if(page == PARAMETRES && (!strcmp(listes[page][choix[page]].id, "langue") || !strcmp(listes[page][choix[page]].id, "vue"))) { x = bouton(x, 660, CROIX, _T("Changer")); x = bouton(x, 660, ROND, _T("Retour")); }
+    else if(page == PARAMETRES && (!strcmp(listes[page][choix[page]].id, "langue") || !strcmp(listes[page][choix[page]].id, "vue") || !strcmp(listes[page][choix[page]].id, "deux"))) { x = bouton(x, 660, CROIX, _T("Changer")); x = bouton(x, 660, ROND, _T("Retour")); }
     else if(page == PARAMETRES && !strcmp(listes[page][choix[page]].id, "maj")) {
         if(mv.etat == MAJ_NOUVELLE || mv.etat == MAJ_PRETE) x = bouton(x, 660, CROIX, mv.etat == MAJ_PRETE ? _T("Redémarrer") : _T("Installer"));
         x = bouton(x, 660, CARRE, _T("Automatique")); x = bouton(x, 660, TRIANGLE, _T("Vérifier"));
@@ -2277,6 +2295,40 @@ static void dialogueTache(void) {
     }
     if(tache != SUPPRIMER) bouton(360, 420, ROND, _T("Annuler"));
 }
+/* Rend les boutons encore permis : aucun, sauf rond quand plus rien n'arrive. */
+static int majVerrouiller(int b) {
+    if(mv.etat == MAJ_ENCOURS && !majReportee && tache == RIEN && outil == O_RIEN) {
+        if(majVerrou != 1 || mv.recu != majRecuVu) { majRecuVu = mv.recu; majRecuDepuis = maintenant; }
+        majVerrou = 1;
+        if((b & ROND) && majBloquee()) { majReportee = 1; majVerrou = 0; majArreter(); }
+        return 0;
+    }
+    if(majVerrou && mv.etat == MAJ_PRETE) {
+        if(majVerrou == 1) { majVerrou = 2; majFinie = maintenant; }
+        else if(maintenant - majFinie > 2000000) {      /* le temps de lire ; si le système refuse, l'accueil revient */
+            majVerrou = 0; majAnnoncee = 1;
+            if(!mv.automatique || majRedemarrerSeul()) redemarrer();
+        }
+        return 0;
+    }
+    if(majVerrou) { majVerrou = 0; return 0; }          /* arrêtée ou en erreur : rien n'a été changé */
+    return b;
+}
+static void ecranMaj(void) {
+    float part = majVerrou == 2 ? 1 : mv.taille > 0 ? (float)mv.recu / mv.taille : 0;
+    char t[200];
+    if(part > 1) part = 1;
+    degrade(0, 0, 1280, 720, 0xFF8A3400u, 0xFF3A1200u);
+    centre(640, 168, 48, CLAIR, 1100, _T("Mise à jour de l'Atelier"));
+    snprintf(t, sizeof(t), _T("Version %s"), mv.version); centre(640, 236, 28, 0xFFE8D8C8u, 1000, t);
+    rect(290, 330, 700, 14, 0x50FFFFFFu); rect(290, 330, 700 * part, 14, CLAIR);
+    snprintf(t, sizeof(t), "%d %%", (int)(part * 100)); centre(640, 362, 36, CLAIR, 300, t);
+    if(majVerrou == 2) snprintf(t, sizeof(t), "%s", _T("Installation, puis redémarrage…"));
+    else snprintf(t, sizeof(t), _T("Téléchargement : %.1f sur %.1f Mo"), (mv.recu > mv.taille ? mv.taille : mv.recu) / 1048576., mv.taille / 1048576.);
+    centre(640, 418, 26, 0xFFE8D8C8u, 1000, t);
+    if(majBloquee()) { centre(640, 510, 28, CLAIR, 1100, _T("Plus rien n'arrive : la connexion est peut-être coupée.")); bouton(640 - (largeur(28, _T("Continuer sans mettre à jour")) + 40) / 2, 580, ROND, _T("Continuer sans mettre à jour")); }
+    else { centre(640, 510, 28, CLAIR, 1100, _T("N'éteignez pas la console et ne fermez pas l'application.")); centre(640, 556, 24, 0xFFE8D8C8u, 1100, _T("En cas de coupure, la version actuelle reste en place.")); }
+}
 #define CONF_VERT (confirmer == 3 || confirmer == 5 || confirmer == 6)
 static void dialogueSuppression(void) {
     float f = avancee(pageDepuis, DUREE_PAGE);
@@ -2315,7 +2367,7 @@ void ecranInit(void) {
     int console = 1;
     if(sceSystemServiceParamGetInt(1, &console) != 0) console = 1;       /* sans réponse : l'anglais */
     langueInit(LANCEUR, console);
-    dialogueLangue = 0; clavier = 0; filtre[0] = 0; rangeeHaute = 0; partageOuvert = aPartager = 0;
+    dialogueLangue = 0; clavier = 0; filtre[0] = 0; rangeeHaute = 0; partageOuvert = aPartager = 0; majVerrou = majReportee = 0;
     presentationLire();
     coeurInit(LANCEUR);
     imagesInit(LANCEUR);
@@ -2338,12 +2390,13 @@ int ecranImage(const char *bas, char *args, int max) {
     maintenant = sceKernelGetProcessTime();
     imagesTour(); outilRelever();
     if(preparee) { preparee = 0; banderoleLire(); }
-    majTour(tache == RIEN && outil == O_RIEN && !clavier && !dialogueLangue, tache == JOUER);
+    majTour(!majReportee && tache == RIEN && outil == O_RIEN && !clavier && !dialogueLangue, tache == JOUER);
     majVoir(&mv);
     b = appuis();
+    b = majVerrouiller(b);
     if(mv.etat != MAJ_PRETE) majAnnoncee = 0;
     if(b || repos == 0) repos = maintenant;
-    if(mv.etat == MAJ_PRETE && !majAnnoncee && page == INSTANCES && tache == RIEN && !confirmer && !clavier && !dialogueLangue) {
+    if(mv.etat == MAJ_PRETE && !majVerrou && !majAnnoncee && page == INSTANCES && tache == RIEN && !confirmer && !clavier && !dialogueLangue) {
         if(!mv.automatique) { confirmer = 3; confChoix = 0; majAnnoncee = 1; message[0] = 0; }
         else if(maintenant - repos > 5000000) { majAnnoncee = 1; if(majRedemarrerSeul()) redemarrer(); }      /* personne ne touche la manette */
     }
@@ -2352,6 +2405,7 @@ int ecranImage(const char *bas, char *args, int max) {
     if(recolter()) { majArreter(); snprintf(args, max, "%s", lancement); imagesFin(); gfxTexFree(tex); return 1; }
 
     gfxDefaults(&s); gfxClear(&s, fond, 1, 1, 0);
+    if(majVerrou) { voile = 1; decal = 0; ecranMaj(); vider(); return gfxEnd() == 0 ? 0 : -1; }
     arrierePlan();
     f = confirmer ? 1 : avancee(pageDepuis, DUREE_PAGE);      /* la page entre en glissant */
     voile = f; decal = (1 - f) * 18;

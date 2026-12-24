@@ -197,7 +197,7 @@ Lumile, modurile și setările se șterg de pe consolă. Definitiv.
 Mai târziu
 Șterge
 Limbă
-Limba launcherului și a instanțelor noi.
+Limba launcherului și a jocului, în toate instanțele.
 Automată (limba consolei)
 Limba actuală: %s
 nu se poate scrie: %s
@@ -560,3 +560,10 @@ Sunetele dumneavoastră și ale celorlalți jucători.
 Luminează locurile întunecate.
 Scrie pe ecran sunetele care se aud.
 Evită ruperea imaginii în două când vă rotiți.
+Se actualizează Atelier
+Instalare, apoi repornire…
+Nu mai sosește nimic: conexiunea poate fi întreruptă.
+Continuă fără actualizare
+Nu opri consola și nu închide aplicația.
+În caz de întrerupere, rămâne versiunea actuală.
+Doi jucători pe aceeași consolă, cu Minecraft 1.8.9. Se aplică tuturor instanțelor; fiecare poate avea propria alegere în opțiuni.

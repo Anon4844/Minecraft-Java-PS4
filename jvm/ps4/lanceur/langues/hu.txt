@@ -197,7 +197,7 @@ Világai, modjai és beállításai törlődnek a konzolról. Végleges.
 Később
 Törlés
 Nyelv
-A launcher és az új telepítések nyelve.
+A launcher és a játék nyelve, minden telepítésben.
 Automatikus (a konzol nyelve)
 Jelenlegi nyelv: %s
 nem írható: %s
@@ -560,3 +560,10 @@ A saját és a többi játékos hangjai.
 Világosabbá teszi a sötét helyeket.
 Kiírja a képernyőre a hallható hangokat.
 Megakadályozza, hogy forduláskor kettészakadjon a kép.
+Az Atelier frissítése
+Telepítés, majd újraindítás…
+Nem érkezik adat: megszakadhatott a kapcsolat.
+Folytatás frissítés nélkül
+Ne kapcsold ki a konzolt, és ne zárd be az alkalmazást.
+Megszakadás esetén a jelenlegi verzió marad.
+Ketten egy konzolon, Minecraft 1.8.9-cel. Minden telepítésre érvényes; mindegyiknek lehet saját beállítása.

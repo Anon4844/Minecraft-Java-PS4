@@ -197,7 +197,7 @@ Its worlds, mods and settings will be erased from the console. This is permanent
 Later
 Delete
 Language
-The language of the launcher and of new instances.
+The language of the launcher and of the game, in every instance.
 Automatic (console language)
 Current language: %s
 cannot write: %s
@@ -560,3 +560,10 @@ Your sounds and those of other players.
 Brightens dark places.
 Writes on screen the sounds you hear.
 Stops the picture from splitting in two when you turn.
+Updating Atelier
+Installing, then restarting…
+Nothing is coming in: the connection may be down.
+Continue without updating
+Do not turn off the console or close the application.
+If it is interrupted, the current version stays in place.
+Two players on the same console, with Minecraft 1.8.9. This applies to every instance; each one can have its own choice in its options.

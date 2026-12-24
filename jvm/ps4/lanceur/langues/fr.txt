@@ -197,7 +197,7 @@ Ses mondes, ses mods et ses réglages seront effacés de la console. C'est défi
 Plus tard
 Supprimer
 Langue
-La langue du launcher, et celle des prochaines instances.
+La langue du launcher et du jeu, dans toutes les instances.
 Automatique (langue de la console)
 Langue actuelle : %s
 ecriture impossible : %s
@@ -560,3 +560,10 @@ Vos bruits et ceux des autres joueurs.
 Éclaircit les endroits sombres.
 Écrit à l'écran les bruits que l'on entend.
 Évite que l'image se coupe en deux quand on tourne.
+Mise à jour de l'Atelier
+Installation, puis redémarrage…
+Plus rien n'arrive : la connexion est peut-être coupée.
+Continuer sans mettre à jour
+N'éteignez pas la console et ne fermez pas l'application.
+En cas de coupure, la version actuelle reste en place.
+À deux sur la même console, avec Minecraft 1.8.9. Ce choix vaut pour toutes les instances ; chacune peut avoir le sien dans ses options.

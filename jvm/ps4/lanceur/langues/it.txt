@@ -197,7 +197,7 @@ Mondi, mod e impostazioni saranno cancellati dalla console. È definitivo.
 Più tardi
 Elimina
 Lingua
-La lingua del launcher e delle prossime istanze.
+La lingua del launcher e del gioco, in tutte le istanze.
 Automatica (lingua della console)
 Lingua attuale: %s
 impossibile scrivere: %s
@@ -560,3 +560,10 @@ I tuoi suoni e quelli degli altri giocatori.
 Schiarisce i luoghi bui.
 Scrive sullo schermo i suoni che si sentono.
 Evita che l'immagine si spezzi in due quando ci si gira.
+Aggiornamento di Atelier
+Installazione, poi riavvio…
+Non arriva più nulla: la connessione potrebbe essersi interrotta.
+Continua senza aggiornare
+Non spegnere la console e non chiudere l'applicazione.
+In caso di interruzione resta la versione attuale.
+In due sulla stessa console, con Minecraft 1.8.9. Vale per tutte le istanze; ognuna può avere la propria scelta nelle sue opzioni.

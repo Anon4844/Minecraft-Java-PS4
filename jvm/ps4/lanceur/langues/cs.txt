@@ -197,7 +197,7 @@ Světy, mody a nastavení se z konzole smažou. Nelze vrátit.
 Později
 Smazat
 Jazyk
-Jazyk launcheru a nových instancí.
+Jazyk launcheru a hry ve všech instancích.
 Automaticky (jazyk konzole)
 Současný jazyk: %s
 nelze zapsat: %s
@@ -560,3 +560,10 @@ Vaše zvuky a zvuky ostatních hráčů.
 Zesvětluje tmavá místa.
 Vypisuje na obrazovku, jaké zvuky jsou slyšet.
 Brání trhání obrazu při otáčení.
+Aktualizace Atelieru
+Instalace, poté restart…
+Nic nepřichází: spojení je možná přerušené.
+Pokračovat bez aktualizace
+Nevypínejte konzoli ani nezavírejte aplikaci.
+Při přerušení zůstane současná verze.
+Dva hráči na jedné konzoli, s Minecraftem 1.8.9. Platí pro všechny instance; každá může mít v možnostech vlastní volbu.

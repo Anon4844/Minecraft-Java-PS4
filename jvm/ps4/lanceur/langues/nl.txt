@@ -197,7 +197,7 @@ Werelden, mods en instellingen worden van de console gewist. Definitief.
 Later
 Verwijderen
 Taal
-De taal van de launcher en van nieuwe instanties.
+De taal van de launcher en van het spel, in alle instanties.
 Automatisch (taal van de console)
 Huidige taal: %s
 kan niet schrijven: %s
@@ -560,3 +560,10 @@ Jouw geluiden en die van andere spelers.
 Maakt donkere plekken lichter.
 Schrijft op het scherm welke geluiden je hoort.
 Voorkomt dat het beeld in tweeën breekt als je draait.
+Atelier wordt bijgewerkt
+Installeren, daarna opnieuw starten…
+Er komt niets meer binnen: de verbinding is misschien verbroken.
+Doorgaan zonder bijwerken
+Zet de console niet uit en sluit de app niet.
+Bij een onderbreking blijft de huidige versie behouden.
+Met z'n tweeën op één console, met Minecraft 1.8.9. Geldt voor alle instanties; elke instantie kan in de opties een eigen keuze hebben.

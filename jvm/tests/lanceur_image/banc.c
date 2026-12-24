@@ -168,6 +168,9 @@ static int duoOui = 1;
 int duoPossible(const char *mc, const char *ch) { return strcmp(mc, "1.8.9") == 0 && (*ch == 0 || strncmp(ch, "Forge", 5) == 0); }
 int duoActif(const char *id, const char *ch) { return duoOui; }
 void duoRegler(const char *id, int actif) { duoOui = actif; }
+static int duoTous;
+int duoDefaut(void) { return duoTous; }
+void duoDefautRegler(int actif) { duoTous = actif; }
 int modsPresents(const char *id, Ligne *l, int max) {
     static const char *const f[] = { "jei_1.8.9-2.28.18.187.jar", "journeymap-1.8.9-5.5.2-unlimited.jar", "OptiFine_1.8.9_HD_U_M5.jar.disabled", "un-nom-de-fichier-de-mod-vraiment-beaucoup-trop-long-pour-la-liste-1.8.9-forge-11.15.1.2318.jar" };
     static const char *const t[] = { "Just Enough Items (JEI)", "JourneyMap", NULL, NULL };
@@ -276,8 +279,9 @@ static int redemarrages;
 void majInit(const char *r, const char *a) { (void)r; (void)a; }
 void majVerifier(void) {}
 void majInstaller(void) { fausse.etat = MAJ_ENCOURS; fausse.recu = fausse.taille / 3; }
-void majTour(int libre, int jeu) { (void)libre; (void)jeu; }
-void majArreter(void) {}
+static int libreVu, arrets;
+void majTour(int libre, int jeu) { libreVu = libre; (void)jeu; }
+void majArreter(void) { arrets++; }
 void majVoir(MajVue *v) { *v = fausse; }
 void majAutomatique(int oui) { fausse.automatique = oui; }
 int majOccupe(void) { return 0; }
@@ -288,6 +292,7 @@ void redemarrer(void) { redemarrages++; }
 static const char *dossier;
 static char args[600];
 static int dessiner(void) { horloge += 16667; return ecranImage("192.168.100.200", args, sizeof(args)); }
+static int aller(const char *id);
 static void attendre(int ms) { int i; for(i = 0; i < ms / 16; i++) { dessiner(); usleep(20); } }
 static void appuyer(const char *n) { ecranTouche(n); dessiner(); usleep(3000); attendre(250); if(getenv("SUIVI")) printf("  %s -> %s\n", n, ecranOu()); }
 static void servir(void) { int i; for(i = 0; i < 1500; i++) { dessiner(); usleep(2000); if(i > 5 && !imagesEnCours()) break; } }
@@ -378,7 +383,8 @@ static void tournee(int l) {
     if(system("cd build/lanceur_essais/greffon_ecran/data && mkdir -p GnmScale GoldHEN/plugins && : > GoldHEN/plugins/gnmscale_plugin.prx")) verifier(0, "plugin");
     appuyer("triangle"); appuyer("croix"); P("18_gnmscale_actif");
     fausse.etat = MAJ_NOUVELLE; appuyer("bas"); P("19_maj"); appuyer("bas"); P("20_langue"); appuyer("croix"); P("21_langues"); appuyer("rond"); appuyer("rond"); unsetenv("ATELIER_RACINE");
-    fausse.etat = MAJ_PRETE; attendre(400); P("22_question"); appuyer("croix"); fausse.etat = MAJ_RIEN;
+    accueilAvec(2); appuyer("options"); aller("deux"); P("21b_deux"); appuyer("rond");
+    fausse.automatique = 0; fausse.etat = MAJ_PRETE; attendre(400); P("22_question"); appuyer("croix"); fausse.etat = MAJ_ENCOURS; fausse.recu = fausse.taille / 3; attendre(300); P("22b_verrou"); attendre(31000); P("22c_figee"); fausse.etat = MAJ_PRETE; attendre(300); P("22d_redemarre"); fausse.etat = MAJ_RIEN; fausse.automatique = 1; attendre(100);
     echec = 1; accueilAvec(0); appuyer("croix"); attendre(300); P("23_erreur"); echec = 0;
     accueilAvec(20); P("24_grille"); appuyer("triangle"); appuyer("croix"); P("25_recherche"); appuyer("croix"); appuyer("croix"); appuyer("triangle"); P("26_rien"); appuyer("rond");
     appuyer("options"); appuyer("bas"); appuyer("bas"); appuyer("bas"); P("27_presentation"); appuyer("croix"); appuyer("rond"); P("28_carrousel");
@@ -660,6 +666,7 @@ int main(int c, char **a) {
         appuyer("rond"); verifier(!strncmp(ecranOu(), "instances", 9), "retour des paramètres"); unsetenv("ATELIER_RACINE");
     }
     outils();
+    accueilAvec(2); appuyer("options"); verifier(aller("deux"), "écran partagé dans les paramètres"); photo("deux_non"); appuyer("croix"); photo("deux_oui"); verifier(duoTous == 1 && strstr(ecranOu(), "deux") != NULL, "écran partagé pour toutes, curseur en place"); appuyer("rond");
     /* mise à jour : bandeau, paramètres, installation, puis la question de redémarrage */
     accueilAvec(2); appuyer("options"); appuyer("bas"); photo("maj_aucune"); verifier(strstr(ecranOu(), "Mise à jour , état 0") != NULL, "entrée toujours là"); appuyer("rond");
     fausse.etat = MAJ_NOUVELLE; fausse.taille = 38L << 20; snprintf(fausse.version, sizeof(fausse.version), "01.01");
@@ -667,16 +674,32 @@ int main(int c, char **a) {
     accueilAvec(2); photo("maj_bandeau");
     appuyer("options"); photo("maj_disponible"); verifier(strstr(ecranOu(), "01.01, état 1, auto 1") != NULL, "mise à jour choisie d'office");
     appuyer("carre"); verifier(strstr(ecranOu(), "auto 0") != NULL, "automatique coupé"); photo("maj_manuelle");
-    appuyer("croix"); photo("maj_encours"); verifier(strstr(ecranOu(), "état 2") != NULL, "téléchargement");
-    fausse.etat = MAJ_NOUVELLE; snprintf(fausse.erreur, sizeof(fausse.erreur), "Pas assez de place libre : il faut 180 Mo."); attendre(100); photo("maj_erreur");
+    fausse.recu = 0; appuyer("croix"); photo("maj_encours"); verifier(strstr(ecranOu(), "verrouillée, état 2, sortie 0") != NULL, "téléchargement : écran verrouillé");
+    { static const char *const touches[] = { "rond", "croix", "options", "triangle", "carre", "haut", "bas", "gauche", "droite" }; unsigned k;
+      for(k = 0; k < sizeof(touches) / sizeof(*touches); k++) appuyer(touches[k]);
+      verifier(strstr(ecranOu(), "verrouillée, état 2") != NULL && !redemarrages, "aucun bouton ne sort de la mise à jour"); }
+    fausse.recu = fausse.taille / 2; attendre(20000); fausse.recu += 1000; attendre(20000); verifier(strstr(ecranOu(), "sortie 0") != NULL, "lente mais vivante : toujours verrouillée");
+    attendre(12000); photo("maj_figee"); verifier(strstr(ecranOu(), "sortie 1") != NULL, "plus rien depuis 30 s : sortie proposée");
+    fausse.recu += 1000; attendre(100); verifier(strstr(ecranOu(), "sortie 0") != NULL, "ça repart : sortie retirée"); attendre(31000);
+    appuyer("rond"); verifier(arrets == 1 && strstr(ecranOu(), "verrouillée") == NULL, "reportée : l'écran est rendu");
+    fausse.etat = MAJ_NOUVELLE; attendre(200); verifier(libreVu == 0, "reportée : pas relancée d'office");
+    appuyer("croix"); verifier(strstr(ecranOu(), "verrouillée, état 2") != NULL && (attendre(50), libreVu == 1), "redemandée à la main : verrouillée de nouveau");
+    fausse.etat = MAJ_NOUVELLE; snprintf(fausse.erreur, sizeof(fausse.erreur), "Pas assez de place libre : il faut 180 Mo."); attendre(100); photo("maj_erreur"); verifier(strstr(ecranOu(), "verrouillée") == NULL, "erreur : l'écran est rendu");
     fausse.erreur[0] = 0; fausse.ratee = 1; attendre(100); photo("maj_ratee"); fausse.ratee = 0;
     appuyer("rond"); fausse.etat = MAJ_PRETE; attendre(400); photo("maj_question"); verifier(strstr(ecranOu(), "redémarrer ?, choix « Plus tard »") != NULL, "question");
     appuyer("croix"); verifier(!redemarrages && !strncmp(ecranOu(), "instances", 9), "Plus tard ne redémarre pas");
     attendre(300); verifier(!strncmp(ecranOu(), "instances", 9), "pas redemandé"); photo("maj_prete_bandeau");
     appuyer("options"); photo("maj_prete"); appuyer("croix"); verifier(redemarrages == 1, "redémarrage demandé");
     fausse.etat = MAJ_RIEN; appuyer("rond");
+    /* tout est reçu : « redémarrage » s'affiche, puis l'application repart ; si le système refuse, l'accueil revient, sans boucle */
+    for(i = 0; i < 2; i++) {
+        accueilAvec(2); redemarrages = 0; fausse.automatique = i; fausse.etat = MAJ_ENCOURS; fausse.recu = fausse.taille; attendre(100);
+        fausse.etat = MAJ_PRETE; attendre(500); if(i) photo("maj_redemarre"); appuyer("rond"); verifier(!redemarrages && strstr(ecranOu(), "verrouillée, état 3") != NULL, "reçue : verrouillée jusqu'au redémarrage");
+        attendre(3000); verifier(redemarrages == 1, "reçue : redémarre seule"); attendre(10000); verifier(redemarrages == 1 && !strncmp(ecranOu(), "instances", 9), "refus du système : accueil rendu, une seule demande");
+        fausse.etat = MAJ_RIEN; attendre(100);
+    }
     /* réglage automatique : aucune question, redémarrage quand la manette est au repos */
-    redemarrages = 0; fausse.automatique = 1; fausse.etat = MAJ_PRETE; attendre(3000); verifier(!redemarrages && strstr(ecranOu(), "redémarrer ?") == NULL, "automatique : pas de question");
+    appuyer("haut"); redemarrages = 0; fausse.automatique = 1; fausse.etat = MAJ_PRETE; attendre(3000); verifier(!redemarrages && strstr(ecranOu(), "redémarrer ?") == NULL, "automatique : pas de question");
     appuyer("droite"); attendre(3500); verifier(!redemarrages, "manette en main : attend"); attendre(4000); verifier(redemarrages == 1, "automatique : redémarre au repos");
     attendre(8000); verifier(redemarrages == 1, "une seule fois"); fausse.automatique = 0; fausse.etat = MAJ_RIEN;
     /* jouer : annuler puis réussir ; la texture est rendue */

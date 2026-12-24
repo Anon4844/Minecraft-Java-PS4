@@ -197,7 +197,7 @@ Världar, moddar och inställningar raderas från konsolen. Kan inte ångras.
 Senare
 Radera
 Språk
-Språket i launchern och i nya instanser.
+Språket i launchern och i spelet, i alla instanser.
 Automatiskt (konsolens språk)
 Nuvarande språk: %s
 kan inte skriva: %s
@@ -560,3 +560,10 @@ Dina och andra spelares ljud.
 Ljusar upp mörka platser.
 Skriver ut på skärmen vilka ljud som hörs.
 Hindrar att bilden delas i två när du vrider dig.
+Atelier uppdateras
+Installerar, startar sedan om…
+Inget tas emot: anslutningen kan vara bruten.
+Fortsätt utan att uppdatera
+Stäng inte av konsolen och stäng inte appen.
+Vid avbrott behålls den nuvarande versionen.
+Två spelare på samma konsol, med Minecraft 1.8.9. Gäller alla instanser; var och en kan ha ett eget val i sina alternativ.
