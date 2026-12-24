@@ -41,6 +41,10 @@ void *const son_lien[3] = { (void *)sceAudioOutInit, (void *)sceAudioOutOpen, (v
 void *const son_lien[3];
 #endif
 
+/* Fonctions du système dont se sert la version Debug, et pas la version publique : liées ici pour que trouver() les ait. */
+int sceKernelGetSystemSwVersion(void *); int sceKernelAvailableFlexibleMemorySize(size_t *);
+void *const debug_lien[2] = { (void *)sceKernelGetSystemSwVersion, (void *)sceKernelAvailableFlexibleMemorySize };
+
 extern Elf64_Dyn _DYNAMIC[] __attribute__((weak));
 extern char __text_start[];
 
@@ -77,6 +81,13 @@ static void *trouver(const Tables *self, const char *name) {
     for(i = 0; i < self->nplt; i++)
         if(strcmp(self->str + self->sym[ELF64_R_SYM(self->plt[i].r_info)].st_name, name) == 0)
             return *(void **)(__text_start + self->plt[i].r_offset);
+    for(i = 0; i < self->nrela; i++) {          /* adresses gardées dans une table */
+        unsigned type = ELF64_R_TYPE(self->rela[i].r_info);
+        if((type == R_X86_64_GLOB_DAT || (type == R_X86_64_64 && self->rela[i].r_addend == 0))
+                && strcmp(self->str + self->sym[ELF64_R_SYM(self->rela[i].r_info)].st_name, name) == 0
+                && *(void **)(__text_start + self->rela[i].r_offset) != NULL)
+            return *(void **)(__text_start + self->rela[i].r_offset);
+    }
     if(n == 0 && sceKernelGetModuleList(mods, 128, &n) != 0) n = 0;
     for(i = 0; i < n; i++) if(sceKernelDlsym(mods[i], name, &p) == 0 && p != NULL) return p;
     return NULL;
@@ -158,6 +169,7 @@ static void paquetNeuf(void) {
 
 void chargerNouveau(void *start_args, void *at_exit) {
     /* un moteur demandé (suite.txt) n'est pas un démarrage : la mise à jour attendra le suivant */
+    __asm__ volatile("" :: "r"(debug_lien));
     int essai = access(SUITE, F_OK) != 0 && !debugActif(ATELIER) ? majBasculer(ATELIER, VERSION_LANCEUR) : 0;
     paquetNeuf();
     if(debugActif(ATELIER)) {           /* la mise à jour en attente se fera au retour à la version normale */
