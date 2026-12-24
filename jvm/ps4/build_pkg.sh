@@ -17,6 +17,7 @@ cp "$M/eboot.bin" .
 mkdir -p ../pkg_maj; "$ROOT/tools/llvm/bin/llvm-strip" --strip-all -o ../pkg_maj/nouveau.elf "$M/nouveau.elf"      # programme des mises à jour, voir lanceur/signer_maj.sh
 for v in 17 21 25; do for x in "" _mesa; do "$ROOT/tools/llvm/bin/llvm-strip" --strip-all -o "java$v${x:+m}.elf" "$ROOT/build/ps4_hotspot$v$P/nouveau$x.elf"; done; done
 cp -r "$ROOT/build/jre17" "$ROOT/build/jre21" "$ROOT/build/jre25" .; mkdir lanceur; cp "$ROOT"/build/lanceur_jars/*.jar lanceur/
+! grep -laF "$ROOT" eboot.bin java*.elf ../pkg_maj/nouveau.elf || { echo "ECHEC : le dossier du projet est lisible dans ces programmes"; exit 1; }
 { cat eboot.bin java*.elf lanceur/*.jar | sha1sum | cut -c1-16; ls lanceur; } > paquet.txt        # voir paquetNeuf, ps4/ssh/chargeur.c
 cp "$EX/sce_sys/about/right.sprx" sce_sys/about/
 cp "$EX"/sce_module/*.prx sce_module/
