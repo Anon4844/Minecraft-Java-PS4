@@ -31,7 +31,6 @@ Utmanande
 Strid
 Version %.60s, rekommenderad
 Version %.60s
-Utan moddar
 Originalspelet
 Välj en Minecraft-version och en modladdare
 Modpaket
@@ -43,7 +42,7 @@ Sök på Modrinth efter moddar för den här versionen och laddaren.
 Visa instansens moddar, stäng av eller slå på dem.
 Delad skärm: ja
 Delad skärm: nej
-Två på samma konsol: när världen laddats slår spelare 2 på handkontrollen och trycker på Kryss.
+Två på samma konsol: när världen laddats slår spelare 2 på handkontrollen och trycker på OPTIONS.
 Ta bort instansen
 Raderar instansen med världar, moddar och inställningar.
 GoldHEN-tillägg för uppskalning och mellanbilder.
@@ -56,7 +55,6 @@ Laddar
 Slut på minne
 Instansen borttagen
 Misslyckades
-Inga moddar installerade
 Inga träffar
 Modpaketet installerat: klart att spela
 Instansen skapad
@@ -65,7 +63,6 @@ Modden borttagen
 Påslaget: gäller nästa gång appen startar
 Avstängt: gäller nästa gång appen startar
 Modrinth känner inte igen filen: ingen sida
-Den här instansen har ingen modladdare
 Mina instanser
 Uppdatering %s klar  ·  OPTIONS
 Uppdatering %s pågår  ·  OPTIONS
@@ -73,7 +70,6 @@ Uppdatering %s finns  ·  OPTIONS
 %d instans
 %d instanser
 Inga instanser än: skapa en eller välj ett modpaket.
-utan moddar
 Moddar
 Alternativ
 Skapa
@@ -120,7 +116,6 @@ Installerad
 Av
 nedladdningar
 av %s
-Kategori: %s
 Sortering: %s
 Inga moddar i den här instansen.
 Installera
@@ -290,6 +285,69 @@ plugins.ini går inte att läsa eller är oväntad: den rördes inte.
 Slut på minne.
 Säkerhetskopian misslyckades: plugins.ini rördes inte.
 Kan inte skriva (full disk?): plugins.ini rördes inte.
-Spelare 2: slå på handkontrollen och tryck på Kryss
-Spelare 2: snart klar...
-Spelare 2: världen kunde inte öppnas
+Vy
+Visning av instanser
+Rutnät
+Karusell
+Hur dina instanser visas på startskärmen.
+Ingen instans matchar ”%s”
+Sök efter en instans
+Mycket lätta
+Medel
+Originalstil
+Realistiska
+Halvrealistiska
+Fantasy
+Tecknat
+Enkla
+Tema
+Justeringar
+Shaders
+Resurspaket
+Kontroll
+Uppdateringar
+Reparation
+Kontrollerar moddar
+Kan inte skriva: kontrollera ledigt utrymme på konsolen.
+Shaders och resurspaket
+Sök, installera och aktivera shaders och resurspaket.
+Kontrollera moddar
+Saknade beroenden, dubbletter och inkompatibiliteter.
+Sök, installera och aktivera resurspaket.
+Gjorda uppdateringar: %d
+Gjorda reparationer: %d
+Installerat: välj det nu i spelets inställningar
+Filen borttagen
+Att installera ett modpaket skapar en ny instans.
+Efter installationen väljs paketet i spelets inställningar.
+Problem
+Se upp
+Aktuell
+Okänd
+Inga shaders i den här instansen.
+Inga resurspaket i den här instansen.
+Ny version: %s
+Inga problem hittades.
+Kontrollerat offline, utan Modrinth.
+Beroenden, dubbletter och versioner: allt i ordning.
+Hittade problem: %d
+Välj det sedan i spelets inställningar.
+Reparera allt
+Uppdatera
+Uppdatera allt
+Sök efter shader
+Sök efter resurspaket
+Filen tas bort från instansen.
+ingen version för Minecraft %s
+filen avvisades: %s
+%s är avstängt, men den här modden behöver det.
+%s saknas och behövs av den här modden.
+Fungerar inte med %s.
+Gjord för en annan modladdare (%s).
+Gjord för Minecraft %s, inte för %s.
+Dubblett av %s: behåll bara en.
+%s finns inte på Modrinth
+Ingen shaderladdare installerad: OptiFine, Iris eller Oculus krävs.
+OptiFine har inte testats på PS4: inga garantier.
+Iris och Oculus bygger på Sodium eller Embeddium (OpenGL 4.5): de fungerar troligen inte på PS4.
+för lite minne

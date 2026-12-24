@@ -31,7 +31,6 @@ Impegnativi
 Combattimento
 Versione %.60s, consigliata
 Versione %.60s
-Senza mod
 Il gioco originale
 Scegli una versione di Minecraft e un mod loader
 Modpack
@@ -43,7 +42,7 @@ Cerca su Modrinth le mod per questa versione e questo loader.
 Guarda le mod di questa istanza, disattivale o riattivale.
 Schermo condiviso: sì
 Schermo condiviso: no
-In due sulla stessa console: a mondo caricato, il giocatore 2 accende il controller e preme Croce.
+In due sulla stessa console: a mondo caricato, il giocatore 2 accende il controller e preme OPTIONS.
 Elimina l'istanza
 Cancella l'istanza con mondi, mod e impostazioni.
 Plugin GoldHEN per upscaling e fotogrammi intermedi.
@@ -56,7 +55,6 @@ Caricamento
 Memoria esaurita
 Istanza eliminata
 Errore
-Nessuna mod installata
 Nessun risultato
 Modpack installato: pronto
 Istanza creata
@@ -65,7 +63,6 @@ Mod rimossa
 Attivato: vale dal prossimo avvio dell'applicazione
 Disattivato: vale dal prossimo avvio dell'applicazione
 Modrinth non riconosce questo file: nessuna scheda
-Questa istanza non ha un mod loader
 Le mie istanze
 Aggiornamento %s pronto  ·  OPTIONS
 Aggiornamento %s in corso  ·  OPTIONS
@@ -73,7 +70,6 @@ Aggiornamento %s disponibile  ·  OPTIONS
 %d istanza
 %d istanze
 Ancora nessuna istanza: creane una o scegli un modpack.
-senza mod
 Mod
 Opzioni
 Crea
@@ -120,7 +116,6 @@ Installata
 Spenta
 download
 di %s
-Categoria: %s
 Ordine: %s
 Nessuna mod in questa istanza.
 Installa
@@ -290,6 +285,69 @@ plugins.ini è illeggibile o inatteso: non è stato toccato.
 Memoria esaurita.
 Copia di sicurezza fallita: plugins.ini non è stato toccato.
 Impossibile scrivere (disco pieno?): plugins.ini non è stato toccato.
-Giocatore 2: accendi il controller e premi Croce
-Giocatore 2: quasi pronto...
-Giocatore 2: impossibile aprire il mondo
+Vista
+Vista delle istanze
+Griglia
+Carosello
+Come compaiono le istanze nella schermata iniziale.
+Nessuna istanza corrisponde a «%s»
+Cerca un'istanza
+Molto leggeri
+Medi
+Stile originale
+Realistici
+Semirealistici
+Fantasy
+Cartone animato
+Semplici
+A tema
+Ritocchi
+Shader
+Pacchetti risorse
+Controllo
+Aggiornamenti
+Riparazione
+Controllo delle mod
+Impossibile scrivere: controlla lo spazio libero della console.
+Shader e pacchetti risorse
+Cerca, installa e attiva shader e pacchetti risorse.
+Controlla le mod
+Dipendenze mancanti, doppioni e incompatibilità.
+Cerca, installa e attiva pacchetti risorse.
+Aggiornamenti eseguiti: %d
+Riparazioni eseguite: %d
+Installato: ora sceglilo nelle opzioni di gioco
+File rimosso
+Installare un modpack crea una nuova istanza.
+Dopo l'installazione, il pacchetto si sceglie nelle opzioni di gioco.
+Problema
+Da controllare
+Aggiornato
+Non riconosciuto
+Nessuno shader in questa istanza.
+Nessun pacchetto risorse in questa istanza.
+Nuova versione: %s
+Nessun problema trovato.
+Controllato offline, senza Modrinth.
+Dipendenze, doppioni e versioni: tutto in ordine.
+Problemi trovati: %d
+Sceglilo poi nelle opzioni di gioco.
+Ripara tutto
+Aggiorna
+Aggiorna tutto
+Cerca uno shader
+Cerca un pacchetto risorse
+Il file verrà eliminato dall'istanza.
+nessuna versione per Minecraft %s
+file rifiutato: %s
+%s è disattivato, ma questa mod ne ha bisogno.
+Manca %s, necessario a questa mod.
+Non funziona con %s.
+Fatto per un altro loader di mod (%s).
+Fatto per Minecraft %s, non per %s.
+Doppione di %s: tienine uno solo.
+%s non trovato su Modrinth
+Nessun loader di shader installato: serve OptiFine, Iris o Oculus.
+OptiFine non è stato provato su PS4: nessuna garanzia.
+Iris e Oculus si basano su Sodium o Embeddium (OpenGL 4.5): probabilmente non funzioneranno su PS4.
+memoria insufficiente

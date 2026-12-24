@@ -31,7 +31,6 @@ Utfordrende
 Kamp
 Versjon %.60s, anbefalt
 Versjon %.60s
-Uten modder
 Originalspillet
 Velg en Minecraft-versjon og en modlaster
 Modpakker
@@ -43,7 +42,7 @@ Søk på Modrinth etter modder for denne versjonen og lasteren.
 Se instansens modder, slå dem av eller på.
 Delt skjerm: ja
 Delt skjerm: nei
-To på samme konsoll: når verdenen er lastet, slår spiller 2 på kontrolleren og trykker Kryss.
+To på samme konsoll: når verdenen er lastet, slår spiller 2 på kontrolleren og trykker OPTIONS.
 Slett instansen
 Sletter instansen med verdener, modder og innstillinger.
 GoldHEN-tillegg for oppskalering og mellombilder.
@@ -56,7 +55,6 @@ Laster
 Tomt for minne
 Instansen er slettet
 Mislyktes
-Ingen modder installert
 Ingen treff
 Modpakken er installert: klar til spill
 Instans opprettet
@@ -65,7 +63,6 @@ Mod fjernet
 Slått på: gjelder neste gang appen starter
 Slått av: gjelder neste gang appen starter
 Modrinth kjenner ikke filen: ingen side
-Denne instansen har ingen modlaster
 Mine instanser
 Oppdatering %s klar  ·  OPTIONS
 Oppdatering %s pågår  ·  OPTIONS
@@ -73,7 +70,6 @@ Oppdatering %s tilgjengelig  ·  OPTIONS
 %d instans
 %d instanser
 Ingen instanser ennå: lag en eller velg en modpakke.
-uten modder
 Modder
 Valg
 Lag
@@ -120,7 +116,6 @@ Installert
 Av
 nedlastinger
 av %s
-Kategori: %s
 Sortering: %s
 Ingen modder i denne instansen.
 Installer
@@ -290,6 +285,69 @@ plugins.ini kan ikke leses eller er uventet: den er ikke rørt.
 Tomt for minne.
 Sikkerhetskopien mislyktes: plugins.ini er ikke rørt.
 Kan ikke skrive (full disk?): plugins.ini er ikke rørt.
-Spiller 2: slå på kontrolleren og trykk Kryss
-Spiller 2: snart klar...
-Spiller 2: verdenen kunne ikke åpnes
+Visning
+Visning av instanser
+Rutenett
+Karusell
+Slik vises instansene på startskjermen.
+Ingen instans passer til «%s»
+Søk etter en instans
+Svært lette
+Middels
+Original stil
+Realistiske
+Halvrealistiske
+Fantasy
+Tegnefilm
+Enkle
+Tema
+Justeringer
+Shadere
+Ressurspakker
+Kontroll
+Oppdateringer
+Reparasjon
+Kontrollerer modder
+Kan ikke skrive: sjekk ledig plass på konsollen.
+Shadere og ressurspakker
+Søk, installer og aktiver shadere og ressurspakker.
+Kontroller modder
+Manglende avhengigheter, duplikater og uforenligheter.
+Søk, installer og aktiver ressurspakker.
+Utførte oppdateringer: %d
+Utførte reparasjoner: %d
+Installert: velg den nå i spillets innstillinger
+Filen er fjernet
+Å installere en modpakke lager en ny instans.
+Etter installasjon velges pakken i spillets innstillinger.
+Problem
+Følg med
+Oppdatert
+Ikke gjenkjent
+Ingen shadere i denne instansen.
+Ingen ressurspakker i denne instansen.
+Ny versjon: %s
+Ingen problemer funnet.
+Kontrollert frakoblet, uten Modrinth.
+Avhengigheter, duplikater og versjoner: alt i orden.
+Problemer funnet: %d
+Velg den etterpå i spillets innstillinger.
+Reparer alt
+Oppdater
+Oppdater alt
+Søk etter shader
+Søk etter ressurspakke
+Filen slettes fra instansen.
+ingen versjon for Minecraft %s
+filen ble avvist: %s
+%s er slått av, men denne modden trenger den.
+%s mangler, og denne modden trenger den.
+Virker ikke med %s.
+Laget for en annen modlaster (%s).
+Laget for Minecraft %s, ikke for %s.
+Duplikat av %s: behold bare én.
+%s finnes ikke på Modrinth
+Ingen shaderlaster installert: du trenger OptiFine, Iris eller Oculus.
+OptiFine er ikke testet på PS4: ingen garanti.
+Iris og Oculus bygger på Sodium eller Embeddium (OpenGL 4.5): de virker neppe på PS4.
+ikke nok minne

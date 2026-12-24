@@ -7,7 +7,7 @@ tools/jdk8/bin/javac -encoding UTF-8 -nowarn -XDignore.symbol.file -d "$W/cj" ps
 tools/jdk8/bin/jar cf "$W/ps4/ps4.jar" -C "$W/cj" ps4; cp build/lwjgl-ps4.jar "$W/ps4/"
 $R/lanceur $D preparer "Sans mods" | tail -1; cp "$R/data/instances/Sans mods/.minecraft/options.txt" "$W/essais/duo_$$/"
 sed "0,/^attendre [0-9]/s/^attendre [0-9].*/attendre $A/" tests/duo/un.pad > "$W/un.pad"; cp "tests/duo/deux${BOUCLE:+_boucle}.pad" "$W/deux.pad"
-sed "s|$D/instances/Sans mods/.minecraft|$L/essais/duo_$$|g; s|$D|$L|g; s|^ps4.Depart|ps4.Duo|; s|^-Xmx.*|-Xmx${TAS:-1536}m|; s|^-Xms64m|-Dps4.manette=/data/mcps4/un.pad\n-Dps4.manette2=/data/mcps4/deux.pad\n&|" $D/lancement.args > "$W/duo.args"
+sed "s|$D/instances/Sans mods/.minecraft|$L/essais/duo_$$|g; s|$D|$L|g; s|^ps4.Depart|ps4.Duo|; s|^-Xmx.*|-Xmx${TAS:-1536}m|; s|^-Xms64m|-Dps4.manette=/data/mcps4/un.pad\n-Dps4.manette2=/data/mcps4/deux.pad\n-Dps4.compte.essai=1\n&|" $D/lancement.args > "$W/duo.args"
 a relancer > /dev/null || true; sleep 8; a envoyer "$W/essais" "$W/ps4" $L; a envoyer "$W/duo.args" "$W/un.pad" "$W/deux.pad" /data/mcps4
 for i in 1 2 3; do a java /data/mcps4/duo.args || true; sleep 2; a etat | grep -q "en cours" && break; done; d=$(date +%s); n=0
 while [ $(($(date +%s) - d)) -lt $T ]; do sleep 4; a journal 900000 > $O/journal.txt 2>/dev/null || true; s=$(($(date +%s) - d))

@@ -31,7 +31,6 @@ Uitdagend
 Gevechten
 Versie %.60s, aanbevolen
 Versie %.60s
-Zonder mods
 Het originele spel
 Kies een Minecraft-versie en een modloader
 Modpacks
@@ -43,7 +42,7 @@ Zoek op Modrinth mods voor deze versie en loader.
 Bekijk de mods van deze instantie en zet ze uit of aan.
 Gedeeld scherm: aan
 Gedeeld scherm: uit
-Met twee op één console: is de wereld geladen, dan zet speler 2 de controller aan en drukt op Kruisje.
+Met twee op één console: is de wereld geladen, dan zet speler 2 de controller aan en drukt op OPTIONS.
 Instantie verwijderen
 Wist de instantie met werelden, mods en instellingen.
 GoldHEN-plugin voor opschalen en tussenbeelden.
@@ -56,7 +55,6 @@ Laden
 Geen geheugen meer
 Instantie verwijderd
 Mislukt
-Geen mods geïnstalleerd
 Geen resultaten
 Modpack geïnstalleerd: klaar om te spelen
 Instantie gemaakt
@@ -65,7 +63,6 @@ Mod verwijderd
 Aan: geldt bij de volgende start van de app
 Uit: geldt bij de volgende start van de app
 Modrinth herkent dit bestand niet: geen pagina
-Deze instantie heeft geen modloader
 Mijn instanties
 Update %s klaar  ·  OPTIONS
 Update %s bezig  ·  OPTIONS
@@ -73,7 +70,6 @@ Update %s beschikbaar  ·  OPTIONS
 %d instantie
 %d instanties
 Nog geen instanties: maak er een of kies een modpack.
-zonder mods
 Mods
 Opties
 Maken
@@ -120,7 +116,6 @@ Geïnstalleerd
 Uit
 downloads
 door %s
-Categorie: %s
 Sorteren: %s
 Geen mods in deze instantie.
 Installeren
@@ -290,6 +285,69 @@ plugins.ini is onleesbaar of onverwacht: niet aangeraakt.
 Geen geheugen meer.
 Back-up mislukt: plugins.ini is niet aangeraakt.
 Kan niet schrijven (schijf vol?): plugins.ini is niet aangeraakt.
-Speler 2: zet je controller aan en druk op Kruisje
-Speler 2: bijna klaar...
-Speler 2: de wereld kon niet worden geopend
+Weergave
+Weergave van instanties
+Raster
+Carrousel
+Hoe je instanties op het beginscherm staan.
+Geen instantie gevonden voor ‘%s’
+Instantie zoeken
+Zeer licht
+Gemiddeld
+Originele stijl
+Realistisch
+Halfrealistisch
+Fantasy
+Tekenfilm
+Eenvoudig
+Met thema
+Aanpassingen
+Shaders
+Bronpakketten
+Controle
+Updates
+Reparatie
+Mods controleren
+Schrijven mislukt: controleer de vrije ruimte op de console.
+Shaders en bronpakketten
+Zoek, installeer en activeer shaders en bronpakketten.
+Mods controleren
+Ontbrekende afhankelijkheden, dubbele en onverenigbare mods.
+Zoek, installeer en activeer bronpakketten.
+Updates uitgevoerd: %d
+Reparaties uitgevoerd: %d
+Geïnstalleerd: kies het nu in de spelopties
+Bestand verwijderd
+Een modpack installeren maakt een nieuwe instantie.
+Kies het pakket na installatie in de spelopties.
+Probleem
+Let op
+Bijgewerkt
+Niet herkend
+Geen shaders in deze instantie.
+Geen bronpakketten in deze instantie.
+Nieuwe versie: %s
+Geen problemen gevonden.
+Offline gecontroleerd, zonder Modrinth.
+Afhankelijkheden, dubbele en versies: alles in orde.
+Problemen gevonden: %d
+Kies het daarna in de spelopties.
+Alles repareren
+Bijwerken
+Alles bijwerken
+Shader zoeken
+Bronpakket zoeken
+Het bestand wordt uit de instantie gewist.
+geen versie voor Minecraft %s
+bestand geweigerd: %s
+%s staat uit, maar deze mod heeft het nodig.
+%s ontbreekt, deze mod heeft het nodig.
+Werkt niet met %s.
+Gemaakt voor een andere modloader (%s).
+Gemaakt voor Minecraft %s, niet voor %s.
+Dubbel met %s: houd er maar één.
+%s niet gevonden op Modrinth
+Geen shaderloader geïnstalleerd: je hebt OptiFine, Iris of Oculus nodig.
+OptiFine is niet getest op PS4: geen garantie.
+Iris en Oculus steunen op Sodium of Embeddium (OpenGL 4.5): ze werken wellicht niet op PS4.
+onvoldoende geheugen

@@ -158,6 +158,67 @@ int modsPresents(const char *id, Ligne *l, int max) {
 int modBasculer(const char *id, const char *f) { (void)id; (void)f; eteint = !eteint; return 0; }
 int modRetirer(const char *id, const char *f) { (void)id; (void)f; deja = 0; return 0; }
 void ficheLiberer(Fiche *f) { free(f->texte); f->texte = NULL; }
+/* ---- faux contenu : sections, mises à jour, vérification ---- */
+static int verifAvec = 5, majsFaites, reparations;      /* problèmes rendus ; mises à jour et réparations demandées */
+int contenuPermis(const char *id, int quoi) { int i; for(i = 0; i < 20; i++) if(!strcmp(noms[i], id)) return quoi == CONTENU_RESSOURCES || i % 6 != 2; return 1; }
+int contenuChercher(const char *id, int quoi, const char *t, int tri, const char *cat, int d, Ligne *l, int max) {
+    static const char *const noms[2][3] = { { "Complementary Shaders - Reimagined", "BSL Shaders", "Sildur's Vibrant Shaders" }, { "Faithful 32x", "Fresh Animations", "Mizuno's 16 Craft" } };
+    int i, n = modsChercher(id, t, tri, cat, d, l, max);
+    if(quoi != CONTENU_MODS) for(i = 0; i < n; i++) { snprintf(l[i].nom, sizeof(l[i].nom), "%s", noms[quoi - 1][i % 3]); snprintf(l[i].detail, sizeof(l[i].detail), "Preserving the elements of Minecraft with exceptional quality, detail, and performance."); l[i].installe = i == 1; }
+    return n;
+}
+void contenuIdentifier(const char *id, int quoi) { (void)id; (void)quoi; }
+int contenuPresents(const char *id, int quoi, Ligne *l, int max) {
+    static const char *const f[] = { "ComplementaryReimagined_r5.4.zip", "BSL_v8.4.zip.disabled" };
+    int i;
+    if(quoi == CONTENU_MODS) return modsPresents(id, l, max);
+    for(i = 0; i < 2; i++) { ligne(&l[i], f[i], f[i], "", !i); l[i].installe = i + 1; snprintf(l[i].detail, sizeof(l[i].detail), "%s  ·  %s", i ? _T("Éteint : le jeu l'ignore") : _T("Actif"), f[i]); }
+    snprintf(l[0].projet, sizeof(l[0].projet), "p0");
+    return 2;
+}
+int contenuBasculer(const char *id, int quoi, const char *f) { (void)quoi; return modBasculer(id, f); }
+int contenuRetirer(const char *id, int quoi, const char *f) { (void)quoi; return modRetirer(id, f); }
+int contenuInstaller(const char *id, int quoi, const char *p) { (void)quoi; return modInstaller(id, p); }
+int ficheContenu(const char *id, int quoi, const char *p, const char *a, Fiche *f) {
+    int r = ficheChercher(id, p, a, f);
+    if(quoi != CONTENU_MODS) { f->ndeps = 0; f->alerte[0] = 0; }
+    return r;
+}
+int contenuMisesAJour(const char *id, int quoi, MiseAJour *m, int max) {
+    (void)id; (void)max;
+    if(hors_ligne) return -1;
+    if(quoi != CONTENU_MODS || majsFaites) return 0;
+    memset(m, 0, sizeof(*m));
+    snprintf(m->fichier, sizeof(m->fichier), "jei_1.8.9-2.28.18.187.jar"); snprintf(m->nom, sizeof(m->nom), "Just Enough Items (JEI)"); snprintf(m->nouvelle, sizeof(m->nouvelle), "4.16.1.1000");
+    return 1;
+}
+int contenuMettreAJour(const char *id, int quoi, const char *f) { (void)id; (void)quoi; (void)f; snprintf(avance.etape, sizeof(avance.etape), "Mises à jour"); avance.total = 1; avance.faits = 0; if(!echec) majsFaites++; return apres(1); }
+int modsVerifier(const char *id, Probleme *p, int max, int *hl) {
+    static const struct { int sorte, gravite; const char *mod, *fichier, *cible, *texte; } t[] = {
+        { PB_MANQUANTE, 2, "AppleSkin", "appleskin.jar", "Fabric API", "Il manque %s, dont ce mod a besoin." },
+        { PB_ETEINTE, 2, "JourneyMap", "journeymap-1.8.9-5.5.2-unlimited.jar", "OptiFine", "%s est éteint, alors que ce mod en a besoin." },
+        { PB_DOUBLON, 2, "Just Enough Items (JEI)", "jei-ancien.jar", "jei_1.8.9-2.28.18.187.jar", "En double avec %s : n'en gardez qu'un." },
+        { PB_INCOMPATIBLE, 2, "Un mod au titre interminable qui ne tiendra jamais sur sa ligne, même en grand", "a.jar", "Un autre mod au nom très long aussi", "Ne fonctionne pas avec %s." },
+        { PB_VERSION, 1, "FoamFix", "foamfix.jar", "1.8", "Prévu pour Minecraft %s, pas pour %s." },
+        { PB_CHARGEUR, 2, "Sodium", "sodium.jar", "fabric", "Fait pour un autre chargeur de mods (%s)." } };
+    int i, n = verifAvec < max ? verifAvec : max;
+    (void)id;
+    for(i = 0; i < n; i++) {
+        memset(&p[i], 0, sizeof(*p));
+        p[i].sorte = t[i % 6].sorte; p[i].gravite = t[i % 6].gravite; p[i].reparable = p[i].sorte <= PB_ETEINTE;
+        snprintf(p[i].mod, sizeof(p[i].mod), "%s", t[i % 6].mod); snprintf(p[i].fichier, sizeof(p[i].fichier), "%s", t[i % 6].fichier);
+        snprintf(p[i].cible, sizeof(p[i].cible), "%s", t[i % 6].cible); snprintf(p[i].cibleFichier, sizeof(p[i].cibleFichier), "%s", t[i % 6].cible);
+        if(p[i].sorte == PB_MANQUANTE) snprintf(p[i].projet, sizeof(p[i].projet), "p4");
+        snprintf(p[i].texte, sizeof(p[i].texte), _T(t[i % 6].texte), t[i % 6].cible, "1.8.9");
+    }
+    if(hl) *hl = hors_ligne;
+    return apres(n);
+}
+int modsReparer(const char *id) { (void)id; snprintf(avance.etape, sizeof(avance.etape), "Mods"); avance.total = 2; avance.faits = 1; reparations++; verifAvec = 0; return apres(2); }
+int shadersChargeur(const char *id) { (void)id; return SHADERS_AUCUN; }
+const char *shadersAvis(int c) { return c == SHADERS_AUCUN ? _T("Aucun chargeur de shaders installé : il faut OptiFine, Iris ou Oculus.") : c == SHADERS_OPTIFINE ? _T("OptiFine n'a pas été essayé sur PS4 : rien n'est garanti.")
+                                  : _T("Iris et Oculus reposent sur Sodium ou Embeddium (OpenGL 4.5) : ils ne marcheront sans doute pas sur PS4."); }
+
 /* Une description comme on en trouve : Markdown et HTML mêlés, images, liens, emoji ; réduite par le vrai texte.c. */
 static const char corps[] = "# À propos\n\n**Sodium** est un moteur de rendu \xF0\x9F\x9A\x80 qui améliore [fortement](https://exemple.invalid) les images par seconde.\n![bannière](https://i.imgur.com/x.png)\n<center><img src=\"x.png\"></center>\n\n## Ce qu\xE2\x80\x99il apporte\n\n- Des images plus régulières, sans à-coups ;\n- Un éclairage « lisse » sous l'eau &amp; des bords de biome adoucis ;\n- Une liste très longue d'options que l'on peut régler une à une depuis le menu vidéo du jeu, avec leur explication.\n\n| Version | Chargeur |\n|---|---|\n| 1.20.1 | Fabric |\n\n<details><summary>Questions fréquentes</summary>\n<p>Est-ce compatible avec les autres mods ? La plupart du temps, oui.</p>\n</details>\n\n```\n-Xmx2G\n```\n";
 int ficheChercher(const char *instance, const char *projet, const char *auteur, Fiche *f) {
@@ -219,6 +280,56 @@ static void photo(const char *nom) {
 static int fautes;
 static void verifier(int ok, const char *quoi) { if(!ok) { printf("FAUTE : %s (%s)\n", quoi, ecranOu()); fautes++; } }
 static void accueilAvec(int n) { int i; ninst = n; imagesFin(); for(i = 1; i < TEXTURES; i++) if(texels[i]) gfxTexFree(i); ecranInit(); attendre(300); for(i = 0; i < 40 && strncmp(ecranOu(), "instances, 1/", 13); i++) appuyer("gauche"); }
+/* Carré, « Ajouter des mods » : les mods passent par les options de l'instance. */
+static void versMods(void) { int i; appuyer("carre"); for(i = 0; i < 6 && !strstr(ecranOu(), "Ajouter des mods") && !strstr(ecranOu(), _T("Ajouter des mods")); i++) appuyer("bas"); appuyer("croix"); attendre(200); }
+/* Écrit au clavier à l'écran (azerty du français), qui s'ouvre sur « t ». */
+static void taper(const char *s) {
+    static const char *const r[] = { "1234567890", "azertyuiop", "qsdfghjklm", "wxcvbn-'. " };
+    int x = 4, y = 1, j, k;
+    appuyer("triangle");
+    for(; *s; s++) for(j = 0; j < 4; j++) { const char *p = strchr(r[j], *s); if(!p) continue; k = p - r[j];
+        while(y != j) { appuyer("bas"); y = (y + 1) % 4; } while(x != k) { appuyer("droite"); x = (x + 1) % 10; } appuyer("croix"); break; }
+}
+static void accueilNeuf(void) {      /* la grille, la recherche, les touches et le carrousel */
+    int i;
+    fausse.etat = MAJ_RIEN; remove("build/lanceur_essais/racine/presentation.txt");
+    accueilAvec(0); photo("grille_0"); verifier(!strncmp(ecranOu(), "instances, 1/2 « Nouvelle instance »", 36), "grille vide");
+    appuyer("triangle"); verifier(!strncmp(ecranOu(), "instances", 9), "rien à chercher sans instance");
+    accueilAvec(1); photo("grille_1"); verifier(strstr(ecranOu(), "instances, 1/1 « ") != NULL, "une instance");
+    accueilAvec(5); photo("grille_5"); appuyer("bas"); verifier(strstr(ecranOu(), "instances, 5/5") != NULL, "bas en grille"); appuyer("droite"); verifier(strstr(ecranOu(), "instances, 1/5") != NULL, "tour");
+    appuyer("droite"); appuyer("bas"); verifier(strstr(ecranOu(), "instances, 5/5") != NULL, "bas vers la dernière rangée plus courte");
+    accueilAvec(20); photo("grille_20");
+    appuyer("bas"); verifier(strstr(ecranOu(), "instances, 5/20") != NULL, "bas d'une rangée");
+    appuyer("r1"); verifier(strstr(ecranOu(), "instances, 17/20") != NULL, "R1 : une page"); photo("grille_20_page2");
+    appuyer("r1"); verifier(strstr(ecranOu(), "instances, 20/20") != NULL, "R1 en fin");
+    appuyer("l1"); verifier(strstr(ecranOu(), "instances, 8/20") != NULL, "L1 : une page");
+    appuyer("haut"); appuyer("haut"); verifier(strstr(ecranOu(), "instances, 20/20") != NULL, "haut repart du bas");
+    appuyer("bas"); verifier(strstr(ecranOu(), "instances, 4/20") != NULL, "bas repart du haut");
+    ecranTouche("bas"); dessiner(); horloge += 16667; appuyer("bas"); appuyer("bas"); ecranTouche("bas"); dessiner(); horloge += 33000; photo("grille_transition"); attendre(500);
+    for(i = 0; i < 20 && !strstr(ecranOu(), "instances, 1/20"); i++) appuyer("droite");
+    appuyer("l2"); attendre(200); verifier(!strncmp(ecranOu(), "versions,", 9), "L2 : nouvelle instance"); appuyer("rond");
+    appuyer("r2"); attendre(200); verifier(!strncmp(ecranOu(), "modpacks,", 9), "R2 : modpacks"); appuyer("rond");
+    /* la recherche : sans accents ni majuscules, au fil de la saisie */
+    taper("crea"); photo("grille_recherche_clavier"); verifier(!strncmp(ecranOu(), "clavier « crea »", 16), "saisie");
+    appuyer("triangle"); photo("grille_recherche"); verifier(strstr(ecranOu(), "instances, 1/1 « Créatif été »") != NULL, "filtré sans accents ni majuscules");
+    appuyer("rond"); verifier(strstr(ecranOu(), "/20 « Créatif été »") != NULL, "Rond efface, la sélection reste");
+    taper("oeu"); appuyer("triangle"); verifier(strstr(ecranOu(), "1/1 « Œuvres d’art »") != NULL, "œ"); appuyer("rond");
+    taper("zz"); photo("grille_rien_clavier"); appuyer("triangle"); photo("grille_rien"); verifier(strstr(ecranOu(), "instances, 1/0") != NULL, "rien trouvé");
+    appuyer("croix"); appuyer("carre"); appuyer("bas"); verifier(strstr(ecranOu(), "instances, 1/0") != NULL, "rien à lancer"); appuyer("rond"); verifier(strstr(ecranOu(), "/20") != NULL, "recherche effacée");
+    taper("zz"); appuyer("rond"); verifier(strstr(ecranOu(), "/20") != NULL, "Rond au clavier efface");
+    /* le réglage, gardé, et le carrousel avec les mêmes touches */
+    appuyer("options"); appuyer("bas"); appuyer("bas"); appuyer("bas"); photo("reglage_grille"); verifier(strstr(ecranOu(), "Présentation grille") != NULL, "réglage : grille par défaut");
+    appuyer("croix"); photo("reglage_carrousel"); verifier(strstr(ecranOu(), "Présentation carrousel") != NULL, "carrousel choisi"); appuyer("rond");
+    accueilAvec(20); appuyer("options"); appuyer("bas"); appuyer("bas"); appuyer("bas"); verifier(strstr(ecranOu(), "Présentation carrousel") != NULL, "choix gardé"); appuyer("rond");
+    for(i = 0; i < 20 && !strstr(ecranOu(), "instances, 1/20"); i++) appuyer("gauche");
+    photo("carrousel_20"); appuyer("bas"); verifier(strstr(ecranOu(), "instances, 2/20") != NULL, "carrousel : bas avance"); appuyer("haut"); verifier(strstr(ecranOu(), "instances, 1/20") != NULL, "carrousel : haut recule");
+    appuyer("gauche"); verifier(strstr(ecranOu(), "instances, 20/20") != NULL, "carrousel : tour");
+    taper("crea"); appuyer("triangle"); photo("carrousel_recherche"); verifier(strstr(ecranOu(), "1/1 « Créatif été »") != NULL, "recherche en carrousel"); appuyer("rond");
+    taper("zz"); appuyer("triangle"); photo("carrousel_rien"); appuyer("rond");
+    accueilAvec(0); photo("carrousel_0");
+    accueilAvec(1); photo("carrousel_1"); appuyer("carre"); verifier(!strncmp(ecranOu(), "options,", 8), "carrousel : options"); appuyer("rond");
+    appuyer("options"); appuyer("bas"); appuyer("bas"); appuyer("bas"); appuyer("gauche"); verifier(strstr(ecranOu(), "Présentation grille") != NULL, "retour à la grille"); appuyer("rond");
+}
 /* Les pages principales dans une langue (« banc DOSSIER langues fr en... » ou toutes), pour les regarder par planches. */
 static void tournee(int l) {
     char n[64];
@@ -232,8 +343,10 @@ static void tournee(int l) {
     fausse.etat = MAJ_RIEN;
     accueilAvec(0); P("03_vide"); appuyer("croix"); P("04_versions"); appuyer("bas"); appuyer("bas"); appuyer("bas"); appuyer("bas"); P("05_non_essayee");
     for(int k = 0; k < 4; k++) appuyer("haut"); appuyer("croix"); P("06_chargeurs");
-    accueilAvec(3); appuyer("carre"); P("07_options"); appuyer("bas"); appuyer("bas"); appuyer("bas"); appuyer("croix"); P("08_suppression"); appuyer("droite"); appuyer("croix"); attendre(200); P("09_supprimee");
-    accueilAvec(3); appuyer("droite"); appuyer("triangle"); attendre(200); P("10_mods"); appuyer("triangle"); P("11_clavier"); appuyer("rond");
+    accueilAvec(3); appuyer("carre"); P("07_options"); appuyer("haut"); appuyer("croix"); P("08_suppression"); appuyer("droite"); appuyer("croix"); attendre(200); P("09_supprimee");
+    accueilAvec(3); appuyer("droite"); versMods(); P("10_mods"); deja = 1; verifAvec = 6; majsFaites = 0;
+    appuyer("r2"); attendre(200); P("29_shaders"); appuyer("r2"); attendre(200); P("30_ressources"); appuyer("r2"); attendre(200); P("31_modpacks"); appuyer("r2"); attendre(200); P("32_verification"); appuyer("r2"); attendre(200); appuyer("carre"); attendre(300); P("33_installes"); appuyer("rond"); attendre(200); deja = 0;
+ appuyer("r2"); attendre(200); P("29_shaders"); appuyer("r2"); attendre(200); P("30_ressources"); appuyer("r2"); attendre(200); P("31_modpacks"); appuyer("r2"); attendre(200); P("32_verification"); appuyer("r2"); attendre(200); appuyer("carre"); attendre(300); P("33_installes"); appuyer("rond"); attendre(200); appuyer("triangle"); P("11_clavier"); appuyer("rond");
     appuyer("croix"); attendre(200); P("12_fiche"); appuyer("r1"); P("13_galerie"); appuyer("r1"); P("14_details"); appuyer("r1");
     lent = 1; ecranTouche("croix"); attendre(300); P("15_telechargement"); lent = 0; attendre(300); appuyer("carre"); P("16_retirer"); appuyer("rond"); appuyer("rond");
     accueilAvec(2); setenv("ATELIER_RACINE", R, 1); if(system("rm -rf build/lanceur_essais/greffon_ecran; mkdir -p build/lanceur_essais/greffon_ecran/data/pkg")) verifier(0, "racine");
@@ -243,9 +356,45 @@ static void tournee(int l) {
     fausse.etat = MAJ_NOUVELLE; appuyer("bas"); P("19_maj"); appuyer("bas"); P("20_langue"); appuyer("croix"); P("21_langues"); appuyer("rond"); appuyer("rond"); unsetenv("ATELIER_RACINE");
     fausse.etat = MAJ_PRETE; attendre(400); P("22_question"); appuyer("croix"); fausse.etat = MAJ_RIEN;
     echec = 1; accueilAvec(0); appuyer("croix"); attendre(300); P("23_erreur"); echec = 0;
+    accueilAvec(20); P("24_grille"); appuyer("triangle"); appuyer("croix"); P("25_recherche"); appuyer("croix"); appuyer("croix"); appuyer("triangle"); P("26_rien"); appuyer("rond");
+    appuyer("options"); appuyer("bas"); appuyer("bas"); appuyer("bas"); P("27_presentation"); appuyer("croix"); appuyer("rond"); P("28_carrousel");
+    appuyer("options"); appuyer("bas"); appuyer("bas"); appuyer("bas"); appuyer("croix"); appuyer("rond");
 #undef P
 }
-static void choixDeLangue(void) {       /* par la manette : Paramètres, Langue, puis le retour à l'automatique */
+/* Le contenu d'une instance : les sections par L2/R2, les installés, la vérification. */
+static void sections(void) {
+    int i;
+    fausse.etat = MAJ_RIEN; deja = 1; eteint = 0; verifAvec = 6; majsFaites = 0;
+    accueilAvec(3); appuyer("droite"); versMods(); verifier(strstr(ecranOu(), "section 0") != NULL, "section Mods");
+    appuyer("r2"); attendre(200); photo("sec_shaders"); verifier(strstr(ecranOu(), "section 1") != NULL, "R2 : shaders");
+    appuyer("droite"); attendre(200); photo("sec_shaders_categorie"); appuyer("croix"); attendre(200); photo("sec_shaders_fiche"); appuyer("rond"); attendre(200);
+    appuyer("r2"); attendre(200); photo("sec_ressources"); verifier(strstr(ecranOu(), "section 2") != NULL, "ressources");
+    for(i = 0; i < 9; i++) appuyer("droite");
+    photo("sec_ressources_fin_categories");
+    appuyer("r2"); attendre(200); photo("sec_modpacks"); verifier(!strncmp(ecranOu(), "modpacks,", 9) && strstr(ecranOu(), "section 3") != NULL, "modpacks");
+    appuyer("r2"); attendre(200); photo("sec_verification"); verifier(!strncmp(ecranOu(), "verification, 1/6", 17), "vérification");
+    for(i = 0; i < 5; i++) appuyer("bas");
+    photo("sec_verification_bas"); verifier(!strncmp(ecranOu(), "verification, 6/6", 17), "bas de liste");
+    appuyer("r2"); attendre(200); verifier(strstr(ecranOu(), "section 0") != NULL, "tour des sections"); appuyer("l2"); attendre(200); verifier(!strncmp(ecranOu(), "verification,", 13), "L2");
+    lent = 1; ecranTouche("carre"); attendre(300); photo("sec_reparation"); lent = 0; attendre(400); photo("sec_reparee"); verifier(reparations == 1 && strstr(ecranOu(), "verification, 1/0") != NULL, "tout réparer");
+    appuyer("rond"); attendre(200); verifier(!strncmp(ecranOu(), "options,", 8), "retour aux options"); appuyer("rond");
+    /* les installés : état de chaque ligne, mise à jour, retrait */
+    verifAvec = 2; accueilAvec(3); appuyer("droite"); versMods(); appuyer("carre"); attendre(300); photo("sec_installes"); verifier(strstr(ecranOu(), "majs 1, problemes 2") != NULL, "états");
+    lent = 1; ecranTouche("options"); attendre(300); photo("sec_maj_attente"); lent = 0; attendre(600); photo("sec_maj_faite"); verifier(majsFaites == 1 && strstr(ecranOu(), "majs 0") != NULL, "tout mettre à jour");
+    appuyer("r1"); photo("sec_retirer"); verifier(strstr(ecranOu(), "choix « Annuler »") != NULL, "retrait : Annuler par défaut"); appuyer("croix"); verifier(deja == 1, "rien de retiré");
+    appuyer("r1"); appuyer("droite"); appuyer("croix"); attendre(200); verifier(deja == 0, "retiré");
+    appuyer("r2"); attendre(200); photo("sec_installes_shaders"); verifier(!strncmp(ecranOu(), "presents,", 9) && strstr(ecranOu(), "section 1") != NULL, "installés : la vue reste");
+    appuyer("croix"); verifier(!strncmp(ecranOu(), "presents,", 9), "éteindre un shader");
+    appuyer("rond"); attendre(200); verifier(!strncmp(ecranOu(), "mods,", 5), "retour au catalogue"); appuyer("rond"); attendre(200); appuyer("rond"); attendre(200);
+    /* sans problème */
+    verifAvec = 0; accueilAvec(3); appuyer("droite"); appuyer("carre"); appuyer("haut"); appuyer("haut"); appuyer("haut"); appuyer("croix"); attendre(300); photo("sec_verification_ok"); verifier(!strncmp(ecranOu(), "verification, 1/0", 17), "aucun problème");
+    appuyer("rond"); appuyer("rond"); verifAvec = 6; deja = 0;
+    /* Vanilla : les packs et les modpacks seulement */
+    accueilAvec(3); appuyer("droite"); appuyer("droite"); appuyer("carre"); appuyer("bas"); appuyer("croix"); attendre(300); photo("sec_vanilla"); verifier(strstr(ecranOu(), "section 2") != NULL, "Vanilla : packs");
+    appuyer("r2"); attendre(200); appuyer("r2"); attendre(200); verifier(strstr(ecranOu(), "section 2") != NULL, "Vanilla : deux sections"); appuyer("rond"); appuyer("rond");
+}
+static void choixDeLangue(void) {
+       /* par la manette : Paramètres, Langue, puis le retour à l'automatique */
     fausse.etat = MAJ_RIEN; accueilAvec(1); appuyer("options"); appuyer("bas"); appuyer("bas"); appuyer("croix");
     verifier(strstr(ecranOu(), "langues, choix 0") != NULL, "liste des langues, automatique d'abord"); appuyer("bas"); appuyer("droite"); appuyer("croix");
     verifier(strstr(ecranOu(), "Langue « English », choisie 1") != NULL && !strcmp(_T("Jouer"), "Play"), "anglais choisi");
@@ -267,7 +416,7 @@ int main(int c, char **a) {
     accueilAvec(1); photo("accueil_1");
     /* version Debug : invisible sans ses fichiers, puis le réglage */
     { int avant = redemarrages;
-      accueilAvec(1); appuyer("options"); appuyer("haut"); verifier(strstr(ecranOu(), "Langue") != NULL, "pas de version Debug : pas de réglage"); appuyer("rond");
+      accueilAvec(1); appuyer("options"); appuyer("haut"); verifier(strstr(ecranOu(), "Présentation") != NULL, "pas de version Debug : pas de réglage"); appuyer("rond");
       if(system("mkdir -p " MAJ_RACINE "/debug && echo x > " MAJ_RACINE "/debug/nouveau.elf")) verifier(0, "dossier debug");
       accueilAvec(1); appuyer("options"); appuyer("haut"); photo("debug_coupee"); verifier(strstr(ecranOu(), "Version Debug coupée") != NULL, "réglage Debug");
       appuyer("croix"); photo("debug_active"); verifier(strstr(ecranOu(), "Version Debug active") != NULL && redemarrages == avant + 1, "Debug lancée");
@@ -276,26 +425,26 @@ int main(int c, char **a) {
     accueilAvec(20); photo("accueil_20");
     for(i = 0; i < 9; i++) appuyer("droite");
     photo("accueil_20_milieu");
-    appuyer("haut"); verifier(strstr(ecranOu(), "instances, 9/22") != NULL, "haut change de carte");
-    appuyer("bas"); verifier(strstr(ecranOu(), "instances, 10/22") != NULL, "bas change de carte");
-    for(i = 0; i < 12; i++) appuyer("droite");
-    photo("accueil_20_fin"); verifier(strstr(ecranOu(), "22/22 « Modpacks »") != NULL, "dernière carte");
-    appuyer("droite"); verifier(strstr(ecranOu(), "instances, 1/22") != NULL, "tour complet");
+    appuyer("haut"); verifier(strstr(ecranOu(), "instances, 6/20") != NULL, "haut change de rangée");
+    appuyer("bas"); verifier(strstr(ecranOu(), "instances, 10/20") != NULL, "bas change de rangée");
+    for(i = 0; i < 10; i++) appuyer("droite");
+    photo("accueil_20_fin"); verifier(strstr(ecranOu(), "20/20 « ") != NULL, "dernière carte");
+    appuyer("droite"); verifier(strstr(ecranOu(), "instances, 1/20") != NULL, "tour complet");
     /* transition au milieu */
     ecranTouche("droite"); horloge += 16667; dessiner(); horloge += 33000; photo("accueil_transition"); attendre(300);
     /* stick horizontal tenu : un pas, puis répétition */
-    accueilAvec(20); stickX = 255; dessiner(); verifier(strstr(ecranOu(), "instances, 2/22") != NULL, "stick droit");
-    attendre(350); verifier(strstr(ecranOu(), "instances, 2/22") != NULL, "pas de répétition trop tôt"); attendre(300); verifier(strstr(ecranOu(), "instances, 2/22") == NULL, "répétition"); stickX = 128; attendre(100);
+    accueilAvec(20); stickX = 255; dessiner(); verifier(strstr(ecranOu(), "instances, 2/20") != NULL, "stick droit");
+    attendre(350); verifier(strstr(ecranOu(), "instances, 2/20") != NULL, "pas de répétition trop tôt"); attendre(300); verifier(strstr(ecranOu(), "instances, 2/20") == NULL, "répétition"); stickX = 128; attendre(100);
     /* nom long, options, suppression */
     accueilAvec(20); for(i = 0; i < 25 && !strstr(ecranOu(), "Une instance au nom"); i++) appuyer("droite"); photo("accueil_nom_long");
-    appuyer("carre"); photo("options_nom_long"); verifier(!strncmp(ecranOu(), "options, 1/4 « Jouer »", 22), "options");
-    appuyer("bas"); appuyer("bas"); appuyer("bas"); photo("options_supprimer");
+    appuyer("carre"); photo("options_nom_long"); verifier(!strncmp(ecranOu(), "options, 1/6 « Jouer »", 22), "options");
+    appuyer("haut"); photo("options_supprimer");
     appuyer("croix"); photo("suppression"); verifier(strstr(ecranOu(), "choix « Annuler »") != NULL, "Annuler par défaut");
-    appuyer("croix"); verifier(!strncmp(ecranOu(), "options, 4/4", 12), "Annuler ne supprime pas"); verifier(ninst == 20, "rien d'effacé");
+    appuyer("croix"); verifier(!strncmp(ecranOu(), "options, 6/6", 12), "Annuler ne supprime pas"); verifier(ninst == 20, "rien d'effacé");
     appuyer("croix"); appuyer("droite"); photo("suppression_choisie"); appuyer("rond"); verifier(ninst == 20, "Rond annule");
     appuyer("croix"); appuyer("droite"); appuyer("croix"); attendre(200); photo("supprimee"); verifier(ninst == 19 && strstr(ecranOu(), "Instance supprimée") != NULL, "suppression");
     /* mods */
-    accueilAvec(3); appuyer("droite"); appuyer("triangle"); attendre(200); photo("mods"); verifier(!strncmp(ecranOu(), "mods, 1/30", 10), "mods");
+    accueilAvec(3); appuyer("droite"); versMods(); photo("mods"); verifier(!strncmp(ecranOu(), "mods, 1/30", 10), "mods");
     appuyer("bas"); appuyer("bas"); appuyer("bas"); photo("mods_nom_long");
     ecranTouche("bas"); dessiner(); horloge += 25000; photo("mods_transition"); attendre(300);
     for(i = 0; i < 12; i++) appuyer("bas");
@@ -311,7 +460,7 @@ int main(int c, char **a) {
     appuyer("haut"); appuyer("haut"); appuyer("triangle"); attendre(200); verifier(!strncmp(ecranOu(), "fiche,", 6), "fiche depuis les installés"); appuyer("rond"); attendre(200); verifier(!strncmp(ecranOu(), "presents,", 9), "retour aux installés");
     appuyer("rond"); attendre(200); verifier(!strncmp(ecranOu(), "mods,", 5), "retour aux mods");
     /* catégorie et tri */
-    appuyer("droite"); appuyer("droite"); appuyer("r2"); attendre(200); photo("mods_filtre"); verifier(!strncmp(ecranOu(), "mods, 1/30", 10), "filtre");
+    appuyer("droite"); appuyer("droite"); appuyer("options"); attendre(200); photo("mods_filtre"); verifier(!strncmp(ecranOu(), "mods, 1/30", 10), "filtre");
     /* la fiche */
     deja = 0; appuyer("croix"); attendre(200); photo("fiche"); verifier(strstr(ecranOu(), "etat 1, installe 0") != NULL, "fiche ouverte");
     appuyer("bas"); appuyer("bas"); appuyer("bas"); photo("fiche_defilee"); verifier(strstr(ecranOu(), "ligne 6/") != NULL || strstr(ecranOu(), "ligne 5/") != NULL || strstr(ecranOu(), "ligne 4/") != NULL, "défilement");
@@ -331,12 +480,12 @@ int main(int c, char **a) {
     ecranTouche("bas"); dessiner(); ecranTouche("croix"); attendre(100); lent = 0; attendre(500); photo("fiche_apres_attente"); verifier(strstr(ecranOu(), "etat 1") != NULL && strstr(ecranOu(), "JourneyMap") != NULL, "la bonne fiche après une fiche quittée"); appuyer("rond");
     echec = 1; hors_ligne = 1; appuyer("croix"); attendre(300); photo("fiche_sans_reseau"); verifier(strstr(ecranOu(), "etat -1") != NULL, "sans réseau"); echec = 0; hors_ligne = 0; appuyer("rond");
     /* sans icônes, puis images refusées sans réseau */
-    sansIcones = 1; appuyer("r2"); attendre(200); photo("mods_sans_icones"); appuyer("croix"); attendre(200); photo("fiche_sans_images"); appuyer("r1"); photo("galerie_vide"); appuyer("rond"); sansIcones = 0;
-    appuyer("triangle"); for(i = 0; i < 10; i++) appuyer("carre"); appuyer("rond"); appuyer("rond"); verifier(!strncmp(ecranOu(), "instances", 9), "retour accueil");
+    sansIcones = 1; appuyer("options"); attendre(200); photo("mods_sans_icones"); appuyer("croix"); attendre(200); photo("fiche_sans_images"); appuyer("r1"); photo("galerie_vide"); appuyer("rond"); sansIcones = 0;
+    appuyer("triangle"); for(i = 0; i < 10; i++) appuyer("carre"); appuyer("rond"); appuyer("rond"); appuyer("rond"); verifier(!strncmp(ecranOu(), "instances", 9), "retour accueil");
     /* mods sans chargeur, puis erreur */
-    accueilAvec(20); for(i = 0; i < 25 && !strstr(ecranOu(), "« Survie »"); i++) appuyer("droite"); appuyer("triangle"); photo("sans_chargeur");
+    accueilAvec(20); for(i = 0; i < 25 && !strstr(ecranOu(), "« Survie »"); i++) appuyer("droite"); appuyer("carre"); photo("sans_chargeur"); verifier(strstr(ecranOu(), "options, 1/4") != NULL, "Vanilla : pas de mods"); appuyer("rond");
     accueilAvec(0); echec = 1; appuyer("croix"); attendre(300); photo("erreur"); echec = 0; verifier(!strncmp(ecranOu(), "instances", 9), "erreur ramène à l'accueil");
-    accueilAvec(1); appuyer("droite"); appuyer("droite"); appuyer("croix"); attendre(300); photo("modpacks");
+    accueilAvec(1); appuyer("r2"); attendre(300); photo("modpacks");
     appuyer("croix"); attendre(300); photo("fiche_modpack"); lent = 1; ecranTouche("croix"); attendre(300); photo("telechargement_pack"); lent = 0; attendre(300);
     /* paramètres : les trois états de GnmScale, sur une racine d'essai */
     {
@@ -375,7 +524,10 @@ int main(int c, char **a) {
     /* jouer : annuler puis réussir ; la texture est rendue */
     accueilAvec(2); lent = 1; ecranTouche("croix"); attendre(300); photo("telechargement_jeu"); appuyer("rond"); lent = 0; attendre(300);
     lent = 0; ecranTouche("croix"); for(i = 0; i < 200 && dessiner() != 1; i++) usleep(1000); verifier(i < 200 && textures == 0 && !strcmp(args, "essai.args"), "lancement et texture rendue");
+    accueilNeuf();
+    sections();
     choixDeLangue();
+
     printf("%d faute(s), %d images\n", fautes, images);
     return fautes != 0;
 }

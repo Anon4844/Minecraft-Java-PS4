@@ -18,6 +18,6 @@ END { split("Ne marche pas|Moyenne|Bonne|Excellente", noms, "|")
         if(e[k]=="plantage") q=1
         if(e[k]=="joue") { v = ms[k]+0>0 ? int(1000/ms[k]+.5) : 0; if(v>60) v=60; q = v>=40 && !g[k] ? 4 : v>=25 && !g[k] ? 3 : 2 }
         if(q) printf "    { \"%s\", \"%s\", %d, %d, %d, %d },\n", a[1], a[2]=="-" ? "" : a[2], q, j[k], v, m[k]+0 > table
-        printf "| %s | %s | %s | %s | %s |\n", a[1], a[2]=="-" ? "sans mods" : a[2], q ? noms[q] : "Non testée", e[k]=="joue" ? ms[k] : "-", rem[k] > md }
+        printf "| %s | %s | %s | %s | %s |\n", a[1], a[2]=="-" ? "Vanilla" : a[2], q ? noms[q] : "Non testée", e[k]=="joue" ? ms[k] : "-", rem[k] > md }
 }' $T/liste.txt $([ -f $T/remarques.tsv ] && echo $T/remarques.tsv) $T/resultats.tsv
 echo "$(grep -c '{ "' ps4/lanceur/compat_table.h) combinaisons dans la table"

@@ -31,7 +31,6 @@ Haastavat
 Taistelu
 Versio %.60s, suositeltu
 Versio %.60s
-Ilman modeja
 Alkuperäinen peli
 Valitse Minecraft-versio ja modilataaja
 Modipaketit
@@ -43,7 +42,7 @@ Etsi Modrinthista tälle versiolle ja lataajalle tehtyjä modeja.
 Näytä asennuksen modit, poista käytöstä tai ota käyttöön.
 Jaettu näyttö: kyllä
 Jaettu näyttö: ei
-Kaksi samalla konsolilla: kun maailma on ladattu, pelaaja 2 kytkee ohjaimen ja painaa Ristiä.
+Kaksi samalla konsolilla: kun maailma on ladattu, pelaaja 2 kytkee ohjaimen ja painaa OPTIONS.
 Poista asennus
 Poistaa asennuksen maailmoineen, modeineen ja asetuksineen.
 GoldHEN-liitännäinen skaalaukseen ja välikuviin.
@@ -56,7 +55,6 @@ Ladataan
 Muisti loppui
 Asennus poistettu
 Epäonnistui
-Modeja ei ole asennettu
 Ei tuloksia
 Modipaketti asennettu: valmis pelattavaksi
 Asennus luotu
@@ -65,7 +63,6 @@ Modi poistettu
 Käytössä: voimaan sovelluksen seuraavassa käynnistyksessä
 Pois käytöstä: voimaan sovelluksen seuraavassa käynnistyksessä
 Modrinth ei tunnista tiedostoa: ei sivua
-Tässä asennuksessa ei ole modilataajaa
 Omat asennukset
 Päivitys %s valmis  ·  OPTIONS
 Päivitys %s käynnissä  ·  OPTIONS
@@ -73,7 +70,6 @@ Päivitys %s saatavilla  ·  OPTIONS
 %d asennus
 %d asennusta
 Ei vielä asennuksia: luo sellainen tai valitse modipaketti.
-ilman modeja
 Modit
 Valinnat
 Luo
@@ -120,7 +116,6 @@ Asennettu
 Pois
 latausta
 tekijä: %s
-Luokka: %s
 Järjestys: %s
 Tässä asennuksessa ei ole modeja.
 Asenna
@@ -290,6 +285,69 @@ plugins.ini on lukukelvoton tai outo: siihen ei koskettu.
 Muisti loppui.
 Varmuuskopio epäonnistui: plugins.ini-tiedostoon ei koskettu.
 Ei voi kirjoittaa (levy täynnä?): plugins.ini-tiedostoon ei koskettu.
-Pelaaja 2: kytke ohjain ja paina Ristiä
-Pelaaja 2: melkein valmista...
-Pelaaja 2: maailmaa ei voitu avata
+Näkymä
+Instanssien näkymä
+Ruudukko
+Karuselli
+Näin instanssit näkyvät aloitusnäytöllä.
+Mikään instanssi ei vastaa hakua ”%s”
+Etsi instanssia
+Erittäin kevyet
+Keskitaso
+Alkuperäistyyli
+Realistiset
+Puolirealistiset
+Fantasia
+Piirretty
+Yksinkertaiset
+Teemalliset
+Hienosäädöt
+Shaderit
+Resurssipaketit
+Tarkistus
+Päivitykset
+Korjaus
+Modeja tarkistetaan
+Kirjoitus epäonnistui: tarkista konsolin vapaa tila.
+Shaderit ja resurssipaketit
+Etsi, asenna ja ota käyttöön shadereita ja resurssipaketteja.
+Tarkista modit
+Puuttuvat riippuvuudet, kaksoiskappaleet ja yhteensopimattomuudet.
+Etsi, asenna ja ota käyttöön resurssipaketteja.
+Tehdyt päivitykset: %d
+Tehdyt korjaukset: %d
+Asennettu: valitse se nyt pelin asetuksista
+Tiedosto poistettu
+Modipaketin asennus luo uuden instanssin.
+Asennuksen jälkeen paketti valitaan pelin asetuksista.
+Ongelma
+Huomio
+Ajan tasalla
+Tuntematon
+Tässä instanssissa ei ole shadereita.
+Tässä instanssissa ei ole resurssipaketteja.
+Uusi versio: %s
+Ongelmia ei löytynyt.
+Tarkistettu offline-tilassa, ilman Modrinthia.
+Riippuvuudet, kaksoiskappaleet ja versiot: kaikki kunnossa.
+Löytyneet ongelmat: %d
+Valitse se sitten pelin asetuksista.
+Korjaa kaikki
+Päivitä
+Päivitä kaikki
+Etsi shader
+Etsi resurssipaketti
+Sen tiedosto poistetaan instanssista.
+ei versiota Minecraftille %s
+tiedosto hylätty: %s
+%s on pois päältä, mutta tämä modi tarvitsee sen.
+%s puuttuu, ja tämä modi tarvitsee sen.
+Ei toimi modin %s kanssa.
+Tehty toiselle modilataajalle (%s).
+Tehty Minecraftille %s, ei versiolle %s.
+Sama kuin %s: säilytä vain yksi.
+%s ei löydy Modrinthista
+Shaderilataajaa ei ole: tarvitaan OptiFine, Iris tai Oculus.
+OptiFinea ei ole kokeiltu PS4:llä: ei takuuta.
+Iris ja Oculus tarvitsevat Sodiumin tai Embeddiumin (OpenGL 4.5): PS4:llä ne tuskin toimivat.
+muisti ei riitä

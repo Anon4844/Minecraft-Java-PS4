@@ -49,7 +49,8 @@ int jarOuvrir(int fd, const char *chemin, int flags) {
     size_t n = strlen(chemin);
     char *c;
     int i;
-    if(fd < 0 || (flags & (O_ACCMODE | O_CREAT | O_TRUNC)) != O_RDONLY || chemin[0] != '/' || n < 5 || strcmp(chemin + n - 4, ".jar") != 0) return fd;
+    if(fd < 0 || (flags & (O_ACCMODE | O_CREAT | O_TRUNC)) != O_RDONLY || chemin[0] != '/' || n < 5) return fd;
+    if(strcmp(chemin + n - 4, ".jar") != 0 && strstr(chemin, "/assets/objects/") == NULL) return fd;       /* Forge 1.7.10 garde aussi des centaines de sons ouverts */
     if((c = strdup(chemin)) == NULL) return fd;
     pthread_mutex_lock(&verrou);
     for(i = libre; i < NV && jars[i].chemin; i++) ;

@@ -14,8 +14,7 @@ while IFS='|' read -r mc ch inst pad attente limite <&3; do
     [ -d "$D/instances/$inst/.minecraft/config" ] && cp -r "$D/instances/$inst/.minecraft/config" "$e/"      # réglages écrits par le launcher (fml.toml, splash.properties, forge.cfg)
     for x in $(seq 9); do grep -q '^pauseOnLostFocus' "$e/options.txt" && break; echo 'pauseOnLostFocus:false' >> "$e/options.txt"; done
     sed "0,/^attendre [0-9]/s/^attendre [0-9].*/attendre $attente/" $T/$pad.pad > "$S/essai.pad"
-    sed -e "s|$D/instances/$inst/.minecraft|$R/essais/${n}_$TOUR|g; s|$D|$R|g; s|^-Xms64m|-Dps4.manette=/data/mcps4/essai.pad\n&|" $D/lancement.args > "$S/essai.args"
-    [ -n "${SANS:-}" ] && sed -i "/$SANS/d" "$S/essai.args"      # essai de diagnostic : retire une option de Java, résultat non noté
+    sed -e "s|$D/instances/$inst/.minecraft|$R/essais/${n}_$TOUR|g; s|$D|$R|g; s|^-Xms64m|-Dps4.manette=/data/mcps4/essai.pad\n${OPT:+$OPT\n}&|" $D/lancement.args > "$S/essai.args"
     a relancer > /dev/null; sleep 6; for i in $(seq 20); do e1="$(a etat)"; [[ "$e1" =~ depuis\ ([0-9]+)\ s ]] && [ "${BASH_REMATCH[1]}" -lt 40 ] && [[ "$e1" == *"pas lance"* ]] && break; sleep 1; done
     a envoyer "$S/essais" $R && a envoyer "$S/essai.args" "$S/essai.pad" /data/mcps4 || { echo "$n : envoi rate"; rm -rf "$S/essais"; sleep 30; a etat | grep -q . && continue; echo "$n : la console ne repond plus, campagne arretee"; break; }
     rm -rf "$S/essais"; for i in 1 2 3; do a java /data/mcps4/essai.args; sleep 2; a etat | grep -q "en cours" && break; done; d=$(date +%s); vu=0; menu=; monde=; etat=delai; photo=
@@ -29,6 +28,6 @@ while IFS='|' read -r mc ch inst pad attente limite <&3; do
     done; rm -f "$o/t"; [ $etat = plantage ] || a image "$o/fin.png"
     ms=$(awk '/manette: mesure/{m=1} /manette: fini/{m=0} m&&/gfx: image/{s+=$3;n++} END{if(n) printf "%.1f", s/n}' "$o/journal.txt")
     g=$(grep -acE 'PLANTAGE|Minecraft Crash Report|/FATAL|UnsatisfiedLink|OutOfMemory|NoSuchMethodError' "$o/journal.txt")
-    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$(date +%F)" "$mc" "${ch:--}" $etat "${menu:--}" "${monde:--}" "${ms:--}" "$g" "$HOTE" >> "$([ -n "${SANS:-}" ] && echo /dev/null || echo $T/resultats.tsv)"; echo "$n : $etat, menu ${menu:--} s, monde ${monde:--} s, ${ms:--} ms, $g graves"
+    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$(date +%F)" "$mc" "${ch:--}" $etat "${menu:--}" "${monde:--}" "${ms:--}" "$g" "$HOTE" >> $T/resultats.tsv; echo "$n : $etat, menu ${menu:--} s, monde ${monde:--} s, ${ms:--} ms, $g graves"
 done 3< "$S/liste"
 a relancer > /dev/null; echo CAMPAGNE FINIE

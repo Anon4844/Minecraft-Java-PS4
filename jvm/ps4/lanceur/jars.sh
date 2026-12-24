@@ -10,6 +10,7 @@ $J/jar cf "$O/ps4-allegement-fabric.jar" -C "$W/f" .; cp tools/jdk8/jre/lib/ext/
 G="$(find build/lanceur_pc/data/libraries -name "lwjgl-glfw-3.2.2.jar" | head -1)"; X="--add-exports java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED"; mkdir "$W/g" "$W/a"
 (cd "$W/g" && "$OLDPWD/tools/jdk17/bin/jar" xf "$OLDPWD/$G" && rm -rf META-INF)
 tools/jdk17/bin/javac $X -nowarn -d "$W/a" ps4/java_lwjgl3/Completer.java; tools/jdk17/bin/java $X -cp "$W/a" Completer "$W/g/org/lwjgl/glfw"
+mkdir "$W/t"; sed "s/PAQUET/glfw/" ps4/java_texte/Champs.java > "$W/t/Champs.java"; $J/javac -encoding UTF-8 -nowarn -d "$W/g" "$W/t/Champs.java"
 echo "Automatic-Module-Name: org.lwjgl.glfw" > "$W/manifeste"; $J/jar cfm "$O/lwjgl3-glfw.jar" "$W/manifeste" -C "$W/g" .
 # Coeur de LWJGL 3.2.2, même nom de fichier que l'original (Forge en tire le nom du module) : les tranches gardent leur mémoire
 mkdir "$W/c"; C=build/lanceur_pc/data/libraries/org/lwjgl/lwjgl/3.2.2/lwjgl-3.2.2.jar

@@ -31,7 +31,6 @@ Nehéz
 Harc
 %.60s verzió, ajánlott
 %.60s verzió
-Modok nélkül
 Az eredeti játék
 Válassz Minecraft-verziót és mod betöltőt
 Modcsomagok
@@ -43,7 +42,7 @@ Modok keresése a Modrinthen ehhez a verzióhoz és betöltőhöz.
 A telepítés modjai: ki- és bekapcsolás.
 Osztott képernyő: be
 Osztott képernyő: ki
-Ketten egy konzolon: ha betöltött a világ, a 2. játékos bekapcsolja a kontrollerét és megnyomja a Keresztet.
+Ketten egy konzolon: ha betöltött a világ, a 2. játékos bekapcsolja a kontrollerét és megnyomja az OPTIONS gombot.
 Telepítés törlése
 Törli a telepítést, a világait, modjait és beállításait.
 GoldHEN bővítmény felskálázáshoz és köztes képkockákhoz.
@@ -56,7 +55,6 @@ Betöltés
 Elfogyott a memória
 Telepítés törölve
 Sikertelen
-Nincs telepített mod
 Nincs találat
 Modcsomag telepítve: játékra kész
 Telepítés létrehozva
@@ -65,7 +63,6 @@ Mod eltávolítva
 Bekapcsolva: az alkalmazás újraindítása után érvényes
 Kikapcsolva: az alkalmazás újraindítása után érvényes
 A Modrinth nem ismeri ezt a fájlt: nincs adatlap
-Ebben a telepítésben nincs mod betöltő
 Telepítéseim
 A(z) %s frissítés kész  ·  OPTIONS
 A(z) %s frissítés folyik  ·  OPTIONS
@@ -73,7 +70,6 @@ A(z) %s frissítés elérhető  ·  OPTIONS
 %d telepítés
 %d telepítés
 Még nincs telepítés: hozz létre egyet, vagy válassz modcsomagot.
-modok nélkül
 Modok
 Opciók
 Létrehozás
@@ -120,7 +116,6 @@ Telepítve
 Kikapcsolva
 letöltés
 készítette: %s
-Kategória: %s
 Rendezés: %s
 Ebben a telepítésben nincs mod.
 Telepítés
@@ -290,6 +285,69 @@ A plugins.ini olvashatatlan vagy szokatlan: érintetlen maradt.
 Elfogyott a memória.
 A biztonsági mentés nem sikerült: a plugins.ini érintetlen.
 Nem írható (megtelt a lemez?): a plugins.ini érintetlen.
-2. játékos: kapcsold be a kontrollered és nyomd meg a Keresztet
-2. játékos: mindjárt kész...
-2. játékos: a világot nem sikerült megnyitni
+Nézet
+Példányok nézete
+Rács
+Körhinta
+Így jelennek meg a példányok a kezdőképernyőn.
+Nincs „%s” keresésnek megfelelő példány
+Példány keresése
+Nagyon könnyű
+Közepes
+Eredeti stílus
+Valósághű
+Félig valósághű
+Fantasy
+Rajzfilmes
+Egyszerű
+Tematikus
+Finomítások
+Shaderek
+Erőforráscsomagok
+Ellenőrzés
+Frissítések
+Javítás
+Modok ellenőrzése
+Nem sikerült írni: ellenőrizd a konzol szabad helyét.
+Shaderek és erőforráscsomagok
+Shaderek és erőforráscsomagok keresése, telepítése, bekapcsolása.
+Modok ellenőrzése
+Hiányzó függőségek, másolatok és összeférhetetlenségek.
+Erőforráscsomagok keresése, telepítése, bekapcsolása.
+Elvégzett frissítések: %d
+Elvégzett javítások: %d
+Telepítve: most válaszd ki a játék beállításaiban
+Fájl eltávolítva
+A modpack telepítése új példányt hoz létre.
+Telepítés után a csomagot a játék beállításaiban választod ki.
+Probléma
+Figyelem
+Naprakész
+Ismeretlen
+Ebben a példányban nincs shader.
+Ebben a példányban nincs erőforráscsomag.
+Új verzió: %s
+Nem található probléma.
+Offline ellenőrizve, Modrinth nélkül.
+Függőségek, másolatok és verziók: minden rendben.
+Talált problémák: %d
+Utána válaszd ki a játék beállításaiban.
+Mind javítása
+Frissítés
+Mind frissítése
+Shader keresése
+Erőforráscsomag keresése
+A fájlja törlődik a példányból.
+nincs verzió ehhez: Minecraft %s
+elutasított fájl: %s
+%s ki van kapcsolva, pedig ennek a modnak kell.
+Hiányzik: %s, ennek a modnak szüksége van rá.
+Nem működik ezzel: %s.
+Másik modbetöltőhöz készült (%s).
+Ehhez készült: Minecraft %s, nem ehhez: %s.
+Megegyezik ezzel: %s, csak egyet tarts meg.
+%s nem található a Modrinthen
+Nincs shaderbetöltő: OptiFine, Iris vagy Oculus kell.
+Az OptiFine nincs kipróbálva PS4-en: nincs garancia.
+Az Iris és az Oculus a Sodiumra vagy Embeddiumra épül (OpenGL 4.5): PS4-en aligha működnek.
+nincs elég memória

@@ -9,7 +9,8 @@
 #include "../gfx/gfx.h"
 #include "../mesa/mesa.h"
 #include "../gl/clavier.h"
-int padLire(int v[5]); int distantLire(int v[11]); void padPointeur(int x, int y, int visible); void padDrawPointer(int joueur, int x, int w, int h);
+#include "../gl/ime.h"
+void imeSimuler(const char *texte); int padLire(int v[5]); int distantLire(int v[11]); void padPointeur(int x, int y, int visible); void padDrawPointer(int joueur, int x, int w, int h);
 void l3Taille(int w, int h); uint64_t sceKernelGetProcessTime(void); int sceKernelUsleep(unsigned us);
 
 enum { L3B = 2, R3B = 4, OPTIONS = 8, HAUT = 0x10, DROITE = 0x20, BAS = 0x40, GAUCHE = 0x80, L2 = 0x100, R2 = 0x200, L1 = 0x400, R1 = 0x800,
@@ -32,6 +33,8 @@ static char touches[NK], avantT[NK], clics[3], avantC[3], tenues[259], bloquees[
 static int jeu, dernierLoin, accroupi, branchee, bloques, avant, brut[5];
 static float x, y; static double vx, vy;       /* pointeur des menus ; position sans bornes en partie */
 static int64_t derniere, croix_suite, molette_suite, chat_demande;
+static int64_t champ_demande; static float champ_x, champ_y;      /* un clic vient de partir : était-ce un champ de texte ? */
+static int maison;               /* -Dps4.clavier=maison : toujours notre clavier */
 static int mod_tiers;          /* -Dps4.manette.mod=1 : un mod lit la manette, notre émulation se tait */
 static float sensibilite = 1, courbe = 3, inverser = 1;
 static int course; static float arret;      /* sprint : reste tant qu'on avance */
@@ -127,6 +130,7 @@ static void bouton(int b, int on) { if(cb_bouton) cb_bouton(1, b, on, mods()); }
 static void bouger(void) { if(cb_pos) { if(jeu) cb_pos(1, vx, vy); else cb_pos(1, x, y); } }
 static void roue(double n) { if(cb_roue) cb_roue(1, 0, n); }
 
+static void saisieFinie(void);
 /* 0x34003 : curseur capturé, on joue */
 L3(void, glfwSetInputMode)(int64_t w, int q, int v) {
     int i, g = v == 0x34003;
@@ -138,6 +142,7 @@ L3(void, glfwSetInputMode)(int64_t w, int q, int v) {
     memcpy(bloquees, tenues, sizeof(tenues));
     jeu = g; bloques |= brut[0]; avant = 0; accroupi = 0; course = 0;
     if(g) { clavierOuvrir(0, 0); chat_demande = 0; }
+    saisieFinie();
     if(!g) bouger();
 }
 
@@ -164,9 +169,10 @@ static void enJeu(int b, int neufs, float gx, float gy, float rx, float ry, floa
     if(gy < -.3f) arret = 0; else if((arret += dt) > .5f) course = 0;
     touches[K_ESC] = (b & OPTIONS) != 0; touches[K_F5] = (b & HAUT) != 0;
     touches[K_TAB] = (b & GAUCHE) != 0; touches['T'] = (b & PAVE) != 0;
+    touches[47] = (b & DROITE) != 0;                     /* commandes : la discussion, déjà commencée par « / » */
     if(neufs & R3B) { accroupi = !accroupi; course = 0; }
     touches[K_MAJ] = accroupi; touches[K_CTRL] = course && !(b & ROND);   /* Ctrl+Q jetterait toute la pile */
-    if(neufs & PAVE) chat_demande = sceKernelGetProcessTime();        /* le clavier s'ouvrira avec la discussion */
+    if(neufs & (PAVE | DROITE)) chat_demande = sceKernelGetProcessTime();        /* le clavier s'ouvrira avec la discussion */
     clics[0] = (b & R2) != 0; clics[1] = (b & L2) != 0; clics[2] = (b & BAS) != 0;
     if(neufs & R1) roue(-1);
     if(neufs & L1) roue(1);
@@ -188,6 +194,7 @@ static void enMenu(int b, int neufs, float gx, float gy, float ry, float dt, int
     borner();
     if((int)x != (int)ax || (int)y != (int)ay) bouger();
     clics[0] = (b & (CROIX | TRIANGLE)) != 0; clics[1] = (b & CARRE) != 0;
+    if(neufs & CROIX) { champ_demande = derniere + 120000; champ_x = x; champ_y = y; }
     touches[K_MAJ] = (b & TRIANGLE) != 0;               /* range un objet d'un coup */
     touches[K_ESC] = (b & (ROND | OPTIONS)) != 0;
     sens = (b & L1) || ry < -.3f ? 1 : (b & R1) || ry > .3f ? -1 : 0;
@@ -225,6 +232,8 @@ static void ouvrirScenario(void) {
     propriete("ps4.manette.sensibilite", f, sizeof(f)); if(atoi(f) > 0) sensibilite = atoi(f) / 100.f;
     propriete("ps4.manette.courbe", f, sizeof(f)); if(atof(f) >= 1) courbe = atof(f);
     propriete("ps4.manette.inverser", f, sizeof(f)); if(atoi(f) == 1) inverser = -1;
+    propriete("ps4.clavier", f, sizeof(f)); maison = strcmp(f, "maison") == 0;
+    propriete("ps4.clavier.essai", f, sizeof(f)); imeSimuler(f);
     propriete("ps4.manette", f, sizeof(f));
     if(!f[0]) return;
     if((h = fopen(f, "r")) != NULL) {
@@ -267,6 +276,64 @@ static int lireScenario(int64_t ms) {
     return 1;
 }
 
+/* ---- clavier de la PS4 : Champs.java dit où le jeu attend du texte, ime.c le demande ---- */
+static int ime, ime_chat, ime_remplace;
+static int attente[2 * IME_MAX + 8], att_n, att_i, att_efface;      /* caractères à donner au jeu, et ce qu'il faut effacer avant */
+
+static JNIEnv *env(void) { JNIEnv *e = NULL; return l3_jvm && (*l3_jvm)->GetEnv(l3_jvm, (void **)&e, 0x00010006) == 0 ? e : NULL; }
+/* n = 0 : l'écran ouvert vient-il d'être un panneau ou un livre ? Sinon le texte du champ en (px, py) : longueur, ou -1 */
+static int champs(int n, double px, double py, uint16_t *t) {
+    static jclass c; static jmethodID feuille, sous; static int absent;
+    JNIEnv *e = env(); jstring s; int r;
+    if(!e || absent) return n ? -1 : 0;
+    if(!c) {
+        jclass l = (*e)->FindClass(e, "org/lwjgl/glfw/Champs");
+        if(l && (feuille = (*e)->GetStaticMethodID(e, l, "feuille", "()Z")) && (sous = (*e)->GetStaticMethodID(e, l, "sous", "(DDII)Ljava/lang/String;"))) c = (*e)->NewGlobalRef(e, l);
+        else { (*e)->ExceptionClear(e); absent = 1; printf("clavier: Champs absent\n"); return n ? -1 : 0; }
+    }
+    if(!n) { r = (*e)->CallStaticBooleanMethod(e, c, feuille); if((*e)->ExceptionCheck(e)) { (*e)->ExceptionClear(e); r = 0; } return r; }
+    s = (*e)->CallStaticObjectMethod(e, c, sous, px, py, (jint)W, (jint)H);
+    if((*e)->ExceptionCheck(e)) { (*e)->ExceptionClear(e); return -1; }
+    if(!s) return -1;
+    r = (*e)->GetStringLength(e, s); if(r > IME_MAX) r = IME_MAX;
+    (*e)->GetStringRegion(e, s, 0, r, t); t[r] = 0; (*e)->DeleteLocalRef(e, s);
+    return r;
+}
+/* n : longueur du texte à remplacer, -1 pour écrire à la suite ; refusé, c'est notre clavier qui s'ouvre */
+static void ecrire(const uint16_t *t, int n, int options) {
+    if(!maison && imeOuvrir(0, n > 0 ? t : NULL, options & IME_ENVOYER ? 256 : 0, options) == 0) { ime = 1; ime_chat = options & IME_ENVOYER; ime_remplace = n; bloques |= brut[0]; }
+    else clavierOuvrir(0, 1);
+}
+static void demander(double px, double py, int options, int toujours) {
+    uint16_t t[IME_MAX + 1]; int n = champs(1, px, py, t);
+    if(n >= 0 || toujours) ecrire(t, n, options);
+}
+static void lireIme(void) {
+    const uint16_t *t; int q = imeEtat(0, &t), i;
+    if(q == IME_OUVERT) return;
+    ime = 0; bloques = -1;
+    if(q != IME_VALIDE) return;
+    att_n = att_i = 0; att_efface = ime_remplace > 0 ? ime_remplace + 1 : 0;
+    for(i = 0; i < IME_MAX && t[i]; i++) {
+        int c = t[i];
+        if(c >= 0xD800 && c < 0xDC00 && t[i + 1] >= 0xDC00 && t[i + 1] < 0xE000) c = 0x10000 + ((c - 0xD800) << 10) + (t[++i] - 0xDC00);
+        if(c != 13) attente[att_n++] = c;
+    }
+    if(ime_chat) attente[att_n++] = 10;
+}
+static void saisieFinie(void) { champ_demande = 0; att_n = att_i = att_efface = 0; }
+static void taper(int k) { if(cb_touche) { cb_touche(1, k, k, 1, 0); cb_touche(1, k, k, 0, 0); } }
+static void donner(void) {
+    int i;
+    for(i = 0; i < 40 && (att_efface || att_i < att_n); i++) {
+        if(att_efface) { taper(att_efface == ime_remplace + 1 ? 269 : 259); att_efface--; continue; }      /* Fin, puis tout effacer */
+        int c = attente[att_i++];
+        if(c == 10) taper(257);
+        else if(cb_car_mods) cb_car_mods(1, c, 0);
+        else if(cb_car) cb_car(1, c);
+    }
+}
+
 /* boutons vers le clavier à l'écran, ses frappes vers le jeu */
 static void saisir(unsigned int b) {
     ClavierFrappe f[CLAVIER_MAX];
@@ -294,10 +361,17 @@ L3(void, glfwPollEvents)(void) {
     if(!ok) { brut[0] = 0; brut[1] = brut[2] = brut[3] = brut[4] = 128; }
     bloques &= brut[0]; b = brut[0] & ~bloques; neufs = b & ~avant; avant = b;
     memcpy(avantT, touches, NK); memcpy(avantC, clics, 3); memset(touches, 0, NK); memset(clics, 0, 3);
-    if(chat_demande && !jeu) { if(t - chat_demande < 1500000) clavierOuvrir(0, 1); chat_demande = 0; }
+    if(chat_demande && !jeu) { if(t - chat_demande < 1500000) demander(W / 2, H - 12, IME_ENVOYER, 1); chat_demande = 0; saisieFinie(); }
+    if(!jeu && ok && !ime && !clavierOuvert(0) && !att_efface && att_i >= att_n) {
+        if(champs(0, 0, 0, NULL)) ecrire(NULL, -1, IME_LIGNES);
+        else if(champ_demande && t > champ_demande) { champ_demande = 0; demander(champ_x, champ_y, 0, 0); }
+    }
+    if(ime) lireIme();
+    donner();
     if(jeu) { float rx, ry; regard(brut[3], brut[4], &rx, &ry); enJeu(b, neufs, axe(brut[1]), axe(brut[2]), rx, ry, dt); }
     else if(clavierOuvert(0)) saisir(brut[0]);
-    else if(neufs & PAVE) clavierOuvrir(0, 1);
+    else if(ime || att_efface || att_i < att_n) bloques |= brut[0];
+    else if(neufs & PAVE) demander(x, y, 0, 1);
     else enMenu(b, neufs, axe(brut[1]), axe(brut[2]), axe(brut[4]), dt, t / 1000);
     if(loin) aDistance(d); else memset(tenues, 0, sizeof(tenues));
     if(sc_fini == 0 && sc_touche) touches[sc_touche] = 1;

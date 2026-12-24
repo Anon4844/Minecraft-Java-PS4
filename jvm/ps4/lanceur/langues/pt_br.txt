@@ -31,7 +31,6 @@ Difíceis
 Combate
 Versão %.60s, recomendada
 Versão %.60s
-Sem mods
 O jogo original
 Escolha uma versão do Minecraft e um carregador de mods
 Modpacks
@@ -43,7 +42,7 @@ Procurar no Modrinth mods feitos para esta versão e este carregador.
 Ver os mods desta instância, desativá-los ou reativá-los.
 Tela dividida: sim
 Tela dividida: não
-Dois no mesmo console: com o mundo carregado, o jogador 2 liga o controle e aperta Cruz.
+Dois no mesmo console: com o mundo carregado, o jogador 2 liga o controle e aperta OPTIONS.
 Excluir a instância
 Apaga a instância, seus mundos, mods e configurações.
 Plugin GoldHEN de upscaling e quadros intermediários.
@@ -56,7 +55,6 @@ Carregando
 Sem memória
 Instância excluída
 Falhou
-Nenhum mod instalado
 Nenhum resultado
 Modpack instalado: pronto para jogar
 Instância criada
@@ -65,7 +63,6 @@ Mod removido
 Ativado: vale na próxima vez que o app abrir
 Desativado: vale na próxima vez que o app abrir
 O Modrinth não reconhece este arquivo: sem página
-Esta instância não tem carregador de mods
 Minhas instâncias
 Atualização %s pronta  ·  OPTIONS
 Atualização %s em andamento  ·  OPTIONS
@@ -73,7 +70,6 @@ Atualização %s disponível  ·  OPTIONS
 %d instância
 %d instâncias
 Nenhuma instância ainda: crie uma ou escolha um modpack.
-sem mods
 Mods
 Opções
 Criar
@@ -120,7 +116,6 @@ Instalado
 Desativado
 downloads
 por %s
-Categoria: %s
 Ordem: %s
 Nenhum mod nesta instância.
 Instalar
@@ -290,6 +285,69 @@ plugins.ini está ilegível ou inesperado: não foi alterado.
 Sem memória.
 Falha na cópia de segurança: plugins.ini não foi alterado.
 Não foi possível gravar (disco cheio?): plugins.ini não foi alterado.
-Jogador 2: ligue o controle e aperte Cruz
-Jogador 2: quase pronto...
-Jogador 2: não foi possível abrir o mundo
+Exibição
+Exibição das instâncias
+Grade
+Carrossel
+Como suas instâncias aparecem na tela inicial.
+Nenhuma instância corresponde a “%s”
+Buscar uma instância
+Muito leves
+Médios
+Estilo original
+Realistas
+Semirrealistas
+Fantasia
+Desenho animado
+Simples
+Temáticos
+Ajustes
+Shaders
+Pacotes de recursos
+Verificação
+Atualizações
+Reparo
+Verificando os mods
+Não foi possível gravar: verifique o espaço livre no console.
+Shaders e pacotes de recursos
+Procure, instale e ative shaders e pacotes de recursos.
+Verificar os mods
+Dependências ausentes, duplicatas e incompatibilidades.
+Procure, instale e ative pacotes de recursos.
+Atualizações feitas: %d
+Reparos feitos: %d
+Instalado: agora escolha nas opções do jogo
+Arquivo removido
+Instalar um modpack cria uma nova instância.
+Depois de instalar, escolha o pacote nas opções do jogo.
+Problema
+Atenção
+Atualizado
+Não reconhecido
+Nenhum shader nesta instância.
+Nenhum pacote de recursos nesta instância.
+Nova versão: %s
+Nenhum problema encontrado.
+Verificado offline, sem o Modrinth.
+Dependências, duplicatas e versões: tudo certo.
+Problemas encontrados: %d
+Escolha depois nas opções do jogo.
+Reparar tudo
+Atualizar
+Atualizar tudo
+Procurar um shader
+Procurar um pacote de recursos
+O arquivo será apagado da instância.
+não há versão para Minecraft %s
+arquivo recusado: %s
+%s está desativado, mas este mod precisa dele.
+Falta %s, de que este mod precisa.
+Não funciona com %s.
+Feito para outro carregador de mods (%s).
+Feito para Minecraft %s, não para %s.
+Duplicado de %s: mantenha só um.
+%s não encontrado no Modrinth
+Nenhum carregador de shaders instalado: é preciso OptiFine, Iris ou Oculus.
+O OptiFine não foi testado no PS4: sem garantias.
+Iris e Oculus dependem do Sodium ou Embeddium (OpenGL 4.5): provavelmente não funcionarão no PS4.
+memória insuficiente

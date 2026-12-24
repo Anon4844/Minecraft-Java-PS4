@@ -1,0 +1,126 @@
+#!/usr/bin/env bash
+# Essais PC des mods, shaders et packs d'une instance (ps4/lanceur/contenu.c) : vérification des dépendances, réparation,
+# mises à jour. La première partie est hors réseau, avec de faux jars ; la seconde interroge Modrinth (SANS_RESEAU=1 : sautée).
+set -u; cd "$(dirname "$0")/../.."
+bash ps4/lanceur/pc.sh > /dev/null 2>&1 || { echo "ECHEC compilation"; exit 1; }
+L="$PWD/build/lanceur_pc/lanceur"; R="$PWD/build/essai_mods"; rm -rf "$R"; mkdir -p "$R/racine" "$R/faux"; F=0
+hors() { unshare -rn "$L" "$R/racine" "$@" 2>&1; }
+net() { "$L" "$R/racine" "$@" 2>&1; }
+attend() { if grep -qE -- "$2" <<< "$1"; then echo "  ok  $3"; else echo "  ECHEC  $3 (attendu : $2)"; sed 's/^/      /' <<< "$1" | head -30; F=$((F+1)); fi; }
+absent() { if grep -qE -- "$2" <<< "$1"; then echo "  ECHEC  $3 (en trop : $2)"; F=$((F+1)); else echo "  ok  $3"; fi; }
+vrai() { if eval "$1"; then echo "  ok  $2"; else echo "  ECHEC  $2"; F=$((F+1)); fi; }
+jar() {     # jar SORTIE chemin contenu [chemin contenu]...
+    local o="$1" d="$R/faux/d"; shift; rm -rf "$d"; mkdir -p "$d"
+    while [ $# -ge 2 ]; do mkdir -p "$d/$(dirname "$1")"; if [ -f "$2" ]; then cp "$2" "$d/$1"; else printf '%s\n' "$2" > "$d/$1"; fi; shift 2; done
+    (cd "$d" && zip -qr "$o" .)
+}
+fabric() { printf '{"schemaVersion":1,"id":"%s","version":"1"%s}' "$1" "${2:-}"; }
+
+echo "== Fabric 1.20.1, hors ligne"
+net creer Fab 1.20.1 net.fabricmc.fabric-loader 0.15.11 > /dev/null; M="$R/racine/instances/Fab/.minecraft/mods"; mkdir -p "$M"
+jar "$M/a.jar" fabric.mod.json "$(fabric a ',"depends":{"manque":"*","eteint":">=1","minecraft":"1.20.1","fabricloader":"*"},"breaks":{"b":"*","c":"<0.1"}')"
+jar "$M/eteint.jar.disabled" fabric.mod.json "$(fabric eteint)"
+jar "$M/b.jar" fabric.mod.json "$(fabric b)"
+jar "$M/dup-1.jar" fabric.mod.json "$(fabric dup)"
+jar "$M/dup-2.jar" fabric.mod.json "$(fabric dup ',"x":2')"
+jar "$M/forge.jar" META-INF/mods.toml $'modLoader="javafml"\n[[mods]]\nmodId="pourforge"'
+jar "$R/faux/dedans.jar" fabric.mod.json "$(fabric dedans)"
+jar "$M/porteur.jar" fabric.mod.json "$(fabric porteur)" META-INF/jars/dedans.jar "$R/faux/dedans.jar"
+jar "$M/c.jar" fabric.mod.json "$(fabric c ',"depends":{"dedans":"*"}')"
+avant=$(ls "$M" | wc -l)
+V="$(hors verifier Fab)"
+attend "$V" '^2 0 1 a.jar \| manque ' "dépendance manquante"
+attend "$V" '^2 1 1 a.jar \| eteint \| eteint.jar.disabled' "dépendance éteinte"
+attend "$V" '^2 2 0 a.jar \| b \| b.jar' "incompatibilité déclarée pour toutes les versions"
+absent "$V" '^2 2 0 a.jar \| c ' "incompatibilité limitée à d'anciennes versions : rien"
+attend "$V" '^2 3 0 dup-.\.jar .*dup-.\.jar' "doublon"
+attend "$V" '^2 4 0 forge.jar ' "mauvais chargeur"
+absent "$V" 'c.jar \| dedans' "jar dans le jar pris en compte"
+attend "$V" '^5 probleme\(s\), hors ligne 1' "cinq problèmes, hors ligne"
+V="$(hors reparer Fab)"
+attend "$V" 'rc -1 ' "réparation incomplète sans réseau, signalée"
+vrai '[ -f "$M/eteint.jar" ] && [ ! -e "$M/eteint.jar.disabled" ]' "le mod éteint est rallumé"
+vrai '[ $(ls "$M" | wc -l) = $avant ]' "rien n'est supprimé"
+V="$(hors contenu Fab 0 maj)"; attend "$V" '^-1 mise' "mises à jour : pas pu savoir sans réseau"
+V="$(hors contenu Fab 0 basculer '../x.jar')"; attend "$V" 'rc -1' "nom avec « .. » refusé"
+cp "$M/b.jar" "$M/eteint.jar.disabled"; V="$(hors contenu Fab 0 basculer eteint.jar)"; attend "$V" 'rc -1' "basculer n'écrase pas un fichier"; rm "$M/eteint.jar.disabled"
+
+echo "== modules de Fabric API et Sodium, hors ligne"
+net creer Fab2 1.20.1 net.fabricmc.fabric-loader 0.15.11 > /dev/null; M="$R/racine/instances/Fab2/.minecraft/mods"; mkdir -p "$M"
+jar "$M/a.jar" fabric.mod.json "$(fabric a ',"depends":{"fabric-rendering-v1":"*","fabric-api-base":"*","fabric":"*","sodium":"*"}')"
+V="$(hors verifier Fab2)"
+attend "$V" '^2 probleme' "un seul manque pour les modules de Fabric API"
+attend "$V" '^2 0 0 a.jar \| sodium .*OpenGL 4.5' "Sodium signalé, pas installé d'office"
+
+echo "== Forge 1.20.1 et NeoForge 1.21.1, hors ligne"
+net creer Forge 1.20.1 net.minecraftforge 47.2.0 > /dev/null; M="$R/racine/instances/Forge/.minecraft/mods"; mkdir -p "$M"
+jar "$M/a.jar" META-INF/mods.toml $'[[mods]]\nmodId="a"\ndescription=\'\'\'\n[[dependencies.piege]]\n\'\'\'\n[[dependencies.a]]\n modId="requis"\n mandatory=true\n[[dependencies.a]]\n modId="facultatif"\n mandatory=false\n[[dependencies.a]]\n modId="serveur"\n mandatory=true\n side="SERVER"\n[[dependencies.a]]\n modId="forge"\n mandatory=true'
+jar "$M/fab.jar" fabric.mod.json "$(fabric pourfabric)"
+V="$(hors verifier Forge)"
+attend "$V" '\| requis ' "dépendance obligatoire de mods.toml"
+attend "$V" '^2 4 0 fab.jar' "mod Fabric dans Forge"
+attend "$V" '^2 probleme' "facultative, serveur et forge ignorées"
+net creer Neo 1.21.1 net.neoforged 21.1.0 > /dev/null; M="$R/racine/instances/Neo/.minecraft/mods"; mkdir -p "$M"
+jar "$M/a.jar" META-INF/neoforge.mods.toml $'[[mods]]\nmodId="a"\n[[dependencies.a]]\nmodId="requis"\ntype="required"\n[[dependencies.a]]\nmodId="b"\ntype="incompatible"'
+jar "$M/b.jar" META-INF/neoforge.mods.toml $'[[mods]]\nmodId="b"'
+V="$(hors verifier Neo)"
+attend "$V" '\| requis ' "dépendance de neoforge.mods.toml"
+attend "$V" '^2 2 0 a.jar \| b ' "incompatibilité NeoForge"
+
+echo "== Forge 1.8.9 et Vanilla, hors ligne"
+net creer Vieux 1.8.9 net.minecraftforge 11.15.1.2318 > /dev/null; M="$R/racine/instances/Vieux/.minecraft/mods"; mkdir -p "$M"
+jar "$M/a.jar" mcmod.info $'[{"modid":"a","description":"deux\nlignes","useDependencyInformation":true,"requiredMods":["Forge@[11,)","requis@[1.0,)"]}]'
+jar "$M/neuf.jar" META-INF/mods.toml $'[[mods]]\nmodId="neuf"'
+V="$(hors verifier Vieux)"
+attend "$V" '\| requis ' "requiredMods de mcmod.info"
+attend "$V" '^2 4 0 neuf.jar' "mod moderne dans Forge 1.8.9"
+net creer Vanilla 1.20.1 > /dev/null
+attend "$(hors shaders Vanilla)" '^0 ' "Vanilla : pas de shaders"
+attend "$(hors verifier Vanilla)" '^-1 probleme' "Vanilla : pas de mods à vérifier"
+
+if [ -z "${SANS_RESEAU:-}" ]; then
+    echo "== Modrinth (réseau)"
+    API=https://api.modrinth.com/v2/project
+    ancien() { curl -s "$API/$1/version?game_versions=%5B%22$3%22%5D&loaders=%5B%22fabric%22%5D" | grep -oE "\"url\":\"[^\"]*/[^\"/]*$2[^\"/]*\.jar\"" | head -1 | cut -d'"' -f4; }
+    net creer Reel 1.20.1 net.fabricmc.fabric-loader 0.15.11 > /dev/null; M="$R/racine/instances/Reel/.minecraft/mods"; mkdir -p "$M"
+    u="$(ancien appleskin '2\.5\.0' 1.20.1)"; vrai '[ -n "$u" ]' "ancienne version trouvée d'AppleSkin"
+    curl -s -o "$M/appleskin.jar" "$u"
+    V="$(net verifier Reel)"
+    attend "$V" '^2 0 1 appleskin.jar \| Fabric API ' "Modrinth : Fabric API manquante"
+    attend "$V" 'hors ligne 0' "en ligne"
+    attend "$(net reparer Reel)" 'rc [1-9]' "tout réparer installe"
+    vrai 'ls "$M" | grep -q "^fabric-api-"' "Fabric API installée"
+    attend "$(net verifier Reel)" '^0 probleme' "plus de problème"
+    api="$(cd "$M" && ls fabric-api-*.jar)"; net basculer Reel "$api" > /dev/null
+    attend "$(net verifier Reel)" '^2 1 1 appleskin.jar \| Fabric API' "Fabric API éteinte"
+    attend "$(net reparer Reel)" 'rc 1 ' "rallumée"
+    vrai '[ -f "$M/$api" ]' "même fichier, pas de second exemplaire"
+    attend "$(net contenu Reel 0 maj)" '^maj appleskin.jar \| AppleSkin' "mise à jour proposée"
+    V="$(COUPER=1 net contenu Reel 0 toutmaj)"
+    attend "$V" 'rc -1 ' "mise à jour coupée en route"
+    vrai '[ -f "$M/appleskin.jar" ] && [ $(ls "$M" | grep -c appleskin) = 1 ] && ! ls "$M" | grep -q tmp' "l'ancien reste, aucun reste de fichier"
+    net basculer Reel appleskin.jar > /dev/null
+    attend "$(net contenu Reel 0 toutmaj)" 'rc [1-9]' "mise à jour complète"
+    vrai '[ ! -e "$M/appleskin.jar.disabled" ] && ls "$M" | grep -qE "^appleskin.*\.jar\.disabled$"' "ancien retiré, le nouveau reste éteint"
+    attend "$(net contenu Reel 0 maj)" '^0 mise' "à jour"
+    curl -s -o "$M/appleskin.jar" "$u"; n="$(cd "$M" && ls appleskin*.disabled)"; net basculer Reel "$n" > /dev/null
+    attend "$(net verifier Reel)" '^2 3 0 appleskin' "Modrinth : deux versions du même mod"
+    attend "$(net contenu Reel 0 maj)" '^0 mise' "pas de mise à jour vers un fichier déjà là"
+
+    net basculer Reel "$(cd "$M" && ls fabric-api-*.jar)" > /dev/null
+    attend "$(hors verifier Reel)" '^2 1 1 appleskin.*Fabric API' "hors ligne ensuite : d'après ce qui a été gardé"
+    echo "== shaders et packs de ressources"
+    attend "$(net shaders Reel)" '^1 0 Aucun chargeur' "aucun chargeur de shaders signalé"
+    V="$(net contenu Reel 1 chercher complementary)"; attend "$V" 'HVnmMxH1' "recherche de shaders"
+    attend "$(net contenu Reel 1 installer HVnmMxH1)" 'rc 0' "shader installé"
+    attend "$(net contenu Reel 1 liste)" 'Complementary.*Actif.*\.zip' "listé dans shaderpacks"
+    s="$(cd "$R/racine/instances/Reel/.minecraft/shaderpacks" && ls)"
+    attend "$(net contenu Reel 1 basculer "$s")" 'rc 0' "shader éteint"
+    attend "$(net contenu Reel 1 retirer "$s.disabled")" 'rc 0' "shader retiré"
+    V="$(net contenu Vanilla 2 chercher faithful)"; id="$(awk 'NR==1{print $1}' <<< "$V")"; attend "$V" 'aithful' "Vanilla : recherche de packs"
+    attend "$(net contenu Vanilla 2 installer "$id")" 'rc 0' "Vanilla : pack installé"
+    vrai 'ls "$R/racine/instances/Vanilla/.minecraft/resourcepacks/" | grep -q "\.zip$"' "dans resourcepacks"
+    attend "$(net contenu Vanilla 2 maj)" '^0 mise' "pack à jour"
+    attend "$(net contenu Vanilla 0 installer P7dR8mSH)" 'rc -1' "Vanilla : mod refusé"
+fi
+echo; [ $F = 0 ] && echo "MODS OK" || echo "MODS : $F échec(s)"; exit $((F > 0))

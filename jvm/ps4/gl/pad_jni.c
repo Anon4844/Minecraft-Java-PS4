@@ -29,6 +29,8 @@ typedef union {
 } PadData;
 
 /* Joueur 0 : celui qui a lancé l'application. Joueur 1 : l'autre utilisateur connecté, dès que sa manette l'est. */
+static int utilisateurs[2] = { -1, -1 };
+int padUtilisateur(int joueur) { return utilisateurs[joueur & 1]; }
 static int openPad(int joueur) {
     int user = -1, liste[4] = { -1, -1, -1, -1 }, h, rc, i;
     sceUserServiceInitialize(NULL);         /* erreur si déjà fait : sans suite */
@@ -39,6 +41,7 @@ static int openPad(int joueur) {
         if(i == 4) return -1;
         user = liste[i];
     }
+    utilisateurs[joueur] = user;
     scePadInit();
     if((h = scePadOpen(user, 0, 0, NULL)) < 0) {
         rc = h;
@@ -48,9 +51,11 @@ static int openPad(int joueur) {
     return h;
 }
 
+static int poignees[2] = { -2, -2 };
+/* le joueur vient de changer de compte : sa manette est à rouvrir */
+void padRelire(int joueur) { if(poignees[joueur] >= 0) scePadClose(poignees[joueur]); poignees[joueur] = -2; }
 /* boutons, puis les sticks gauche x y et droit x y. 1 : branchée. */
 int padLireJoueur(int joueur, int v[5]) {
-    static int poignees[2] = { -2, -2 };
     static uint64_t essai;
     int handle = poignees[joueur];
     PadData p;

@@ -31,7 +31,6 @@ Zorlu
 Dövüş
 Sürüm %.60s, önerilen
 Sürüm %.60s
-Modsuz
 Oyunun aslı
 Bir Minecraft sürümü ve mod yükleyici seçin
 Mod paketleri
@@ -43,7 +42,7 @@ Modrinth'te bu sürüm ve yükleyici için mod ara.
 Bu kurulumun modlarını gör, kapat veya yeniden aç.
 Bölünmüş ekran: açık
 Bölünmüş ekran: kapalı
-Tek konsolda iki kişi: dünya yüklenince 2. oyuncu kolunu açıp Çarpı'ya basar.
+Tek konsolda iki kişi: dünya yüklenince 2. oyuncu kolunu açıp OPTIONS tuşuna basar.
 Kurulumu sil
 Kurulumu, dünyalarını, modlarını ve ayarlarını siler.
 Ölçek büyütme ve ara kareler için GoldHEN eklentisi.
@@ -56,7 +55,6 @@ Yükleniyor
 Bellek yetersiz
 Kurulum silindi
 Başarısız
-Yüklü mod yok
 Sonuç yok
 Mod paketi kuruldu: oynamaya hazır
 Kurulum oluşturuldu
@@ -65,7 +63,6 @@ Mod kaldırıldı
 Açıldı: uygulama yeniden açılınca geçerli olur
 Kapatıldı: uygulama yeniden açılınca geçerli olur
 Modrinth bu dosyayı tanımıyor: sayfa yok
-Bu kurulumda mod yükleyici yok
 Kurulumlarım
 %s güncellemesi hazır  ·  OPTIONS
 %s güncellemesi sürüyor  ·  OPTIONS
@@ -73,7 +70,6 @@ Kurulumlarım
 %d kurulum
 %d kurulum
 Henüz kurulum yok: bir tane oluşturun veya mod paketi seçin.
-modsuz
 Modlar
 Seçenekler
 Oluştur
@@ -120,7 +116,6 @@ Yüklü
 Kapalı
 indirme
 yapan: %s
-Kategori: %s
 Sıralama: %s
 Bu kurulumda mod yok.
 Yükle
@@ -290,6 +285,69 @@ plugins.ini okunamıyor veya beklenmedik: dokunulmadı.
 Bellek yetersiz.
 Yedekleme başarısız: plugins.ini'ye dokunulmadı.
 Yazılamıyor (disk dolu mu?): plugins.ini'ye dokunulmadı.
-2. oyuncu: kolunu aç ve Çarpı'ya bas
-2. oyuncu: neredeyse hazır...
-2. oyuncu: dünya açılamadı
+Görünüm
+Örnek görünümü
+Izgara
+Döner liste
+Örneklerin ana ekranda nasıl gösterileceği.
+“%s” ile eşleşen örnek yok
+Örnek ara
+Çok hafif
+Orta
+Orijinal tarz
+Gerçekçi
+Yarı gerçekçi
+Fantastik
+Çizgi film
+Sade
+Temalı
+İnce ayarlar
+Shader'lar
+Kaynak paketleri
+Denetim
+Güncellemeler
+Onarım
+Modlar denetleniyor
+Yazılamıyor: konsoldaki boş alanı kontrol edin.
+Shader'lar ve kaynak paketleri
+Shader ve kaynak paketi arayın, kurun ve etkinleştirin.
+Modları denetle
+Eksik bağımlılıklar, kopyalar ve uyumsuzluklar.
+Kaynak paketi arayın, kurun ve etkinleştirin.
+Yapılan güncelleme: %d
+Yapılan onarım: %d
+Kuruldu: şimdi oyun ayarlarından seçin
+Dosya kaldırıldı
+Mod paketi kurmak yeni bir kurulum oluşturur.
+Kurduktan sonra paket oyun ayarlarından seçilir.
+Sorun
+Dikkat
+Güncel
+Tanınmadı
+Bu kurulumda shader yok.
+Bu kurulumda kaynak paketi yok.
+Yeni sürüm: %s
+Sorun bulunmadı.
+Modrinth olmadan, çevrimdışı denetlendi.
+Bağımlılıklar, kopyalar ve sürümler: her şey yolunda.
+Bulunan sorun: %d
+Sonra oyun ayarlarından seçin.
+Tümünü onar
+Güncelle
+Tümünü güncelle
+Shader ara
+Kaynak paketi ara
+Dosyası kurulumdan silinecek.
+Minecraft %s için sürüm yok
+dosya reddedildi: %s
+%s kapalı, oysa bu moda gerekli.
+%s eksik, bu mod ona ihtiyaç duyuyor.
+%s ile çalışmaz.
+Başka bir mod yükleyicisi için yapılmış (%s).
+Minecraft %s için yapılmış, %s için değil.
+%s ile aynı mod: yalnızca birini tutun.
+%s Modrinth'te bulunamadı
+Shader yükleyicisi kurulu değil: OptiFine, Iris veya Oculus gerekir.
+OptiFine PS4'te denenmedi: garanti yok.
+Iris ve Oculus, Sodium veya Embeddium'a (OpenGL 4.5) dayanır: PS4'te büyük olasılıkla çalışmaz.
+yetersiz bellek

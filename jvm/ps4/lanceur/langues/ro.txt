@@ -31,7 +31,6 @@ Dificile
 Luptă
 Versiunea %.60s, recomandată
 Versiunea %.60s
-Fără moduri
 Jocul original
 Alege o versiune Minecraft și un încărcător de moduri
 Modpack-uri
@@ -43,7 +42,7 @@ Caută pe Modrinth moduri pentru această versiune și încărcător.
 Vezi modurile instanței, dezactivează-le sau reactivează-le.
 Ecran împărțit: da
 Ecran împărțit: nu
-Doi pe aceeași consolă: după încărcarea lumii, jucătorul 2 pornește controlerul și apasă Cruce.
+Doi pe aceeași consolă: după încărcarea lumii, jucătorul 2 pornește controlerul și apasă OPTIONS.
 Șterge instanța
 Șterge instanța, lumile, modurile și setările ei.
 Plugin GoldHEN pentru upscaling și cadre intermediare.
@@ -56,7 +55,6 @@ Instalare
 Memorie insuficientă
 Instanță ștearsă
 Eșec
-Niciun mod instalat
 Niciun rezultat
 Modpack instalat: gata de joc
 Instanță creată
@@ -65,7 +63,6 @@ Mod eliminat
 Activat: se aplică la următoarea pornire a aplicației
 Dezactivat: se aplică la următoarea pornire a aplicației
 Modrinth nu recunoaște fișierul: fără pagină
-Această instanță nu are încărcător de moduri
 Instanțele mele
 Actualizarea %s e gata  ·  OPTIONS
 Actualizarea %s e în curs  ·  OPTIONS
@@ -73,7 +70,6 @@ Actualizare %s disponibilă  ·  OPTIONS
 %d instanță
 %d instanțe
 Încă nicio instanță: creează una sau alege un modpack.
-fără moduri
 Moduri
 Opțiuni
 Creează
@@ -120,7 +116,6 @@ Instalat
 Oprit
 descărcări
 de %s
-Categorie: %s
 Sortare: %s
 Niciun mod în această instanță.
 Instalează
@@ -290,6 +285,69 @@ plugins.ini nu poate fi citit sau e neașteptat: nu a fost atins.
 Memorie insuficientă.
 Copia de siguranță a eșuat: plugins.ini nu a fost atins.
 Nu se poate scrie (disc plin?): plugins.ini nu a fost atins.
-Jucătorul 2: pornește controlerul și apasă Cruce
-Jucătorul 2: aproape gata...
-Jucătorul 2: lumea nu a putut fi deschisă
+Afișare
+Afișarea instanțelor
+Grilă
+Carusel
+Cum apar instanțele pe ecranul principal.
+Nicio instanță nu corespunde cu „%s”
+Caută o instanță
+Foarte ușoare
+Medii
+Stil original
+Realiste
+Semirealiste
+Fantezie
+Desen animat
+Simple
+Tematice
+Retușuri
+Shadere
+Pachete de resurse
+Verificare
+Actualizări
+Reparare
+Se verifică modurile
+Nu se poate scrie: verificați spațiul liber al consolei.
+Shadere și pachete de resurse
+Căutați, instalați și activați shadere și pachete de resurse.
+Verifică modurile
+Dependențe lipsă, dubluri și incompatibilități.
+Căutați, instalați și activați pachete de resurse.
+Actualizări făcute: %d
+Reparații făcute: %d
+Instalat: alegeți-l acum în opțiunile jocului
+Fișier eliminat
+Instalarea unui modpack creează o instanță nouă.
+După instalare, pachetul se alege în opțiunile jocului.
+Problemă
+De urmărit
+La zi
+Necunoscut
+Niciun shader în această instanță.
+Niciun pachet de resurse în această instanță.
+Versiune nouă: %s
+Nicio problemă găsită.
+Verificat offline, fără Modrinth.
+Dependențe, dubluri și versiuni: totul e în ordine.
+Probleme găsite: %d
+Alegeți-l apoi în opțiunile jocului.
+Repară tot
+Actualizează
+Actualizează tot
+Caută un shader
+Caută un pachet de resurse
+Fișierul său va fi șters din instanță.
+nicio versiune pentru Minecraft %s
+fișier refuzat: %s
+%s este dezactivat, dar acest mod are nevoie de el.
+Lipsește %s, de care acest mod are nevoie.
+Nu funcționează cu %s.
+Făcut pentru alt încărcător de moduri (%s).
+Făcut pentru Minecraft %s, nu pentru %s.
+Dublură cu %s: păstrați doar unul.
+%s nu se găsește pe Modrinth
+Niciun încărcător de shadere: e nevoie de OptiFine, Iris sau Oculus.
+OptiFine nu a fost testat pe PS4: fără garanții.
+Iris și Oculus depind de Sodium sau Embeddium (OpenGL 4.5): probabil nu vor merge pe PS4.
+memorie insuficientă

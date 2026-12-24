@@ -16,7 +16,7 @@ sleep 4; grep -aq "ssh: pret" "$J" && fin "ECHEC : SSH ouvert en version normale
 t j; t "${OPTIONS:-Return}" 2; photo; t Up; photo; t n 1
 attendre '[ -e "$D/debug.actif" ]' 10 || fin "ECHEC : le réglage n'a pas été pris"
 attendre 'grep -aq "ssh: pret" "$J" && ssh_ouvert' 50 || fin "ECHEC : la version Debug n'a pas démarré"; echo "version Debug lancée par le réglage, SSH joignable"
-timeout 5 bash ps4/atelier.sh lanceur | head -1; bash ps4/atelier.sh touche r2; sleep 1; bash ps4/atelier.sh touche options; sleep 2; bash ps4/atelier.sh touche haut; sleep 1; timeout 5 bash ps4/atelier.sh lanceur | head -1; bash ps4/atelier.sh touche croix
+timeout 5 bash ps4/atelier.sh lanceur | head -1; bash ps4/atelier.sh touche rond; sleep 1; bash ps4/atelier.sh touche options; sleep 2; bash ps4/atelier.sh touche haut; sleep 1; timeout 5 bash ps4/atelier.sh lanceur | head -1; bash ps4/atelier.sh touche croix
 attendre '[ ! -e "$D/debug.actif" ]' 10 || fin "ECHEC : réglage resté"
 sleep 8; attendre 'grep -aq "atelier: adresse" "$J"' 40; grep -aq "ssh: pret" "$J" && fin "ECHEC : SSH resté"; ssh_ouvert && fin "ECHEC : SSH joignable"; echo "retour à la version normale, SSH fermé"
 fin "DEBUG OK"

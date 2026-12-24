@@ -16,7 +16,7 @@ final class Manette {
         L2 = 0x100, R2 = 0x200, L1 = 0x400, R1 = 0x800, TRIANGLE = 0x1000, ROND = 0x2000,
         CROIX = 0x4000, CARRE = 0x8000, PAVE = 0x100000;
     private static final int ESC = 1, TAB = 15, Q = 16, W = 17, E = 18, T = 20, CTRL = 29, A = 30, S = 31, D = 32,
-        MAJ = 42, ESPACE = 57, F5 = 63;
+        MAJ = 42, ESPACE = 57, F5 = 63, BARRE = 53;
 
     /** out : boutons, puis les sticks gauche x y et droit x y (0 à 255, 128 au repos). Renvoie 1 si branchée. */
     static native int nLire(int joueur, int[] out);
@@ -25,6 +25,10 @@ final class Manette {
     private static native void nPointeur(int joueur, int x, int y, boolean visible);
     /** Clavier à l'écran (clavier.c). op : 0 fermer, 1 ouvrir, 2 lire. Renvoie frappes * 2 + ouvert. */
     private static native int nClavier(int joueur, int op, int boutons, int[] frappes);
+
+    /** Clavier de la PS4 (ime.c). nIme : 0 s'il s'ouvre. nImeLire : null tant qu'il est ouvert, « + » et le texte, ou « - ». */
+    private static native int nIme(int joueur, String texte, int max, int options, String essai);
+    private static native String nImeLire(int joueur);
 
     private int w;
     private final int h;
@@ -45,6 +49,12 @@ final class Manette {
     private boolean saisie, course;             // clavier à l'écran ouvert ; sprint, tant qu'on avance
     private float arret;
     private long chatDemande;
+    private boolean ime, imeChat;               // clavier de la PS4 ouvert ; pour la discussion, qui part aussitôt
+    private String imeAvant;                    // texte du champ à son ouverture ; null : on écrit à la suite
+    private long champDemande;                  // un clic vient de partir : était-ce un champ de texte ?
+    private float champX, champY;
+    private final ArrayDeque<int[]> attente = new ArrayDeque<int[]>();     // frappes à donner au jeu, quelques-unes par image
+    private static final boolean MAISON = "maison".equals(System.getProperty("ps4.clavier"));
     private final float sensibilite = Integer.getInteger("ps4.manette.sensibilite", 100) / 100f, courbe = reel("ps4.manette.courbe", 3),
         inverser = Integer.getInteger("ps4.manette.inverser", 0) == 1 ? -1 : 1;
     private static float reel(String nom, float defaut) {
@@ -78,11 +88,25 @@ final class Manette {
         boolean[] e = avantT; avantT = touches; touches = e; Arrays.fill(touches, false);
         e = avantC; avantC = clics; clics = e; Arrays.fill(clics, false);
         float gx = axe(brut[1]), gy = axe(brut[2]), ry = axe(brut[4]);
-        if (chatDemande != 0 && !jeu) { if (t - chatDemande < 1500000000L) clavierOuvrir(true); chatDemande = 0; }
+        if (chatDemande != 0 && !jeu) {
+            if (t - chatDemande < 1500000000L) { String d = Champs.sous(w / 2, h - 12, w, h); ecrire(d == null ? "" : d, true, false); }
+            chatDemande = 0; champDemande = 0;
+        }
+        if (!jeu && !Partage.cache && !ime && !saisie && attente.isEmpty() && ok) {
+            if (Champs.feuille()) ecrire(null, false, true);
+            else if (champDemande != 0 && t > champDemande) {
+                champDemande = 0;
+                String d = Champs.sous(champX, champY, w, h);
+                if (d != null) ecrire(d, false, false);
+            }
+        }
+        if (ime) lireIme();
+        donner();
         if (saisie && Partage.cache) clavierOuvrir(false);
         if (jeu) enJeu(b, neufs, gx, gy, brut[3], brut[4], dt);
         else if (saisie) saisir(brut[0]);
-        else if ((neufs & PAVE) != 0) clavierOuvrir(true);
+        else if (ime || !attente.isEmpty()) bloques |= brut[0];
+        else if ((neufs & PAVE) != 0) { String d = Champs.sous(x, h - 1 - y, w, h); ecrire(d, false, false); }
         else enMenu(b, neufs, gx, gy, ry, dt, t / 1000000);
 
         if (loin) aDistance(); else Arrays.fill(tenues, false);
@@ -117,6 +141,32 @@ final class Manette {
     private void clavierOuvrir(boolean o) {
         saisie = (nClavier(Partage.joueur, o ? 1 : 0, 0, frappes) & 1) != 0;
     }
+    /** Ouvre le clavier de la PS4, ou le nôtre s'il est refusé. avant : texte à remplacer, null pour écrire à la suite. */
+    private void ecrire(String avant, boolean chat, boolean lignes) {
+        if (!MAISON && nIme(Partage.joueur, avant == null ? "" : avant, chat ? 256 : 0, (lignes ? 1 : 0) | (chat ? 2 : 0), System.getProperty("ps4.clavier.essai")) == 0) {
+            ime = true; imeChat = chat; imeAvant = avant; bloques |= brut[0];
+        } else clavierOuvrir(true);
+    }
+    private void lireIme() {
+        String r = nImeLire(Partage.joueur);
+        if (r == null) return;
+        ime = false; bloques = -1;
+        if (r.charAt(0) != '+') return;
+        if (imeAvant != null) {
+            attente.add(new int[] { 207, 0 });              // Fin, puis tout effacer
+            for (int i = imeAvant.length(); i > 0; i--) attente.add(new int[] { 14, 8 });
+        }
+        // 113 (F18), touche que personne n'emploie : avec 0, la 1.8.9 prend le caractère pour un code, et « @ » pour F6
+        for (int i = 1; i < r.length(); i++) attente.add(r.charAt(i) == '\n' ? new int[] { 28, 13 } : new int[] { r.charAt(i) == ' ' ? ESPACE : 113, r.charAt(i) });
+        if (imeChat) attente.add(new int[] { 28, 13 });
+    }
+    private void donner() {
+        for (int i = 0; i < 40 && !attente.isEmpty(); i++) {
+            int[] k = attente.poll();
+            touche(k[0], true, k[1]);
+            if (k[0] != 0) touche(k[0], false, 0);
+        }
+    }
     /** Boutons vers le clavier à l'écran, ses frappes vers le jeu. */
     private void saisir(int boutons) {
         int r = nClavier(Partage.joueur, 2, boutons, frappes);
@@ -140,9 +190,10 @@ final class Manette {
         touches[F5] = (b & HAUT) != 0;
         touches[TAB] = (b & GAUCHE) != 0;
         touches[T] = (b & PAVE) != 0;
+        touches[BARRE] = (b & DROITE) != 0;         // commandes : la discussion, déjà commencée par « / »
         if ((neufs & R3) != 0) { accroupi = !accroupi; course = false; }
         touches[MAJ] = accroupi; touches[CTRL] = course && (b & ROND) == 0;   // Ctrl+Q jetterait toute la pile
-        if ((neufs & PAVE) != 0) chatDemande = System.nanoTime();       // le clavier s'ouvrira avec la discussion
+        if ((neufs & (PAVE | DROITE)) != 0) chatDemande = System.nanoTime();       // le clavier s'ouvrira avec la discussion
         clics[0] = (b & R2) != 0; clics[1] = (b & L2) != 0; clics[2] = (b & BAS) != 0;
         if ((neufs & R1) != 0) evenement(-1, false, 0, 0, -120);
         if ((neufs & L1) != 0) evenement(-1, false, 0, 0, 120);
@@ -177,6 +228,7 @@ final class Manette {
         if ((int) x != (int) ax || (int) y != (int) ay) evenement(-1, false, 0, 0, 0);
         clics[0] = (b & (CROIX | TRIANGLE)) != 0;
         clics[1] = (b & CARRE) != 0;
+        if ((neufs & CROIX) != 0) { champDemande = System.nanoTime() + 120000000L; champX = x; champY = h - 1 - y; }
         touches[MAJ] = (b & TRIANGLE) != 0;         // range un objet d'un coup
         touches[ESC] = (b & (ROND | OPTIONS)) != 0;
         int sens = (b & L1) != 0 || ry < -.3f ? 1 : (b & R1) != 0 || ry > .3f ? -1 : 0;
@@ -258,6 +310,7 @@ final class Manette {
         if (!g) { x = w / 2; y = h / 2; recentre = true; }
         System.arraycopy(tenues, 0, bloquees, 0, 259);
         jeu = g; bloques |= brut[0]; avant = 0; accroupi = course = false;
+        champDemande = 0; attente.clear();
         if (g) { if (saisie) clavierOuvrir(false); chatDemande = 0; }
         dx = dy = 0; resteX = resteY = 0;
     }

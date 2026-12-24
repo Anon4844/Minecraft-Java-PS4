@@ -31,7 +31,6 @@ Náročné
 Boj
 Verze %.60s, doporučená
 Verze %.60s
-Bez modů
 Původní hra
 Vyberte verzi Minecraftu a mod loader
 Modpacky
@@ -43,7 +42,7 @@ Hledat na Modrinth mody pro tuto verzi a loader.
 Zobrazit mody instance, vypnout je nebo zapnout.
 Rozdělená obrazovka: ano
 Rozdělená obrazovka: ne
-Dva na jedné konzoli: po načtení světa hráč 2 zapne ovladač a stiskne Křížek.
+Dva na jedné konzoli: po načtení světa hráč 2 zapne ovladač a stiskne OPTIONS.
 Smazat instanci
 Smaže instanci, její světy, mody a nastavení.
 Plugin GoldHEN pro upscaling a mezisnímky.
@@ -56,7 +55,6 @@ Načítání
 Nedostatek paměti
 Instance smazána
 Chyba
-Žádné mody
 Žádné výsledky
 Modpack nainstalován: lze hrát
 Instance vytvořena
@@ -65,7 +63,6 @@ Mod odebrán
 Zapnuto: platí po dalším spuštění aplikace
 Vypnuto: platí po dalším spuštění aplikace
 Modrinth tento soubor nezná: bez stránky
-Tato instance nemá mod loader
 Moje instance
 Aktualizace %s připravena  ·  OPTIONS
 Aktualizace %s probíhá  ·  OPTIONS
@@ -73,7 +70,6 @@ Aktualizace %s k dispozici  ·  OPTIONS
 Instancí: %d
 Instancí: %d
 Zatím žádná instance: vytvořte ji nebo vyberte modpack.
-bez modů
 Mody
 Možnosti
 Vytvořit
@@ -120,7 +116,6 @@ Nainstalováno
 Vypnuto
 stažení
 od %s
-Kategorie: %s
 Řazení: %s
 V této instanci nejsou mody.
 Instalovat
@@ -290,6 +285,69 @@ plugins.ini nelze číst nebo je neobvyklý: nezměněn.
 Nedostatek paměti.
 Záloha selhala: plugins.ini nezměněn.
 Nelze zapsat (plný disk?): plugins.ini nezměněn.
-Hráč 2: zapni ovladač a stiskni Křížek
-Hráč 2: už to bude...
-Hráč 2: svět se nepodařilo otevřít
+Zobrazení
+Zobrazení instancí
+Mřížka
+Karusel
+Jak se instance zobrazují na úvodní obrazovce.
+Žádná instance neodpovídá „%s“
+Hledat instanci
+Velmi lehké
+Střední
+Původní styl
+Realistické
+Polorealistické
+Fantasy
+Kreslené
+Jednoduché
+Tematické
+Úpravy
+Shadery
+Balíčky zdrojů
+Kontrola
+Aktualizace
+Oprava
+Kontrola modů
+Nelze zapisovat: zkontrolujte volné místo v konzoli.
+Shadery a balíčky zdrojů
+Hledejte, instalujte a zapínejte shadery a balíčky zdrojů.
+Zkontrolovat mody
+Chybějící závislosti, duplicity a nekompatibility.
+Hledejte, instalujte a zapínejte balíčky zdrojů.
+Provedené aktualizace: %d
+Provedené opravy: %d
+Nainstalováno: teď vyberte v nastavení hry
+Soubor odebrán
+Instalace modpacku vytvoří novou instanci.
+Po instalaci se balíček vybírá v nastavení hry.
+Problém
+Pozor
+Aktuální
+Nerozpoznáno
+V této instanci nejsou shadery.
+V této instanci nejsou balíčky zdrojů.
+Nová verze: %s
+Nenalezen žádný problém.
+Zkontrolováno offline, bez Modrinth.
+Závislosti, duplicity i verze: vše v pořádku.
+Nalezené problémy: %d
+Potom ho vyberte v nastavení hry.
+Opravit vše
+Aktualizovat
+Aktualizovat vše
+Hledat shader
+Hledat balíček zdrojů
+Jeho soubor bude z instance smazán.
+žádná verze pro Minecraft %s
+soubor odmítnut: %s
+%s je vypnutý, ale tento mod ho potřebuje.
+Chybí %s, který tento mod potřebuje.
+Nefunguje s %s.
+Určeno pro jiný zavaděč modů (%s).
+Určeno pro Minecraft %s, ne pro %s.
+Duplicita s %s: nechte jen jeden.
+%s na Modrinth nenalezen
+Žádný zavaděč shaderů: je potřeba OptiFine, Iris nebo Oculus.
+OptiFine nebyl na PS4 vyzkoušen: bez záruky.
+Iris a Oculus vyžadují Sodium nebo Embeddium (OpenGL 4.5): na PS4 asi nepoběží.
+nedostatek paměti

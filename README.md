@@ -1,260 +1,271 @@
 # Atelier Minecraft PS4
 
-Minecraft Java Edition qui tourne entièrement sur une PS4, en homebrew. Aucun ordinateur n'est nécessaire pour jouer.
+**English** · [Français](README.fr.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [العربية](README.ar.md) · [Deutsch](README.de.md) · [Español](README.es.md)
 
-Projet de Jems - L'Archiviste, sous licence GPL-2.0 ou ultérieure.
+Minecraft Java Edition running entirely on a PS4, as homebrew. You don't need a computer to play.
 
-![Accueil du launcher](images/launcher-accueil.png)
+A project by Jems - L'Archiviste, under the GPL-2.0 license or later.
 
-## Ce que c'est
+![Launcher home screen](images/launcher-accueil.png)
 
-Le jeu et le launcher s'exécutent sur la console :
+## What it is
 
-- un launcher écrit en C, piloté à la manette ;
-- une machine virtuelle Java avec compilation à la volée (Java 8, 17, 21 et 25) ;
-- une traduction d'OpenGL vers la puce graphique de la PS4 ;
-- le pilote Mesa, utilisé d'office à partir de Minecraft 1.21.2, et en secours quand un shader est refusé.
+The game and the launcher run on the console:
 
-Le paquet (PKG) ne contient aucun fichier de Minecraft. Le launcher les télécharge chez Mojang. Vous devez posséder le jeu.
+- a launcher written in C, used with the controller;
+- a Java virtual machine with just-in-time compilation (Java 8, 17, 21 and 25);
+- a translation from OpenGL to the PS4 graphics chip;
+- the Mesa driver, used by default from Minecraft 1.21.2 onward, and as a fallback when a shader is rejected.
 
-## Ce qui marche
+The package (PKG) contains no Minecraft files. The launcher downloads them from Mojang.
 
-- Créer, lancer et supprimer des instances.
-- Choisir la version de Minecraft et le chargeur de mods.
-- Chercher et installer des mods et des modpacks depuis Modrinth.
-- Activer ou désactiver les mods d'une instance.
-- Jouer à la manette, avec le son.
-- Activer le greffon GnmScale pour le jeu, si vous l'avez installé vous-même. La compatibilité avec ce launcher n'a pas été vérifiée.
+## What works
 
-## Écran partagé à deux (Minecraft 1.8.9, avec ou sans Forge)
+- Create, launch and delete instances, shown as a grid or a carousel.
+- Pick the Minecraft version and the mod loader.
+- Search for and install mods, shaders, resource packs and modpacks from Modrinth.
+- Update, turn off or remove a mod.
+- Check an instance's mods (missing dependencies, duplicates, wrong version) and repair what can be repaired.
+- Play with the controller, with sound.
+- Turn on the GnmScale plugin for the game, if you installed it yourself. Compatibility with this launcher has not been verified.
 
-Comme sur l'édition Bedrock :
+## Two-player split screen (Minecraft 1.8.9, with or without Forge)
 
-1. Le joueur 1 lance le jeu et joue en plein écran.
-2. Une fois son monde chargé, le joueur 2 allume sa manette et appuie sur Croix.
-3. L'écran se partage en deux et le joueur 2 entre dans le monde, sans passer par les menus.
+Just like in Bedrock Edition:
 
-Le son vient du joueur 1. Le joueur 2 commence avec une distance d'affichage plus courte. Aucun serveur ni second compte n'est nécessaire : tout reste dans la console. Le joueur 2 peut sortir par son menu et revenir quand il veut ; le joueur 1 retrouve alors tout l'écran.
+1. Player 1 starts the game and plays in full screen.
+2. Once their world is loaded, player 2 turns on their controller and presses OPTIONS (Start).
+3. The PS4 asks them to choose their account.
+4. The screen splits in two and player 2 enters the world, without going through the menus.
 
-Il faut deux manettes et deux utilisateurs connectés sur la PS4. Le réglage est dans les options de l'instance : actif d'office sans mods, à activer avec Forge, car les mods sont alors chargés deux fois.
+The sound comes from player 1. Player 2 starts with a shorter render distance. No server or second account is needed: everything stays inside the console. Player 2 can leave through their menu and come back at any time; player 1 then gets the whole screen back.
 
-## Clavier à l'écran en jeu
+You need two controllers and two users signed in on the PS4. The setting is in the instance options: on by default in Vanilla, and you turn it on yourself with Forge, because the mods are then loaded twice.
 
-Cliquez sur le pavé tactile pour écrire à la manette, par exemple dans la discussion.
+## Typing without a keyboard
 
-| Bouton | Action |
+You don't need a keyboard. The PS4 keyboard opens by itself when you click on a text field: world name, server address, search, anvil. It also opens with the chat and with signs.
+
+| In game | Action |
 |---|---|
-| Croix | Écrire la lettre choisie |
-| Carré | Effacer |
-| Triangle | Espace |
-| L2 | Majuscules |
-| L1 et R1 | Déplacer le curseur |
-| R2 ou OPTIONS | Valider |
-| Rond ou pavé tactile | Fermer |
+| Touchpad (click) | Write in the chat |
+| D-pad right | Write a command: the "/" is already there |
+
+In a menu, clicking the touchpad opens the keyboard at any time, for example to write in a book. If the console refuses to open its own, a keyboard drawn by the game takes its place.
 
 <!-- A CONFIRMER -->
-## Mises à jour du launcher
+## Launcher updates
 
-Le launcher cherche les nouvelles versions dans les « Releases » de ce dépôt. Il regarde à chaque ouverture. Avec le réglage « Installer automatiquement », actif d'office, il télécharge la mise à jour, puis redémarre seul quand personne ne touche la manette. Sans ce réglage, il demande avant. Si une version ne démarre pas, l'ancienne revient. Chaque mise à jour est signée, et le launcher vérifie la signature.
+The launcher looks for new versions in this repository's "Releases". It checks every time it opens. With the "Install automatically" setting, on by default, it downloads the update, then restarts by itself when nobody is touching the controller. Without this setting, it asks first. If a version doesn't start, the old one comes back. Every update is signed, and the launcher checks the signature.
 
-## Captures
+## Screenshots
 
-| Choix de la version | Choix du chargeur |
+| Choosing the version | Choosing the loader |
 |---|---|
-| ![Versions](images/launcher-versions.png) | ![Chargeurs](images/launcher-chargeurs.png) |
+| ![Versions](images/launcher-versions.png) | ![Loaders](images/launcher-chargeurs.png) |
 
-| Minecraft 1.8.9 | Minecraft 1.21.1 avec Fabric |
+| Installed mods | Mod check |
 |---|---|
-| ![Jeu 1.8.9](images/jeu-1.8.9.png) | ![Jeu 1.21.1](images/jeu-1.21.1-fabric.png) |
+| ![Installed mods](images/launcher-mods.png) | ![Check](images/launcher-verification.png) |
 
-Les captures du launcher viennent de l'émulateur ShadPS4.
+| Minecraft 1.8.9 | Minecraft 1.21.1 with Fabric |
+|---|---|
+| ![Game 1.8.9](images/jeu-1.8.9.png) | ![Game 1.21.1](images/jeu-1.21.1-fabric.png) |
+
+The launcher screenshots were taken on a computer, with example instances.
 
 ## Installation
 
-Il faut :
+You need:
 
-- une PS4 avec GoldHEN ;
-- une connexion réseau sur la console ;
-- une copie de Minecraft Java Edition que vous possédez.
+- a PS4 with GoldHEN;
+- a network connection on the console.
 
-Les consoles essayées utilisent les logiciels système 12.00 et 14.00.
+The consoles tested use system software 12.00 and 14.00.
 
-1. Téléchargez le PKG depuis la page « Releases » de ce dépôt.
-2. Copiez-le sur une clé USB, ou dans `/data/pkg` sur la console.
-3. Installez-le avec le Package Installer de GoldHEN.
-4. Lancez « Atelier Minecraft PS4 ».
+1. Download the PKG from this repository's "Releases" page.
+2. Copy it to a USB drive, or into `/data/pkg` on the console.
+3. Install it with the GoldHEN Package Installer.
+4. Launch "Atelier Minecraft PS4".
 
-## Première utilisation
+## First use
 
-1. Choisissez « Nouvelle instance ».
-2. Choisissez la version de Minecraft.
-3. Choisissez un chargeur de mods, ou « Sans mods ».
-4. Choisissez « Jouer ».
+1. Choose "New instance".
+2. Choose the Minecraft version.
+3. Choose a mod loader, or "Vanilla".
+4. Choose "Play".
 
-Au premier lancement d'une version, le launcher télécharge le jeu, les bibliothèques, les sons et les textures. Cela prend du temps. Les versions récentes de Forge et NeoForge construisent aussi leurs fichiers à ce moment.
+The first time you launch a version, the launcher downloads the game, the libraries, the sounds and the textures. This takes a while. Recent versions of Forge and NeoForge also build their files at this point.
 
-Le jeu démarre en solo sous le nom local « Joueur ». Des réglages graphiques allégés sont posés une seule fois par instance. Vous pouvez ensuite les changer.
+The game starts in single player under the local name "Joueur". Lighter graphics settings are applied only once per instance. You can change them afterwards.
 
-Les instances utilisent le format de Prism Launcher. Les données du launcher sont dans `/data/mcps4` sur la console.
+Instances use the Prism Launcher format. The launcher's data is in `/data/mcps4` on the console.
 
-## Commandes du launcher
+## Launcher controls
 
-| Écran | Commandes |
+| Screen | Controls |
 |---|---|
-| Accueil | Gauche et droite : changer. Croix : jouer. Triangle : mods. Carré : options. OPTIONS : paramètres. |
-| Listes | Haut et bas : se déplacer. Croix : choisir. Rond : retour. L1 et R1 : sauter. |
-| Catalogue Modrinth | Croix : voir. Triangle : chercher. Carré : mods installés. L1 et R1 : page. Gauche et droite : catégorie. R2 : tri. |
-| Fiche d'un mod | Croix : installer. Carré : retirer. L1 et R1 : onglet. L2 et R2 : défiler. Triangle : agrandir une image. |
-| Mods installés | Croix : éteindre ou rallumer. Triangle : fiche. |
-| Clavier du launcher | Croix : écrire. Carré : effacer. Triangle : chercher. Rond : fermer. |
+| Home | Cross: play. Triangle: search by name. Square: options and mods. L2: new instance. R2: modpacks. L1 and R1: page. OPTIONS: settings. |
+| Lists | Up and down: move. Cross: select. Circle: back. L1 and R1: jump. |
+| Modrinth catalog | Cross: view. Triangle: search. Square: installed. L1 and R1: page. L2 and R2: tab (mods, shaders, resource packs, modpacks, check). Left and right: category. OPTIONS: sort. |
+| Mod page | Cross: install. Square: remove. L1 and R1: tab. L2 and R2: scroll. Triangle: enlarge an image. |
+| Installed | Cross: turn off or back on. Triangle: mod page. Square: update. OPTIONS: update all. R1: remove. |
+| Launcher keyboard | Cross: type. Square: delete. Triangle: search. Circle: close. |
 
-## Commandes en jeu
+## In-game controls
 
-Le jeu reçoit la manette comme un clavier et une souris.
+The game receives the controller as a keyboard and a mouse.
 
-| En partie | Action |
+| In game | Action |
 |---|---|
-| Stick gauche | Se déplacer |
-| Stick droit | Regarder |
-| Croix | Sauter |
-| R2 | Frapper, casser |
-| L2 | Utiliser, poser |
-| L1 et R1 | Changer d'objet dans la barre |
-| Triangle ou Carré | Inventaire |
-| Rond | Jeter l'objet |
-| L3 | Courir |
-| R3 | S'accroupir (marche et arrêt) |
-| Croix directionnelle haut | Changer de vue |
-| Croix directionnelle gauche | Liste des joueurs |
-| Croix directionnelle bas | Prendre le bloc visé |
-| Pavé tactile (clic) | Discussion |
+| Left stick | Move |
+| Right stick | Look around |
+| Cross | Jump |
+| R2 | Hit, break |
+| L2 | Use, place |
+| L1 and R1 | Change item in the hotbar |
+| Triangle or Square | Inventory |
+| Circle | Drop the item |
+| L3 | Sprint |
+| R3 | Sneak (on and off) |
+| D-pad up | Change view |
+| D-pad left | Player list |
+| D-pad down | Pick the targeted block |
+| D-pad right | Command ("/") |
+| Touchpad (click) | Chat |
 | OPTIONS | Pause |
 
-| Dans les menus | Action |
+| In menus | Action |
 |---|---|
-| Stick gauche | Déplacer le pointeur |
-| Croix directionnelle | Avancer d'une case |
-| Croix | Clic gauche |
-| Carré | Clic droit |
-| Triangle | Ranger un objet d'un coup |
-| L1, R1 ou stick droit | Faire défiler |
-| Rond ou OPTIONS | Fermer |
+| Left stick | Move the pointer |
+| D-pad | Move one slot |
+| Cross | Left click |
+| Square | Right click |
+| Triangle | Move an item in one go |
+| L1, R1 or right stick | Scroll |
+| Touchpad (click) | Open the keyboard |
+| Circle or OPTIONS | Close |
 
-## Versions et chargeurs
+## Versions and loaders
 
-Versions jouées sur console : 1.7.10, 1.8.9, 1.12.2, 1.16.5, 1.17.1, 1.18.2, 1.19.4, 1.20.1, 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.11 et 26.1.2.
+Versions played on console: 1.7.10, 1.8.9, 1.12.2, 1.14.4, 1.15.2, 1.16.5, 1.17.1, 1.18.2, 1.19.4, 1.20.1, 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.11 and 26.1.2.
 
-Le launcher propose d'autres versions finales, marquées comme non essayées.
+The launcher offers other release versions, marked as not tried.
 
-| Chargeur | Remarque |
+| Loader | Note |
 |---|---|
-| Forge | Pas proposé pour 1.13.x |
-| NeoForge | Versions récentes |
-| Fabric | Legacy Fabric avant 1.14, Fabric à partir de 1.14 |
-| Quilt | À partir de 1.14 |
-| Sans mods | Le jeu d'origine |
+| Forge | Not offered for 1.13.x |
+| NeoForge | Recent versions |
+| Fabric | Legacy Fabric before 1.14, Fabric from 1.14 onward |
+| Quilt | From 1.14 onward |
+| Vanilla | The original game, without mods |
 
-Une version « jouée » ne veut pas dire que tous ses chargeurs fonctionnent. Détail des essais :
+A version being "played" doesn't mean that all its loaders work. Test details:
 
-| Version | Chargeur | Verdict | ms par image | Remarque |
-|---|---|---|---|---|
-| 1.21.1 | fabric | Bonne | 37.3 |  |
-| 1.21.1 | neoforge | Moyenne | 50.6 |  |
-| 1.21.1 | forge | Moyenne | 41.5 |  |
-| 1.21.11 | fabric | Bonne | 37.4 |  |
-| 1.21.11 | neoforge | Moyenne | 50.9 |  |
-| 1.20.1 | quilt | Non testée | - |  |
-| 1.20.1 | fabric | Excellente | 24.1 |  |
-| 1.20.1 | forge | Bonne | 31.7 |  |
-| 1.20.1 | neoforge | Moyenne | 55.2 |  |
-| 1.20.4 | neoforge | Excellente | 22.8 |  |
-| 1.20.6 | fabric | Moyenne | 60.9 |  |
-| 1.8.9 | forge | Excellente | 16.8 |  |
-| 1.12.2 | forge | Excellente | 17.6 |  |
-| 1.12.2 | sans mods | Excellente | 16.9 |  |
-| 1.7.10 | forge | Ne marche pas | - |  |
-| 1.7.10 | sans mods | Excellente | 20.5 |  |
-| 1.8.9 | sans mods | Bonne | 33.4 |  |
-| 1.8.9 | fabric | Excellente | 17.3 |  |
-| 1.16.5 | sans mods | Bonne | 31.5 |  |
-| 1.16.5 | forge | Bonne | 26.7 |  |
-| 1.16.5 | fabric | Excellente | 21.5 |  |
-| 1.16.5 | quilt | Ne marche pas | - |  |
-| 1.14.4 | sans mods | Excellente | 20.5 |  |
-| 1.14.4 | forge | Excellente | 22.3 |  |
-| 1.15.2 | sans mods | Ne marche pas | - |  |
-| 1.15.2 | forge | Excellente | 23.4 |  |
-| 1.17.1 | sans mods | Excellente | 24.1 |  |
-| 1.18.2 | sans mods | Non testée | - |  |
-| 1.19.4 | sans mods | Excellente | 20.0 |  |
-| 1.20.1 | sans mods | Excellente | 21.2 |  |
-| 1.20.4 | sans mods | Moyenne | 52.9 |  |
-| 1.20.6 | sans mods | Moyenne | 44.1 |  |
-| 1.21.1 | sans mods | Moyenne | 55.4 |  |
-| 1.21.4 | sans mods | Bonne | 39.0 |  |
-| 1.21.11 | sans mods | Moyenne | 79.9 |  |
-| 26.1.2 | sans mods | Non testée | - |  |
+| Version | Loader | Verdict | ms per frame |
+|---|---|---|---|
+| 1.21.1 | fabric | Good | 37.3 |
+| 1.21.1 | neoforge | Fair | 50.6 |
+| 1.21.1 | forge | Fair | 41.5 |
+| 1.21.11 | fabric | Good | 37.4 |
+| 1.21.11 | neoforge | Fair | 50.9 |
+| 1.20.1 | quilt | Good | 25.4 |
+| 1.20.1 | fabric | Excellent | 24.1 |
+| 1.20.1 | forge | Good | 31.7 |
+| 1.20.1 | neoforge | Fair | 55.2 |
+| 1.20.4 | neoforge | Excellent | 22.8 |
+| 1.20.6 | fabric | Fair | 60.9 |
+| 1.8.9 | forge | Excellent | 16.8 |
+| 1.12.2 | forge | Excellent | 17.6 |
+| 1.12.2 | Vanilla | Excellent | 16.9 |
+| 1.7.10 | forge | Fair | 51.2 |
+| 1.7.10 | Vanilla | Excellent | 20.5 |
+| 1.8.9 | Vanilla | Good | 33.4 |
+| 1.8.9 | fabric | Excellent | 17.3 |
+| 1.16.5 | Vanilla | Good | 31.5 |
+| 1.16.5 | forge | Good | 26.7 |
+| 1.16.5 | fabric | Excellent | 21.5 |
+| 1.16.5 | quilt | Excellent | 18.1 |
+| 1.14.4 | Vanilla | Excellent | 20.5 |
+| 1.14.4 | forge | Excellent | 22.3 |
+| 1.15.2 | Vanilla | Excellent | 19.6 |
+| 1.15.2 | forge | Excellent | 23.4 |
+| 1.17.1 | Vanilla | Excellent | 24.1 |
+| 1.18.2 | Vanilla | Excellent | 21.8 |
+| 1.19.4 | Vanilla | Excellent | 20.0 |
+| 1.20.1 | Vanilla | Excellent | 21.2 |
+| 1.20.4 | Vanilla | Fair | 52.9 |
+| 1.20.6 | Vanilla | Fair | 44.1 |
+| 1.21.1 | Vanilla | Fair | 55.4 |
+| 1.21.4 | Vanilla | Good | 39.0 |
+| 1.21.11 | Vanilla | Fair | 79.9 |
+| 26.1.2 | Vanilla | Good | 32.0 |
 
+Measurements made on 24 December 2026 on two PS4 consoles (system software 12.00 and 14.00): a new game for each test, average time per frame while turning the camera, just after arriving in the world. Excellent: 40 frames per second or more. Good: 25 or more. Fair: below that. A version missing from the table has not been measured.
 
-## Limites connues
+## Known limits
 
-- Pas encore de connexion à un compte Microsoft. Le jeu est donc en solo, avec un nom local.
-- L'écran partagé est limité à deux joueurs et à Minecraft 1.8.9.
-- Pas de CurseForge.
-- Sodium et Embeddium demandent OpenGL 4.5 et ne sont pas pris en charge.
-- Minecraft 26.2 et les versions suivantes n'ont jamais été essayées.
-- Les gros modpacks n'ont pas encore été essayés.
-- Certaines combinaisons de version et de chargeur ne démarrent pas.
-- Le premier lancement demande le réseau.
+- No sign-in with a Microsoft account yet. So the game is single player only, with a local name.
+- Split screen is limited to two players and to Minecraft 1.8.9.
+- No CurseForge.
+- Shaders: they require OptiFine, Iris or Oculus. None has been tried on PS4, and Iris and Oculus will probably not work.
+- An installed shader or resource pack is then selected in the game options.
+- Minecraft 1.14.4 and 1.15.2: the glowing outline of entities is missing.
+- The very first launch with Forge can stop during installation. If so, launch the instance again.
+- Sodium and Embeddium require OpenGL 4.5 and are not supported.
+- Minecraft 26.2 and later versions have never been tried.
+- Large modpacks have not been tried yet.
+- Some combinations of version and loader don't start.
+- The first launch requires the network.
 
-## Accès à distance
+## Remote access
 
-La version publiée ne contient aucun serveur SSH ni aucune clé d'accès.
+The published version contains no SSH server and no access key.
 
-Un serveur SSH existe dans la version Debug, construite sans `PUBLIC=1`. Le réglage « Version Debug » n'apparaît dans les paramètres que si vous avez construit cette version et l'avez posée vous-même dans `/data/mcps4/debug/` (script `ps4/debug.sh`). Le serveur ne démarre que si elle est en marche, ou si le fichier `/data/mcps4/ssh.actif` existe, et n'accepte que le réseau local et la clé publique intégrée à la compilation. Cette variante sert au développement et ne se distribue pas : wolfSSL et wolfSSH (GPL-3.0) ne peuvent pas être liés avec HotSpot (GPL-2.0 seulement).
+An SSH server exists in the Debug version, built without `PUBLIC=1`. The "Version Debug" setting only appears in the settings if you have built this version and placed it yourself in `/data/mcps4/debug/` (script `ps4/debug.sh`). The server only starts if that version is running, or if the file `/data/mcps4/ssh.actif` exists, and it only accepts the local network and the public key built in at compile time. This variant is for development and is not distributed: wolfSSL and wolfSSH (GPL-3.0) cannot be linked with HotSpot (GPL-2.0 only).
 
-## Organisation du code
+## Code layout
 
-Les chemins sont donnés à partir du dossier `jvm/`.
+Paths are given from the `jvm/` folder.
 
-| Dossier | Contenu |
+| Folder | Contents |
 |---|---|
-| `ps4/licences/` | Licences des composants tiers |
-| `ps4/lanceur/` | Launcher : écran, téléchargements, instances, Modrinth |
-| `ps4/hotspot*/` | Adaptation de HotSpot (Java 8, 17, 21, 25) à la PS4 |
-| `ps4/gfx/`, `ps4/gl/` | Dessin sur la puce graphique et OpenGL à fonctions fixes |
-| `ps4/glsl/` | Traducteur de shaders GLSL |
-| `ps4/mesa/` | Construction et liaison du pilote Mesa |
-| `ps4/lwjgl3/`, `ps4/java_lwjgl*/` | Fenêtre, manette, son et OpenGL vus par LWJGL |
-| `ps4/son/` | Mélangeur audio |
-| `ps4/ssh/`, `ps4/payload/` | Commandes du programme et accès de développement |
-| `ps4/java_forge/`, `ps4/java_fabric/` | Allègements pour Minecraft 1.8.9 |
-| `jamvm/` | Correctifs de JamVM, premier moteur essayé |
-| `src/`, `launcher_ps4/` | Premier prototype d'interpréteur |
-| `tests/` | Essais sur PC, émulateur et console |
+| `ps4/licences/` | Licenses of third-party components |
+| `ps4/lanceur/` | Launcher: screen, downloads, instances, Modrinth |
+| `ps4/hotspot*/` | Port of HotSpot (Java 8, 17, 21, 25) to the PS4 |
+| `ps4/gfx/`, `ps4/gl/` | Drawing on the graphics chip and fixed-function OpenGL |
+| `ps4/glsl/` | GLSL shader translator |
+| `ps4/mesa/` | Building and linking the Mesa driver |
+| `ps4/lwjgl3/`, `ps4/java_lwjgl*/` | Window, controller, sound and OpenGL as seen by LWJGL |
+| `ps4/son/` | Audio mixer |
+| `ps4/ssh/`, `ps4/payload/` | Program commands and development access |
+| `ps4/java_forge/`, `ps4/java_fabric/` | Lightening tweaks for Minecraft 1.8.9 |
+| `jamvm/` | JamVM patches, the first engine tried |
+| `src/`, `launcher_ps4/` | First interpreter prototype |
+| `tests/` | Tests on PC, emulator and console |
 
-## Compilation, en grandes lignes
+## Building, in broad strokes
 
-La compilation se fait sous Linux. Elle n'est pas automatisée de bout en bout.
+Building is done on Linux. It is not automated from start to finish.
 
-Les sources tierces et les outils ne sont pas dans le dépôt. Les scripts les attendent dans `tools/` : toolchain OpenOrbis, LLVM, JDK Temurin 8, 17, 21 et 25, sources OpenJDK du portage BSD, Mbed TLS 3.6, TweetNaCl, libwebp, stb, LWJGL, Mesa. La variante d'essai demande en plus wolfSSL, wolfSSH et votre propre clé publique SSH (voir `ps4/build_ps4.sh`).
+Third-party sources and tools are not in the repository. The scripts expect them in `tools/`: OpenOrbis toolchain, LLVM, Temurin JDK 8, 17, 21 and 25, OpenJDK sources from the BSD port, Mbed TLS 3.6, TweetNaCl, libwebp, stb, LWJGL, Mesa. The test variant also needs wolfSSL, wolfSSH and your own SSH public key (see `ps4/build_ps4.sh`).
 
-1. `ps4/mesa/construire.sh` : pilote Mesa.
-2. `PUBLIC=1 MOTEUR=hotspot ps4/build_ps4.sh`, puis `hotspot17`, `hotspot21` et `hotspot25`.
-3. `ps4/jre17.sh`, `ps4/jre21.sh` et `ps4/jre25.sh` : classes Java réduites.
-4. `ps4/lanceur/jars.sh` : fichiers Java du launcher.
-5. `PUBLIC=1 ps4/build_pkg.sh` : le PKG, dans `build/public/`.
+1. `ps4/mesa/construire.sh`: Mesa driver.
+2. `PUBLIC=1 MOTEUR=hotspot ps4/build_ps4.sh`, then `hotspot17`, `hotspot21` and `hotspot25`.
+3. `ps4/jre17.sh`, `ps4/jre21.sh` and `ps4/jre25.sh`: reduced Java classes.
+4. `ps4/lanceur/jars.sh`: the launcher's Java files.
+5. `PUBLIC=1 ps4/build_pkg.sh`: the PKG, in `build/public/`.
 
-## Crédits
+## Credits
 
-Ce projet repose sur le travail de nombreuses personnes. La liste est dans [CREDITS.md](CREDITS.md).
+This project rests on the work of many people. The list is in [CREDITS.md](CREDITS.md).
 
-## Licence
+## License
 
-Le code de ce projet est distribué sous licence GPL-2.0 ou, à votre choix, toute version ultérieure (SPDX : `GPL-2.0-or-later`). Les programmes construits contiennent HotSpot : ils se distribuent sous GPL-2.0. Les composants tiers gardent leurs propres licences, indiquées dans [CREDITS.md](CREDITS.md). Les textes des licences et les adresses des sources sont dans [jvm/ps4/licences](jvm/ps4/licences/AVIS.txt).
+The code of this project is distributed under the GPL-2.0 license or, at your option, any later version (SPDX: `GPL-2.0-or-later`). The built programs contain HotSpot: they are distributed under GPL-2.0. Third-party components keep their own licenses, listed in [CREDITS.md](CREDITS.md). The license texts and the source addresses are in [jvm/ps4/licences](jvm/ps4/licences/AVIS.txt).
 
-## Avertissement
+## Disclaimer
 
-Ce projet n'est ni affilié, ni approuvé, ni soutenu par Mojang, Microsoft ou Sony. Minecraft est une marque de Mojang et Microsoft. PlayStation, PS4 et DualShock sont des marques de Sony.
+This project is not affiliated with, approved or supported by Mojang, Microsoft or Sony. Minecraft is a trademark of Mojang and Microsoft. PlayStation, PS4 and DualShock are trademarks of Sony.
 
-Le projet ne fournit aucun fichier du jeu. Il faut posséder Minecraft. Le logiciel est fourni sans garantie. L'utilisation d'une console modifiée est sous votre responsabilité.
+The project provides no game files. The software is provided without warranty. Using a modified console is your own responsibility.

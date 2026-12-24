@@ -22,7 +22,7 @@ photo() {      # écran virtuel de l'émulateur
 MOTEUR="${MOTEUR:-hotspot_j}" RESEAU=1 DATA="$S" RELANCE=1 SHOT="${SHOT:-}" TIMEOUT="${DUREE:-135}" bash ps4/run_shadps4.sh lanceur - > build/ps4_run/lanceur.txt 2>&1 & E=$!
 rc=1
 abandon() { pkill -f "$PWD/build/ps4_run/lanceur/game/eboot.bin"; wait $E; echo "LAUNCHER ECHEC"; exit 1; }
-attendre '^instances, 1/3 « Essai a supprimer »' 40 && sleep 2 && photo accueil_essai && t carre && attendre '^options, 1/3 « Jouer »' 10 && t haut && photo options \
+attendre '^instances, 1/1 « Essai a supprimer »' 40 && sleep 2 && photo accueil_essai && t carre && attendre '^options, 1/3 « Jouer »' 10 && t haut && photo options \
   && t croix && attendre 'choix « Annuler »' 10 && photo suppression && t droite && attendre 'choix « Supprimer »' 10 && t croix && attendre '^instances, 1/2 .*Instance supprimée' 20 && photo supprimee || abandon
 [ ! -e "build/ps4_run/lanceur/home/shadPS4/data/mcps4/launcher/instances/Essai a supprimer" ] || { echo "ECHEC, le dossier de l'instance est resté"; abandon; }
 sleep 1 && t croix && attendre '^versions, .*« 1.8.9 ».*tache 0' 30 && photo versions && sleep 2 && t croix && attendre '^chargeurs, .*« Forge ».*tache 0' 40 && photo chargeurs \

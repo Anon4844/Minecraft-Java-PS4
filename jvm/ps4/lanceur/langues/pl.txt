@@ -31,7 +31,6 @@ Trudne
 Walka
 Wersja %.60s, zalecana
 Wersja %.60s
-Bez modów
 Oryginalna gra
 Wybierz wersję Minecrafta i loader modów
 Paczki modów
@@ -43,7 +42,7 @@ Szukaj na Modrinth modów do tej wersji i loadera.
 Zobacz mody tej instancji, wyłącz je lub włącz ponownie.
 Podzielony ekran: tak
 Podzielony ekran: nie
-Dwóch graczy na jednej konsoli: po wczytaniu świata gracz 2 włącza kontroler i naciska Krzyżyk.
+Dwóch graczy na jednej konsoli: po wczytaniu świata gracz 2 włącza kontroler i naciska OPTIONS.
 Usuń instancję
 Usuwa instancję, jej światy, mody i ustawienia.
 Wtyczka GoldHEN do skalowania i klatek pośrednich.
@@ -56,7 +55,6 @@ Wczytywanie
 Brak pamięci
 Instancja usunięta
 Niepowodzenie
-Brak zainstalowanych modów
 Brak wyników
 Paczka zainstalowana: gotowe do gry
 Instancja utworzona
@@ -65,7 +63,6 @@ Mod usunięty
 Włączono: zadziała po ponownym uruchomieniu aplikacji
 Wyłączono: zadziała po ponownym uruchomieniu aplikacji
 Modrinth nie rozpoznaje tego pliku: brak strony
-Ta instancja nie ma loadera modów
 Moje instancje
 Aktualizacja %s gotowa  ·  OPTIONS
 Aktualizacja %s trwa  ·  OPTIONS
@@ -73,7 +70,6 @@ Aktualizacja %s dostępna  ·  OPTIONS
 Instancje: %d
 Instancje: %d
 Nie ma jeszcze instancji: utwórz ją lub wybierz paczkę modów.
-bez modów
 Mody
 Opcje
 Utwórz
@@ -120,7 +116,6 @@ Zainstalowany
 Wyłączony
 pobrań
 od %s
-Kategoria: %s
 Sortuj: %s
 Brak modów w tej instancji.
 Zainstaluj
@@ -290,6 +285,69 @@ plugins.ini jest nieczytelny lub nietypowy: nie został zmieniony.
 Brak pamięci.
 Kopia zapasowa nieudana: plugins.ini nie został zmieniony.
 Nie można zapisać (pełny dysk?): plugins.ini nie został zmieniony.
-Gracz 2: włącz kontroler i naciśnij Krzyżyk
-Gracz 2: już prawie...
-Gracz 2: nie udało się otworzyć świata
+Widok
+Widok instancji
+Siatka
+Karuzela
+Sposób wyświetlania instancji na ekranie głównym.
+Żadna instancja nie pasuje do „%s”
+Szukaj instancji
+Bardzo lekkie
+Średnie
+Styl oryginalny
+Realistyczne
+Półrealistyczne
+Fantasy
+Kreskówkowe
+Proste
+Tematyczne
+Poprawki
+Shadery
+Paczki zasobów
+Sprawdzanie
+Aktualizacje
+Naprawa
+Sprawdzanie modów
+Nie można zapisać: sprawdź wolne miejsce na konsoli.
+Shadery i paczki zasobów
+Szukaj, instaluj i włączaj shadery oraz paczki zasobów.
+Sprawdź mody
+Brakujące zależności, duplikaty i niezgodności.
+Szukaj, instaluj i włączaj paczki zasobów.
+Wykonane aktualizacje: %d
+Wykonane naprawy: %d
+Zainstalowano: teraz wybierz w opcjach gry
+Usunięto plik
+Instalacja modpacka tworzy nową instancję.
+Po instalacji paczkę wybiera się w opcjach gry.
+Problem
+Uwaga
+Aktualny
+Nierozpoznany
+Brak shaderów w tej instancji.
+Brak paczek zasobów w tej instancji.
+Nowa wersja: %s
+Nie znaleziono problemów.
+Sprawdzono offline, bez Modrinth.
+Zależności, duplikaty i wersje: wszystko w porządku.
+Znalezione problemy: %d
+Wybierz ją potem w opcjach gry.
+Napraw wszystko
+Aktualizuj
+Aktualizuj wszystko
+Szukaj shadera
+Szukaj paczki zasobów
+Plik zostanie usunięty z instancji.
+brak wersji dla Minecraft %s
+odrzucony plik: %s
+%s jest wyłączony, a ten mod go potrzebuje.
+Brakuje %s, którego ten mod potrzebuje.
+Nie działa z %s.
+Dla innego loadera modów (%s).
+Dla Minecraft %s, nie dla %s.
+Duplikat %s: zostaw tylko jeden.
+Nie znaleziono %s na Modrinth
+Brak loadera shaderów: potrzebny OptiFine, Iris lub Oculus.
+OptiFine nie był testowany na PS4: brak gwarancji.
+Iris i Oculus wymagają Sodium lub Embeddium (OpenGL 4.5): na PS4 raczej nie zadziałają.
+za mało pamięci

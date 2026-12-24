@@ -1,5 +1,5 @@
 /* L'écran du launcher, à la manette. Les demandes au réseau passent par un second fil : l'image ne se fige jamais.
- * Accueil : une rangée de cartes. Catalogues et fiche d'instance : liste à gauche, détail à droite.
+ * Accueil : les instances en grille (ou en carrousel). Catalogues et fiche d'instance : liste à gauche, détail à droite.
  * Mods et modpacks : lignes avec icône, puis une fiche complète. Les images de Modrinth viennent de images.c ;
  * tant qu'elles manquent, et partout ailleurs, tout est dessiné ici (rectangles et police). */
 #include <math.h>
@@ -26,7 +26,8 @@ unsigned long sceKernelGetProcessTime(void);
 int sceSystemServiceParamGetInt(int quoi, int *valeur);
 
 enum { HAUT = 0x10, DROITE = 0x20, BAS = 0x40, GAUCHE = 0x80, L1 = 0x400, R1 = 0x800, TRIANGLE = 0x1000, ROND = 0x2000, CROIX = 0x4000, CARRE = 0x8000, L2 = 0x100, R2 = 0x200, REGLAGES = 0x8 };      /* REGLAGES : la touche OPTIONS */
-enum { INSTANCES, VERSIONS, CHARGEURS, MODS, PRESENTS, PACKS, OPTIONS, FICHE, PARAMETRES, PAGES };
+enum { INSTANCES, VERSIONS, CHARGEURS, MODS, PRESENTS, PACKS, OPTIONS, FICHE, PARAMETRES, VERIF, PAGES };
+
 #define FOND 0xFF1C1814u        /* couleurs : A B V R */
 #define PANNEAU 0xFF2B2520u
 #define RELIEF 0xFF3A332Cu
@@ -52,11 +53,20 @@ static int confirmer, confChoix;        /* dialogue de suppression : ouvert, 0 =
 static int retourMods = INSTANCES, retourPresents = MODS;
 static Ligne listes[PAGES][MAXI];
 static Ligne fiche;                     /* l'instance ouverte : mods et options */
+/* L'accueil : toutes les instances ; listes[INSTANCES] n'a que celles que la recherche garde (les deux cartes de départ s'il n'y en a aucune). */
+static Ligne toutes[MAXI]; static int ntoutes;
+static char filtre[48];                 /* la recherche par nom */
+static int carrousel;                   /* la présentation choisie, gardée dans presentation.txt ; grille sinon */
+static float defilG; static unsigned long defilT;      /* défilement de la grille */
+static int rangeeHaute;                 /* première rangée visible */
+#define SPECIALE(l) (!(l)->id[0])       /* « Nouvelle instance » (extra 1) ou « Modpacks » (extra 2) */
+#define COLS 4
+#define PAGE_G 12                       /* 3 rangées de 4 */
 static char instance[128], instanceNom[128], minecraft[64], message[480];
 static int messageRouge;
 static int dialogueLangue, curseurLangue;       /* le choix de la langue : ouvert ; 0 = automatique, sinon la langue + 1 */
 static int muet;                                /* dessiner pour mesurer : rien ne sort */
-static float tailleRole = 28;
+static float tailleRole = 28, ecartRole = 34;
 /* les réglages du launcher : une ligne par réglage à gauche, son détail à droite */
 static Greffon greffon;
 static MajVue mv;                       /* la mise à jour, telle que maj.c la voit à cette image */
@@ -78,6 +88,20 @@ static const char *const categoriesPacks[][2] = { { "", "Toutes" }, { "adventure
     { "optimization", "Optimisation" }, { "lightweight", "Légers" }, { "multiplayer", "Multijoueur" }, { "kitchen-sink", "Fourre-tout" }, { "challenging", "Difficiles" }, { "combat", "Combat" } };
 #define NB_CAT_MODS 16
 #define NB_CAT_PACKS 11
+static const char *const categoriesShaders[][2] = { { "", "Toutes" }, { "potato", "Très légers" }, { "low", "Légers" }, { "medium", "Moyens" }, { "vanilla-like", "Style d'origine" },
+    { "realistic", "Réalistes" }, { "semi-realistic", "Semi-réalistes" }, { "fantasy", "Fantastique" }, { "cartoon", "Dessin animé" } };
+static const char *const categoriesRessources[][2] = { { "", "Toutes" }, { "vanilla-like", "Style d'origine" }, { "16x", "16x" }, { "32x", "32x" }, { "64x", "64x" },
+    { "simplistic", "Simples" }, { "themed", "À thème" }, { "realistic", "Réalistes" }, { "tweaks", "Retouches" }, { "utility", "Utilitaires" } };
+/* Le contenu d'une instance : des sections, changées par L2 et R2. Les trois premières sont les sortes de coeur.h. */
+enum { SEC_PACKS = CONTENU_NB, SEC_VERIF, SECTIONS };
+static const char *const nomsSection[SECTIONS] = { "Mods", "Shaders", "Packs de ressources", "Modpacks", "Vérification" };
+static int sorte, dansContenu, vueInstalles, permis[SECTIONS], mfSorte;
+#define MAJS 200
+#define PROBLEMES 200
+static MiseAJour majs[MAJS], majsNeuves[MAJS]; static int nmajs = -1, nmajsNeuves;      /* -1 : pas pu savoir */
+static Probleme problemes[PROBLEMES], problemesNeufs[PROBLEMES]; static int nproblemes, nproblemesNeufs, horsLigne, horsLigneNeuf;
+static int chargeurShaders, chargeurShadersNeuf;
+static char majFichier[128], retirerFichier[128], retirerNom[128];
 static unsigned long maintenant, pageDepuis, choixDepuis;
 static int choixAvant;                  /* d'où vient la sélection, pour l'animation */
 
@@ -196,13 +220,14 @@ static float ecrire(float x, float y, float taille, unsigned c, float max, const
     }
     return x - x0;
 }
+static int entier;                  /* texte() ne rétrécit pas avant de couper */
 /* Renvoie la largeur. max > 0 : coupé avec « … » (hors français, d'abord un peu rétréci). c = 0 : mesure seulement. */
 static float texte(float x, float y, float taille, unsigned c, float max, const char *s) {
     char v[1024], coupe[1024];
     const char *a = langueVisuel(s, v, sizeof(v));
     if(max > 0) {
         float w = ecrire(0, 0, taille, 0, 0, a);
-        if(w > max && langue() != L_FR) { float k = max / w < .76f ? .76f : max / w * .999f; y += taille * (1 - k) / 2; taille *= k; w *= k; }
+        if(w > max && langue() != L_FR && !entier) { float k = max / w < .76f ? .76f : max / w * .999f; y += taille * (1 - k) / 2; taille *= k; w *= k; }
         if(w > max && a != s) {             /* en arabe, on coupe la fin de la lecture, pas le bout de la ligne */
             int n = strlen(s);
             do {
@@ -290,21 +315,25 @@ static void flecheG(float x, float y, float t, unsigned c) { triangle(x, y, x + 
 static void flecheD(float x, float y, float t, unsigned c) { triangle(x, y, x - t, y - t, x - t, y + t, c); }
 /* Dessin du bouton puis son rôle ; renvoie où continuer. */
 static float bouton(float x, float y, int b, const char *role) {
-    if(b == L1 || b == (L2 | R2)) {
+    if(b == L2) {
+        rect(x, y + 3, 36, 26, RELIEF); centre(x + 18, y + 4, 24, CLAIR, 0, "L2");
+        x += 44;
+    } else if(b == L1 || b == (L2 | R2)) {
         rect(x, y + 3, 36, 26, RELIEF); centre(x + 18, y + 4, 24, CLAIR, 0, b == L1 ? "L1" : "L2");
         rect(x + 40, y + 3, 36, 26, RELIEF); centre(x + 58, y + 4, 24, CLAIR, 0, b == L1 ? "R1" : "R2");
         x += 84;
     } else if(b == REGLAGES) {
         rect(x, y + 3, 112, 26, RELIEF); centre(x + 56, y + 4, 24, CLAIR, 0, "OPTIONS");
         x += 122;
-    } else if(b == R2) {
-        rect(x, y + 3, 36, 26, RELIEF); centre(x + 18, y + 4, 24, CLAIR, 0, "R2");
+    } else if(b == R2 || b == R1) {
+        rect(x, y + 3, 36, 26, RELIEF); centre(x + 18, y + 4, 24, CLAIR, 0, b == R1 ? "R1" : "R2");
         x += 44;
+
     } else if(b & (GAUCHE | DROITE)) {
         disque(x + 15, y + 16, 15, 0xFF100D0Bu); flecheG(x + 6, y + 16, 7, CLAIR); flecheD(x + 24, y + 16, 7, CLAIR);
         x += 40;
     } else { signeBouton(x + 15, y + 16, b); x += 40; }
-    return x + texte(x, y + 1 + (28 - tailleRole) / 2, tailleRole, CLAIR, 0, role) + 34;
+    return x + texte(x, y + 1 + (28 - tailleRole) / 2, tailleRole, CLAIR, 0, role) + ecartRole;
 }
 /* Action de l'accueil, en grand. */
 static float action(float x, float y, int b, const char *role, int principale) {
@@ -351,7 +380,16 @@ static void relief(float cx, float y0, float a, int n, unsigned graine, const Th
 }
 
 /* ---- travail en arrière-plan ---- */
-enum { RIEN, LIRE, CREER, JOUER, INSTALLER, PACK, SUPPRIMER, VOIR };
+enum { RIEN, LIRE, CREER, JOUER, INSTALLER, PACK, SUPPRIMER, VOIR, METTRE_A_JOUR, REPARER };
+/* Les catégories de la section : champ 0 le nom de Modrinth, 1 le nôtre. */
+static int nbCategories(void) {
+    return page == PACKS ? NB_CAT_PACKS : sorte == CONTENU_SHADERS ? (int)(sizeof(categoriesShaders) / sizeof(*categoriesShaders))
+         : sorte == CONTENU_RESSOURCES ? (int)(sizeof(categoriesRessources) / sizeof(*categoriesRessources)) : NB_CAT_MODS;
+}
+static const char *categorieDe(int s, int i, int champ) {
+    return s == SEC_PACKS ? categoriesPacks[i][champ] : s == CONTENU_SHADERS ? categoriesShaders[i][champ] : s == CONTENU_RESSOURCES ? categoriesRessources[i][champ] : categoriesMods[i][champ];
+}
+
 static volatile int tache, finie, resultat;     /* le fil d'affichage ne touche pas à neuve[] tant que finie vaut 0 */
 static int tachePage;
 static Ligne neuve[MAXI];
@@ -369,7 +407,7 @@ static int chargeurs(Ligne *l) {            /* un choix par chargeur disponible,
         snprintf(l[n].nom, sizeof(l[n].nom), "%s", u[i][1]); snprintf(l[n].id, sizeof(l[n].id), "%s", v[m].id);
         snprintf(l[n].detail, sizeof(l[n].detail), v[m].extra ? _T("Version %.60s, recommandée") : _T("Version %.60s"), v[m].id); l[n].extra = i + 1; n++;
     }
-    memset(&l[n], 0, sizeof(*l)); snprintf(l[n].nom, sizeof(l[n].nom), "%s", _T("Sans mods")); snprintf(l[n].detail, sizeof(l[n].detail), "%s", _T("Le jeu d'origine"));
+    memset(&l[n], 0, sizeof(*l)); snprintf(l[n].nom, sizeof(l[n].nom), "Vanilla"); snprintf(l[n].detail, sizeof(l[n].detail), "%s", _T("Le jeu d'origine"));
     return n + 1;
 }
 static char voulu[24], vouluAuteur[40];  /* la fiche demandée au fil */
@@ -382,15 +420,33 @@ static void *travail(void *a) {
                 n = versionsMinecraft(neuve, MAXI);
                 if(n == 0) n = -1;
             } else if(tachePage == CHARGEURS) n = chargeurs(neuve);
-            else if(tachePage == MODS) n = modsChercher(instance, recherche, tri, categoriesMods[categorie][0], debutMods, neuve, 30);
             else if(tachePage == PACKS) n = packsChercher(recherche, tri, categoriesPacks[categorie][0], debutMods, neuve, 30);
-            else if(tachePage == PRESENTS) { modsIdentifier(instance); avance.erreur[0] = 0; n = modsPresents(instance, neuve, MAXI); }
+            else if(tachePage == VERIF) n = nproblemesNeufs = modsVerifier(instance, problemesNeufs, PROBLEMES, &horsLigneNeuf);
+            else {
+                if(sorte == CONTENU_SHADERS) chargeurShadersNeuf = shadersChargeur(instance);
+                if(tachePage == MODS) n = contenuChercher(instance, sorte, recherche, tri, categorieDe(sorte, categorie, 0), debutMods, neuve, 30);
+                else {
+                    contenuIdentifier(instance, sorte); avance.erreur[0] = 0;
+                    n = contenuPresents(instance, sorte, neuve, MAXI);
+                    nmajsNeuves = n > 0 ? contenuMisesAJour(instance, sorte, majsNeuves, MAJS) : 0;
+                    nproblemesNeufs = sorte == CONTENU_MODS && n > 0 ? modsVerifier(instance, problemesNeufs, PROBLEMES, &horsLigneNeuf) : 0;
+                    avance.erreur[0] = 0;
+                }
+            }
             break;
         case CREER: { char nom[140]; snprintf(nom, sizeof(nom), "Minecraft %s%s%s", minecraft, *ideeUid ? " " : "", strcmp(ideeUid, "net.minecraftforge") == 0 ? "Forge" : strcmp(ideeUid, "net.neoforged") == 0 ? "NeoForge" : strstr(ideeUid, "quilt") ? "Quilt" : *ideeUid ? "Fabric" : "");
             n = instanceCreer(nom, minecraft, ideeUid, ideeVersion, instance, sizeof(instance)); break; }
         case JOUER: n = instancePreparer(instance, "Joueur", lancement, sizeof(lancement)); break;
-        case INSTALLER: n = modInstaller(instance, projet); if(n == 0) modsIdentifier(instance); break;
-        case VOIR: n = ficheChercher(mfNeuve.pack ? NULL : instance, voulu, mfNeuve.auteur[0] ? vouluAuteur : NULL, &mfNeuve); break;
+        case INSTALLER: n = contenuInstaller(instance, mfSorte, projet); if(n == 0) contenuIdentifier(instance, mfSorte); break;
+        case VOIR: n = mfNeuve.pack ? ficheChercher(NULL, voulu, mfNeuve.auteur[0] ? vouluAuteur : NULL, &mfNeuve) : ficheContenu(instance, mfSorte, voulu, mfNeuve.auteur[0] ? vouluAuteur : NULL, &mfNeuve); break;
+        case METTRE_A_JOUR: n = contenuMettreAJour(instance, sorte, majFichier[0] ? majFichier : NULL); break;
+        case REPARER: {
+            static char e[400];
+            n = modsReparer(instance);
+            snprintf(e, sizeof(e), "%s", avance.erreur);
+            nproblemesNeufs = modsVerifier(instance, problemesNeufs, PROBLEMES, &horsLigneNeuf);
+            snprintf(avance.erreur, sizeof(avance.erreur), "%s", n < 0 ? e : ""); break; }
+
         case PACK: n = packInstaller(projet, projetNom, instance, sizeof(instance)); break;
         case SUPPRIMER: n = instanceSupprimer(instance); break;
     }
@@ -403,7 +459,9 @@ static void demander(int quoi, int p) {
     pthread_attr_t at;
     if(tache != RIEN) return;
     avance.arret = 0; avance.total = avance.faits = 0; avance.octets = avance.attendus = 0;
-    snprintf(avance.etape, sizeof(avance.etape), "%s", quoi == JOUER ? _T("Préparation") : quoi == INSTALLER || quoi == PACK ? _T("Installation") : quoi == SUPPRIMER ? _T("Suppression") : _T("Chargement"));
+    snprintf(avance.etape, sizeof(avance.etape), "%s", quoi == JOUER ? _T("Préparation") : quoi == INSTALLER || quoi == PACK ? _T("Installation") : quoi == SUPPRIMER ? _T("Suppression")
+             : quoi == METTRE_A_JOUR ? _T("Mises à jour") : quoi == REPARER ? _T("Réparation") : p == VERIF ? _T("Vérification des mods") : _T("Chargement"));
+
     tachePage = p; finie = 0; tache = quoi;
     pthread_attr_init(&at); pthread_attr_setstacksize(&at, 1 << 20); pthread_attr_setdetachstate(&at, PTHREAD_CREATE_DETACHED);
     if(pthread_create(&f, &at, travail, NULL) != 0) { tache = RIEN; snprintf(message, sizeof(message), "%s", _T("Plus de mémoire")); messageRouge = 1; }
@@ -416,28 +474,90 @@ static void entree(int p, const char *id, const char *nom, const char *detail) {
     snprintf(l->id, sizeof(l->id), "%s", id); snprintf(l->nom, sizeof(l->nom), "%s", nom); snprintf(l->detail, sizeof(l->detail), "%s", detail);
 }
 static void arriver(int p) { page = p; message[0] = 0; confirmer = 0; pageDepuis = maintenant; choixAvant = choix[p]; }
+static int pageContenu(void) { return page == MODS || page == PRESENTS || page == VERIF || (page == PACKS && dansContenu); }
+static int section(void) { return page == VERIF ? SEC_VERIF : page == PACKS ? SEC_PACKS : page == FICHE ? mfSorte : sorte; }
+static void sectionsPermises(void) {
+    int i;
+    for(i = 0; i < CONTENU_NB; i++) permis[i] = contenuPermis(instance, i);
+    permis[SEC_PACKS] = 1; permis[SEC_VERIF] = permis[CONTENU_MODS];
+}
+
 static void decouper(const Ligne *l, char *mc, char *chargeur);
+/* ---- la recherche par nom ---- */
+/* Minuscules sans accents, pour comparer : « Créatif été » se trouve avec « creatif ete ». */
+static void plier(const char *s, char *o, int max) {
+    /* U+00C0 à U+00FF puis U+0100 à U+017F, par paires majuscule, minuscule ; « . » : gardé tel quel. */
+    static const char latin1[] = "aaaaaaaceeeeiiiidnooooo.ouuuuy..aaaaaaaceeeeiiiidnooooo.ouuuuy.y";
+    static const char latinA[] = "aaaaaaccccccccddddeeeeeeeeeegggggggghhhhiiiiiiiiii..jjkk.llllllllllnnnnnnnnnoooooo..rrrrrrssssssssttttttuuuuuuuuuuuuwwyyyzzzzzzs";
+    int n = 0;
+    while(*s && n < max - 5) {
+        const char *d = s;
+        int c = signe(&s);
+        if(c >= 'A' && c <= 'Z') o[n++] = c + 32;
+        else if(c < 0x80) o[n++] = c;
+        else if(c == 0x152 || c == 0x153) { o[n++] = 'o'; o[n++] = 'e'; }
+        else if(c == 0xC6 || c == 0xE6) { o[n++] = 'a'; o[n++] = 'e'; }
+        else if(c == 0x2019) o[n++] = '\'';
+        else if(c >= 0xC0 && c < 0x100 && latin1[c - 0xC0] != '.') o[n++] = latin1[c - 0xC0];
+        else if(c >= 0x100 && c < 0x180 && latinA[c - 0x100] != '.') o[n++] = latinA[c - 0x100];
+        else if(c >= 0x300 && c < 0x370) ;          /* accents détachés */
+        else while(d < s && n < max - 1) o[n++] = *d++;
+    }
+    o[n] = 0;
+}
+/* Refait listes[INSTANCES] ; la sélection reste sur la même instance si elle est gardée. */
+static void filtrer(void) {
+    int p = INSTANCES, i, c = choix[p];
+    char id[128] = "", q[64], n[200];
+    if(c >= 0 && c < nb[p]) snprintf(id, sizeof(id), "%s", listes[p][c].id);
+    nb[p] = 0;
+    if(!ntoutes) {
+        filtre[0] = 0;
+        entree(p, "", _T("Nouvelle instance"), _T("Choisir une version de Minecraft et un chargeur de mods")); listes[p][0].extra = 1;
+        entree(p, "", _T("Modpacks"), _T("Ensembles de mods prêts à jouer, sur Modrinth")); listes[p][1].extra = 2;
+        if(c >= nb[p]) c = nb[p] - 1;
+    } else {
+        plier(filtre, q, sizeof(q));
+        for(i = 0; i < ntoutes; i++) { plier(toutes[i].nom, n, sizeof(n)); if(strstr(n, q)) listes[p][nb[p]++] = toutes[i]; }
+        for(i = 0; i < nb[p] && !(*id && strcmp(listes[p][i].id, id) == 0); i++) ;
+        if(i < nb[p]) c = i; else if(*filtre || c >= nb[p]) c = *filtre || nb[p] == 0 ? 0 : nb[p] - 1;
+    }
+    choix[p] = choixAvant = c < 0 ? 0 : c;
+}
+static void presentationLire(void) {
+    char t[24] = ""; FILE *f = fopen(LANCEUR "/presentation.txt", "rb");
+    if(f) { if(!fgets(t, sizeof(t), f)) t[0] = 0; fclose(f); }
+    carrousel = strncmp(t, "carrousel", 9) == 0;
+}
+static void presentationChoisir(int c) {
+    FILE *f = fopen(LANCEUR "/presentation.txt", "wb");
+    carrousel = c;
+    if(!f) { snprintf(message, sizeof(message), "%s", _T("Impossible d'écrire : vérifiez la place libre de la console.")); messageRouge = 1; return; }
+    fprintf(f, "%s\n", c ? "carrousel" : "grille"); fclose(f);
+}
 static void ouvrir(int p) {
     arriver(p);
     if(p == INSTANCES) {
-        nb[p] = instances(listes[p], MAXI - 2);
-        qsort(listes[p], nb[p], sizeof(Ligne), parNom);
-        entree(p, "", _T("Nouvelle instance"), _T("Choisir une version de Minecraft et un chargeur de mods"));
-        entree(p, "", _T("Modpacks"), _T("Ensembles de mods prêts à jouer, sur Modrinth"));
-        if(choix[p] >= nb[p]) choix[p] = nb[p] - 1;
-        choixAvant = choix[p];
+        ntoutes = instances(toutes, MAXI);
+        if(ntoutes < 0) ntoutes = 0;
+        qsort(toutes, ntoutes, sizeof(Ligne), parNom);
+        filtrer();
+        defilG = -1;
     } else if(p == OPTIONS) {               /* le choix est gardé quand on revient des mods */
         nb[p] = 0;
         entree(p, "jouer", _T("Jouer"), _T("Télécharge ce qui manque, puis lance le jeu."));
         if(strchr(fiche.detail, ',')) {
             entree(p, "mods", _T("Ajouter des mods"), _T("Chercher sur Modrinth les mods faits pour cette version et ce chargeur."));
             entree(p, "presents", _T("Mods installés"), _T("Voir les mods de cette instance, les éteindre ou les rallumer."));
-        }
+            entree(p, "shaders", _T("Shaders et packs de ressources"), _T("Chercher, installer et activer des shaders et des packs de ressources."));
+            entree(p, "verifier", _T("Vérifier les mods"), _T("Dépendances manquantes, doublons et incompatibilités."));
+        } else entree(p, "ressources", _T("Packs de ressources"), _T("Chercher, installer et activer des packs de ressources."));
+
         {
             char mc[32], ch[64];
             decouper(&fiche, mc, ch);
             if(duoPossible(mc, ch)) entree(p, "duo", duoActif(instance, ch) ? _T("Écran partagé : oui") : _T("Écran partagé : non"),
-                                                   _T("À deux sur la même console : une fois le monde chargé, le joueur 2 allume sa manette et appuie sur Croix."));
+                                                   _T("À deux sur la même console : une fois le monde chargé, le joueur 2 allume sa manette et appuie sur OPTIONS."));
         }
         entree(p, "supprimer", _T("Supprimer l'instance"), _T("Efface l'instance, ses mondes, ses mods et ses réglages."));
         if(choix[p] >= nb[p]) choix[p] = 0;
@@ -447,23 +567,72 @@ static void ouvrir(int p) {
         entree(p, "gnmscale", "GnmScale", _T("Greffon GoldHEN d'agrandissement et d'images intermédiaires."));
         entree(p, "maj", _T("Mise à jour"), _T("Les nouvelles versions du launcher."));
         entree(p, "langue", _T("Langue"), _T("La langue du launcher, et celle des prochaines instances."));
+        entree(p, "vue", _T("Présentation"), _T("La façon d'afficher vos instances sur l'accueil."));
         if(debugPresent(MAJ_RACINE)) entree(p, "debug", "Version Debug", "Outils de développement et accès à distance.");
         choix[p] = choixAvant = mv.etat != MAJ_RIEN;       /* une mise à jour attend : on tombe dessus */
         greffonLire(racineEssai(), &greffon);
-    } else { nb[p] = 0; choix[p] = haut[p] = choixAvant = 0; demander(LIRE, p); }
+    } else {
+        nb[p] = 0; choix[p] = haut[p] = choixAvant = 0;
+        if(p == PRESENTS) { nmajs = -1; nproblemes = 0; vueInstalles = 1; } else if(p == MODS) vueInstalles = 0; else if(p == VERIF) nproblemes = 0;
+        demander(LIRE, p);
+    }
 }
 /* Page d'où l'on vient. */
 static int precedente(int p) {
-    return p == FICHE ? retourFiche : p == PRESENTS ? retourPresents : p == CHARGEURS ? VERSIONS : p == MODS ? retourMods : INSTANCES;
+    return p == FICHE ? retourFiche : p == PRESENTS ? retourPresents : p == CHARGEURS ? VERSIONS : p == MODS || p == VERIF || (p == PACKS && dansContenu) ? retourMods : INSTANCES;
 }
+/* La section voisine : de -1 à 1, en sautant celles que l'instance n'a pas. La vue (catalogue ou installés) reste. */
+static void allerSection(int s) {
+    sectionsPermises();
+    recherche[0] = 0; categorie = 0; debutMods = 0; tri = TRI_TELECHARGEMENTS;
+    if(s == SEC_VERIF) ouvrir(VERIF);
+    else if(s == SEC_PACKS) ouvrir(PACKS);
+    else { sorte = s; ouvrir(vueInstalles ? PRESENTS : MODS); }
+}
+static void sectionVoisine(int sens) {
+    int s = section();
+    do s = (s + SECTIONS + sens) % SECTIONS; while(!permis[s]);
+    allerSection(s);
+}
+/* La mise à jour ou le problème d'un fichier installé ; NULL : aucun. */
+static const MiseAJour *majDe(const char *fichier) {
+    int i;
+    for(i = 0; i < nmajs; i++) if(strcmp(majs[i].fichier, fichier) == 0) return &majs[i];
+    return NULL;
+}
+static const Probleme *problemeDe(const char *fichier) {
+    int i;
+    for(i = 0; i < nproblemes; i++) if(strcmp(problemes[i].fichier, fichier) == 0) return &problemes[i];
+    return NULL;
+}
+static void relirePresents(void) {
+    int c = choix[PRESENTS];
+    nb[PRESENTS] = contenuPresents(instance, sorte, listes[PRESENTS], MAXI);
+    choix[PRESENTS] = choixAvant = c < nb[PRESENTS] ? c : nb[PRESENTS] > 0 ? nb[PRESENTS] - 1 : 0;
+}
+static int basculer(const char *fichier) {
+    MiseAJour *m = (MiseAJour *)majDe(fichier);
+    char *p;
+    if(contenuBasculer(instance, sorte, fichier) != 0) return -1;
+    if(m) { if((p = strstr(m->fichier, ".disabled")) != NULL) *p = 0; else strncat(m->fichier, ".disabled", sizeof(m->fichier) - strlen(m->fichier) - 1); }
+    nproblemes = 0;             /* ils ne valent plus : la section Vérification les recalcule */
+    return 0;
+}
+
 /* La liste d'où l'on vient est gardée telle quelle ; les mods installés sont relus sur disque. */
 static void quitterFiche(void) {
     int c;
     ficheLiberer(&mf); ntraits = 0;
     arriver(retourFiche);
-    if(retourFiche == PRESENTS) { c = choix[PRESENTS]; nb[PRESENTS] = modsPresents(instance, listes[PRESENTS], MAXI); choix[PRESENTS] = choixAvant = c < nb[PRESENTS] ? c : 0; }
-    else if(retourFiche == MODS) modsMarquer(instance, listes[MODS], nb[MODS]);
+    if(retourFiche == PRESENTS) relirePresents();
+    else if(retourFiche == MODS && sorte == CONTENU_MODS) modsMarquer(instance, listes[MODS], nb[MODS]);
+    else if(retourFiche == MODS) {
+        static Ligne l[MAXI];
+        int i, k, n = contenuPresents(instance, sorte, l, MAXI);
+        for(i = 0; i < nb[MODS]; i++) { listes[MODS][i].installe = 0; for(k = 0; k < n; k++) if(strcmp(l[k].projet, listes[MODS][i].projet) == 0 && listes[MODS][i].installe != 1) listes[MODS][i].installe = l[k].installe; }
+    } else if(retourFiche == VERIF) { c = choix[VERIF]; (void)c; demander(LIRE, VERIF); }
 }
+
 static void revenir(void) {
     int p, c;
     if(page == FICHE) { quitterFiche(); return; }
@@ -519,6 +688,8 @@ static void voirFiche(const Ligne *l) {
     retourFiche = page;
     ficheLiberer(&mf); memset(&mf, 0, sizeof(mf)); ntraits = 0;
     mf.pack = page == PACKS;
+    mfSorte = page == VERIF ? CONTENU_MODS : sorte;
+
     snprintf(mf.projet, sizeof(mf.projet), "%s", l->projet); snprintf(mf.titre, sizeof(mf.titre), "%s", l->nom); snprintf(mf.auteur, sizeof(mf.auteur), "%s", l->auteur);
     snprintf(mf.icone, sizeof(mf.icone), "%s", l->icone);
     if(page != PRESENTS) { snprintf(mf.resume, sizeof(mf.resume), "%s", l->detail); mf.telechargements = l->extra; }
@@ -553,28 +724,49 @@ static int recolter(void) {
         snprintf(message, sizeof(message), "%s", resultat < 0 ? tacheErreur : _T("Instance supprimée"));
         return 0;
     }
+    if(t == METTRE_A_JOUR) {
+        int r = resultat;
+        messageRouge = r < 0;
+        if(r < 0) snprintf(message, sizeof(message), "%s", tacheErreur[0] ? tacheErreur : _T("Échec")); else snprintf(message, sizeof(message), _T("Mises à jour faites : %d"), r);
+        if(page == PRESENTS) { relirePresents(); nmajs = -1; demander(LIRE, PRESENTS); }
+        return 0;
+    }
+    if(t == REPARER) {
+        memcpy(problemes, problemesNeufs, sizeof(problemes)); nproblemes = nproblemesNeufs > 0 ? nproblemesNeufs : 0; horsLigne = horsLigneNeuf;
+        nb[VERIF] = nproblemes; choix[VERIF] = choixAvant = haut[VERIF] = 0;
+        messageRouge = resultat < 0;
+        if(resultat < 0) snprintf(message, sizeof(message), "%s", tacheErreur[0] ? tacheErreur : _T("Échec")); else snprintf(message, sizeof(message), _T("Réparations faites : %d"), resultat);
+        return 0;
+    }
     if(resultat < 0) {
         snprintf(message, sizeof(message), "%s", tacheErreur[0] ? tacheErreur : _T("Échec")); messageRouge = 1;
+
         if(t == LIRE && page == tachePage && page != MODS && page != PACKS) { page = precedente(page); pageDepuis = maintenant; choixAvant = choix[page]; }
         return 0;
     }
     messageRouge = 0;
     if(t == LIRE) {
         int c = choix[tachePage];
-        memcpy(listes[tachePage], neuve, sizeof(neuve)); nb[tachePage] = resultat;
+        if(tachePage != VERIF) memcpy(listes[tachePage], neuve, sizeof(neuve));
+        if(tachePage == PRESENTS) { memcpy(majs, majsNeuves, sizeof(majs)); nmajs = nmajsNeuves; }
+        if(tachePage == PRESENTS || tachePage == VERIF) { memcpy(problemes, problemesNeufs, sizeof(problemes)); nproblemes = nproblemesNeufs > 0 ? nproblemesNeufs : 0; horsLigne = horsLigneNeuf; }
+        if(tachePage == MODS || tachePage == PRESENTS) chargeurShaders = chargeurShadersNeuf;
+        nb[tachePage] = resultat;
         choix[tachePage] = c < resultat ? c : 0;
         if(page == tachePage) { pageDepuis = maintenant; choixAvant = choix[page]; }
-        if(resultat == 0) snprintf(message, sizeof(message), "%s", tachePage == PRESENTS ? _T("Aucun mod installé") : _T("Aucun résultat"));
+        if(resultat == 0 && tachePage != VERIF && tachePage != PRESENTS) snprintf(message, sizeof(message), "%s", _T("Aucun résultat"));
+
     } else if(t == CREER || t == PACK) {
+        filtre[0] = 0;                      /* la nouvelle instance doit se voir */
         ouvrir(INSTANCES);
         for(i = 0; i < nb[INSTANCES]; i++) if(strcmp(listes[INSTANCES][i].id, instance) == 0) choix[INSTANCES] = choixAvant = i;
         snprintf(message, sizeof(message), "%s", t == PACK ? _T("Modpack installé : prêt à jouer") : _T("Instance créée"));
     } else if(t == INSTALLER) {
-        snprintf(message, sizeof(message), "%s", _T("Mod installé, avec ce qu'il demande"));
+        snprintf(message, sizeof(message), "%s", mfSorte == CONTENU_MODS ? _T("Mod installé, avec ce qu'il demande") : _T("Installé : à choisir ensuite dans les options du jeu"));
         if(page == FICHE) {
             mf.installe = 1; snprintf(mf.installeFichier, sizeof(mf.installeFichier), "%s", mf.fichier);
             static Ligne l[MAXI];
-            int k, n = modsPresents(instance, l, MAXI);
+            int k, n = contenuPresents(instance, mfSorte, l, MAXI);
             for(k = 0; k < n; k++) {
                 if(strcmp(l[k].projet, mf.projet) == 0 && l[k].installe == 1) snprintf(mf.installeFichier, sizeof(mf.installeFichier), "%s", l[k].id);
                 for(i = 0; i < mf.ndeps; i++) if(strcmp(l[k].projet, mf.depsProjet[i]) == 0 && mf.depsInstalle[i] != 1) mf.depsInstalle[i] = l[k].installe;
@@ -611,7 +803,7 @@ static int appuis(void) {
 static const char touchesFr[RANGS][COLONNES + 1] = { "1234567890", "azertyuiop", "qsdfghjklm", "wxcvbn-'. " };
 static const char touchesAutres[RANGS][COLONNES + 1] = { "1234567890", "qwertyuiop", "asdfghjkl-", "zxcvbnm'. " };
 #define touches (langue() == L_FR ? touchesFr : touchesAutres)
-static void ouvrirClavier(void) { clavier = 1; tx = 4; ty = 1; snprintf(saisie, sizeof(saisie), "%s", recherche); }
+static void ouvrirClavier(void) { clavier = 1; tx = 4; ty = 1; message[0] = 0; snprintf(saisie, sizeof(saisie), "%s", page == INSTANCES ? filtre : recherche); }
 static void agirClavier(int b) {
     int n = strlen(saisie);
     if(b & HAUT) ty = (ty + RANGS - 1) % RANGS;
@@ -620,6 +812,12 @@ static void agirClavier(int b) {
     if(b & DROITE) tx = (tx + 1) % COLONNES;
     if((b & CROIX) && n < (int)sizeof(saisie) - 1) { saisie[n] = touches[ty][tx]; saisie[n + 1] = 0; }
     if((b & CARRE) && n > 0) saisie[n - 1] = 0;
+    if(page == INSTANCES) {                 /* l'accueil se filtre à chaque lettre ; Rond efface la recherche */
+        if(b & ROND) saisie[0] = 0;
+        if(b & (ROND | TRIANGLE)) clavier = 0;
+        if(strcmp(filtre, saisie) != 0) { snprintf(filtre, sizeof(filtre), "%s", saisie); filtrer(); defilG = -1; }
+        return;
+    }
     if(b & ROND) clavier = 0;
     if(b & TRIANGLE) { clavier = 0; snprintf(recherche, sizeof(recherche), "%s", saisie); debutMods = 0; tri = *recherche ? TRI_PERTINENCE : TRI_TELECHARGEMENTS; ouvrir(page); }
 }
@@ -627,7 +825,12 @@ static void choisir(int c) {
     if(c == choix[page]) return;
     choixAvant = choix[page]; choix[page] = c; choixDepuis = maintenant; message[0] = 0;
 }
-static void mods(int depuis) { retourMods = depuis; debutMods = 0; recherche[0] = 0; tri = TRI_TELECHARGEMENTS; categorie = 0; ouvrir(MODS); }
+/* Ouvre le contenu de l'instance visée sur une section, au catalogue ou sur les installés. */
+static void contenu(int depuis, int s, int installes) {
+    retourMods = depuis; retourPresents = depuis; dansContenu = 1; vueInstalles = installes;
+    allerSection(s);
+}
+
 static void viser(const Ligne *l) {        /* l'instance dont on ouvre les mods ou les options */
     fiche = *l;
     snprintf(instance, sizeof(instance), "%s", l->id); snprintf(instanceNom, sizeof(instanceNom), "%s", l->nom);
@@ -675,6 +878,33 @@ static void agirLangue(int b) {
         choix[PARAMETRES] = choixAvant = 2;
     }
 }
+/* L'accueil : grille (4 colonnes) ou carrousel, avec les mêmes touches. */
+static void agirAccueil(int b) {
+    int n = nb[INSTANCES], c = choix[INSTANCES], v = c;
+    Ligne *l;
+    if(b & REGLAGES) { ouvrir(PARAMETRES); return; }
+    if(b & L2) { ouvrir(VERSIONS); return; }
+    if(b & R2) { recherche[0] = 0; debutMods = 0; categorie = 0; tri = TRI_TELECHARGEMENTS; dansContenu = 0; ouvrir(PACKS); return; }
+
+    if((b & TRIANGLE) && ntoutes > 0) { ouvrirClavier(); return; }
+    if((b & ROND) && filtre[0]) { filtre[0] = 0; message[0] = 0; filtrer(); defilG = -1; return; }
+    if(n == 0) return;
+    if(carrousel) {
+        if(b & (BAS | DROITE)) v = (c + 1) % n; else if(b & (HAUT | GAUCHE)) v = (c + n - 1) % n;
+        else if(b & R1) v = c + 5 < n ? c + 5 : n - 1; else if(b & L1) v = c >= 5 ? c - 5 : 0;
+    } else {
+        if(b & DROITE) v = (c + 1) % n; else if(b & GAUCHE) v = (c + n - 1) % n;
+        else if(b & BAS) v = c + COLS < n ? c + COLS : c / COLS < (n - 1) / COLS ? n - 1 : c % COLS;     /* dernière rangée : on revient en haut */
+        else if(b & HAUT) { if(c >= COLS) v = c - COLS; else { v = (n - 1) / COLS * COLS + c; if(v >= n) v = n - 1; } }
+        else if(b & R1) v = c + PAGE_G < n ? c + PAGE_G : n - 1; else if(b & L1) v = c >= PAGE_G ? c - PAGE_G : 0;
+    }
+    choisir(v);
+    l = &listes[INSTANCES][choix[INSTANCES]];
+    if(SPECIALE(l)) { if(b & CROIX) { if(l->extra == 1) ouvrir(VERSIONS); else { recherche[0] = 0; debutMods = 0; categorie = 0; dansContenu = 0; ouvrir(PACKS); } } return; }
+
+    if(b & CROIX) { viser(l); jouer(); }
+    else if(b & CARRE) { viser(l); choix[OPTIONS] = 0; ouvrir(OPTIONS); }
+}
 static void agirFiche(int b) {
     int fin = ntraits - visibles();
     if(b & ROND) { if(mfGrand) mfGrand = 0; else revenir(); return; }
@@ -701,7 +931,8 @@ static void agirFiche(int b) {
     message[0] = 0;
     if(mf.pack) { if(mf.compatible > 0) { snprintf(projet, sizeof(projet), "%s", mf.projet); snprintf(projetNom, sizeof(projetNom), "%s", mf.titre); demander(PACK, page); } }
     else if(mf.installe) {
-        if(modBasculer(instance, mf.installeFichier) != 0) { erreurEcran(); return; }
+        if(contenuBasculer(instance, mfSorte, mf.installeFichier) != 0) { erreurEcran(); return; }
+
         if(mf.installe == 1) strncat(mf.installeFichier, ".disabled", sizeof(mf.installeFichier) - strlen(mf.installeFichier) - 1);
         else { char *p = strstr(mf.installeFichier, ".disabled"); if(p) *p = 0; }
         mf.installe = mf.installe == 1 ? 2 : 1;
@@ -727,24 +958,28 @@ static void agir(int b) {
             if(!confChoix) return;
             if(quoi == 3) redemarrer();
             else if(quoi == 1) demander(SUPPRIMER, page);
-            else if(modRetirer(instance, mf.installeFichier) != 0) erreurEcran();
-            else { mf.installe = 0; mf.installeFichier[0] = 0; relireDependances(); snprintf(message, sizeof(message), "%s", _T("Mod retiré")); messageRouge = 0; }
+            else if(quoi == 4) {
+                if(contenuRetirer(instance, sorte, retirerFichier) != 0) { erreurEcran(); return; }
+                nproblemes = 0; relirePresents(); snprintf(message, sizeof(message), "%s", _T("Fichier retiré")); messageRouge = 0;
+            }
+            else if(contenuRetirer(instance, mfSorte, mf.installeFichier) != 0) erreurEcran();
+            else { mf.installe = 0; mf.installeFichier[0] = 0; relireDependances(); snprintf(message, sizeof(message), "%s", mfSorte == CONTENU_MODS ? _T("Mod retiré") : _T("Fichier retiré")); messageRouge = 0; }
+
         }
         return;
     }
     if(page == FICHE) { agirFiche(b); return; }
+    if(page == INSTANCES) { agirAccueil(b); return; }
     if(n > 0) {
-        int sens = 0;
-        if(page == INSTANCES) sens = b & (BAS | DROITE) ? 1 : b & (HAUT | GAUCHE) ? -1 : 0;
-        else sens = b & BAS ? 1 : b & HAUT ? -1 : 0;
+        int sens = b & BAS ? 1 : b & HAUT ? -1 : 0;
         if(sens) choisir((choix[page] + n + sens) % n);
-        if((page == VERSIONS || page == PRESENTS) && (b & (L1 | R1))) {
-            int saut = page == PRESENTS ? RANGEES : VUES, c = choix[page] + (b & R1 ? saut : -saut);
+        if(page == VERSIONS && (b & (L1 | R1))) {
+            int saut = VUES, c = choix[page] + (b & R1 ? saut : -saut);
+
             choisir(c < 0 ? 0 : c >= n ? n - 1 : c);
         }
         l = &listes[page][choix[page]];
     }
-    if(page == INSTANCES && (b & REGLAGES)) { ouvrir(PARAMETRES); return; }
     if(page == PARAMETRES) {
         if(b & ROND) revenir();
         else if(strcmp(l->id, "maj") == 0) {
@@ -754,6 +989,7 @@ static void agir(int b) {
             else if((b & CROIX) && mv.etat == MAJ_PRETE) redemarrer();
         }
         else if(strcmp(l->id, "langue") == 0) { if(b & CROIX) { dialogueLangue = 1; curseurLangue = langueChoisie() + 1; message[0] = 0; } }
+        else if(strcmp(l->id, "vue") == 0) { if(b & (CROIX | GAUCHE | DROITE)) { message[0] = 0; presentationChoisir(b & CROIX ? !carrousel : b & DROITE ? 1 : 0); } }
         else if(strcmp(l->id, "debug") == 0) {
             if(b & CROIX) {
                 if(debugRegler(MAJ_RACINE, !debugActif(MAJ_RACINE)) == 0) redemarrer();
@@ -770,62 +1006,88 @@ static void agir(int b) {
         }
         return;
     }
-    if(b & ROND) { if(page != INSTANCES) revenir(); return; }
+    if(b & ROND) { revenir(); return; }
+    if(pageContenu() && (b & (L2 | R2))) { sectionVoisine(b & R2 ? 1 : -1); return; }
+    if(page == VERIF) {
+        const Probleme *x = n > 0 ? &problemes[choix[VERIF]] : NULL;
+        int i, reparables = 0;
+        for(i = 0; i < nproblemes; i++) reparables += problemes[i].reparable;
+        if(b & TRIANGLE) ouvrir(VERIF);
+        else if((b & CARRE) && reparables) demander(REPARER, VERIF);
+        else if((b & CROIX) && x) {
+            sorte = CONTENU_MODS;
+            if(x->sorte == PB_MANQUANTE) {
+                if(x->projet[0]) { Ligne v; memset(&v, 0, sizeof(v)); snprintf(v.projet, sizeof(v.projet), "%s", x->projet); snprintf(v.nom, sizeof(v.nom), "%s", x->cible); voirFiche(&v); }
+                else { snprintf(recherche, sizeof(recherche), "%.47s", x->slug); tri = TRI_PERTINENCE; categorie = 0; debutMods = 0; vueInstalles = 0; ouvrir(MODS); }
+            } else {
+                /* rien n'est effacé : on allume la dépendance, ou on éteint le fichier en cause */
+                if(contenuBasculer(instance, CONTENU_MODS, x->sorte == PB_ETEINTE ? x->cibleFichier : x->fichier) != 0) erreurEcran();
+                else ouvrir(VERIF);
+            }
+        }
+        return;
+    }
     if((page == MODS || page == PACKS) && (b & TRIANGLE)) { ouvrirClavier(); return; }
     if((page == MODS || page == PACKS) && (b & (L1 | R1))) { if((b & R1) && n == 30) debutMods += 30; else if((b & L1) && debutMods >= 30) debutMods -= 30; else return; ouvrir(page); return; }
     if(page == MODS && (b & CARRE)) { retourPresents = MODS; ouvrir(PRESENTS); return; }
-    if((page == MODS || page == PACKS) && (b & (GAUCHE | DROITE | R2)) && tache == RIEN) {
-        int k = page == MODS ? NB_CAT_MODS : NB_CAT_PACKS;
-        if(b & R2) tri = (tri + 1) % TRI_NB; else categorie = (categorie + k + (b & DROITE ? 1 : -1)) % k;
+    if((page == MODS || page == PACKS) && (b & (GAUCHE | DROITE | REGLAGES)) && tache == RIEN) {
+        int k = nbCategories();
+        if(b & REGLAGES) tri = (tri + 1) % TRI_NB; else categorie = (categorie + k + (b & DROITE ? 1 : -1)) % k;
         debutMods = 0; ouvrir(page); return;
     }
     if(page == PRESENTS && n > 0 && (b & TRIANGLE)) {
         if(l->projet[0]) voirFiche(l); else { snprintf(message, sizeof(message), "%s", _T("Ce fichier n'est pas reconnu par Modrinth : pas de fiche")); messageRouge = 1; }
         return;
     }
+    if(page == PRESENTS && (b & CARRE) && n > 0 && majDe(l->id)) { snprintf(majFichier, sizeof(majFichier), "%s", l->id); demander(METTRE_A_JOUR, PRESENTS); return; }
+    if(page == PRESENTS && (b & REGLAGES) && nmajs > 0) { majFichier[0] = 0; demander(METTRE_A_JOUR, PRESENTS); return; }
+    if(page == PRESENTS && (b & R1) && n > 0) {
+        snprintf(retirerFichier, sizeof(retirerFichier), "%s", l->id); snprintf(retirerNom, sizeof(retirerNom), "%s", l->nom);
+        confirmer = 4; confChoix = 0; message[0] = 0; pageDepuis = maintenant; return;
+    }
     if(n == 0) return;
     if(b & CROIX) switch(page) {
-        case INSTANCES:
-            if(choix[page] == n - 2) ouvrir(VERSIONS);
-            else if(choix[page] == n - 1) { recherche[0] = 0; debutMods = 0; ouvrir(PACKS); }
-            else { viser(l); jouer(); }
-            break;
         case VERSIONS: snprintf(minecraft, sizeof(minecraft), "%s", l->id); ouvrir(CHARGEURS); break;
         case CHARGEURS:
             snprintf(ideeUid, sizeof(ideeUid), "%s", l->extra == 1 ? "net.minecraftforge" : l->extra == 2 ? "net.neoforged" : l->extra == 3 ? "net.fabricmc.fabric-loader" : l->extra == 4 ? "org.quiltmc.quilt-loader" : ""); snprintf(ideeVersion, sizeof(ideeVersion), "%s", l->id);
             demander(CREER, page); break;
         case MODS: case PACKS: voirFiche(l); break;
-        case PRESENTS: { int c = choix[page]; if(modBasculer(instance, l->id) != 0) { snprintf(message, sizeof(message), "%s", avance.erreur); messageRouge = 1; break; }
-            message[0] = 0; nb[page] = modsPresents(instance, listes[page], MAXI); choix[page] = choixAvant = c < nb[page] ? c : 0; break; }
+        case PRESENTS: if(basculer(l->id) != 0) { erreurEcran(); break; }
+            message[0] = 0; relirePresents(); break;
+
         case OPTIONS:
             if(strcmp(l->id, "jouer") == 0) jouer();
             else if(strcmp(l->id, "duo") == 0) { char mc[32], ch[64]; decouper(&fiche, mc, ch); duoRegler(instance, !duoActif(instance, ch)); ouvrir(OPTIONS); }
-            else if(strcmp(l->id, "mods") == 0) mods(OPTIONS);
-            else if(strcmp(l->id, "presents") == 0) { retourPresents = OPTIONS; ouvrir(PRESENTS); }
+            else if(strcmp(l->id, "mods") == 0) contenu(OPTIONS, CONTENU_MODS, 0);
+            else if(strcmp(l->id, "presents") == 0) contenu(OPTIONS, CONTENU_MODS, 1);
+            else if(strcmp(l->id, "shaders") == 0) contenu(OPTIONS, CONTENU_SHADERS, 0);
+            else if(strcmp(l->id, "ressources") == 0) contenu(OPTIONS, CONTENU_RESSOURCES, 0);
+            else if(strcmp(l->id, "verifier") == 0) contenu(OPTIONS, SEC_VERIF, 0);
+
             else { confirmer = 1; confChoix = 0; message[0] = 0; pageDepuis = maintenant; }
             break;
-    }
-    else if(page == INSTANCES && choix[page] < n - 2 && (b & (TRIANGLE | CARRE))) {
-        viser(l);
-        if(b & CARRE) { choix[OPTIONS] = 0; ouvrir(OPTIONS); }
-        else if(strchr(l->detail, ',') == NULL) { snprintf(message, sizeof(message), "%s", _T("Cette instance n'a pas de chargeur de mods")); messageRouge = 1; }
-        else mods(INSTANCES);
     }
 }
 const char *ecranOu(void) {
     static char t[500];
-    static const char *const p[] = { "instances", "versions", "chargeurs", "mods", "presents", "modpacks", "options", "fiche", "parametres" };
+    static const char *const p[] = { "instances", "versions", "chargeurs", "mods", "presents", "modpacks", "options", "fiche", "parametres", "verification" };
+
     if(clavier) { snprintf(t, sizeof(t), "clavier « %s », touche « %c »", saisie, touches[ty][tx]); return t; }
     if(confirmer == 3) { snprintf(t, sizeof(t), "maj, redémarrer ?, choix « %s »", confChoix ? "Redémarrer" : "Plus tard"); return t; }
     if(confirmer == 2) { snprintf(t, sizeof(t), "fiche, retirer « %s » ?, choix « %s »", mf.titre, confChoix ? "Retirer" : "Annuler"); return t; }
     if(dialogueLangue) { snprintf(t, sizeof(t), "langues, choix %d « %s »", curseurLangue, curseurLangue ? langueNom(curseurLangue - 1) : "auto"); return t; }
-    if(page == PARAMETRES && choix[page] == 1) { snprintf(t, sizeof(t), "parametres, Mise à jour %s, état %d, auto %d", mv.version, mv.etat, mv.automatique); return t; }
-    if(page == PARAMETRES && choix[page] == 2) { snprintf(t, sizeof(t), "parametres, Langue « %s », choisie %d", langueNom(langue()), langueChoisie()); return t; }
-    if(page == PARAMETRES && choix[page] == 3) { snprintf(t, sizeof(t), "parametres, Version Debug %s", debugActif(MAJ_RACINE) ? "active" : "coupée"); return t; }
+    const char *id = page == PARAMETRES ? listes[page][choix[page]].id : "";
+    if(!strcmp(id, "maj")) { snprintf(t, sizeof(t), "parametres, Mise à jour %s, état %d, auto %d", mv.version, mv.etat, mv.automatique); return t; }
+    if(!strcmp(id, "vue")) { snprintf(t, sizeof(t), "parametres, Présentation %s", carrousel ? "carrousel" : "grille"); return t; }
+    if(!strcmp(id, "langue")) { snprintf(t, sizeof(t), "parametres, Langue « %s », choisie %d", langueNom(langue()), langueChoisie()); return t; }
+    if(!strcmp(id, "debug")) { snprintf(t, sizeof(t), "parametres, Version Debug %s", debugActif(MAJ_RACINE) ? "active" : "coupée"); return t; }
     if(page == PARAMETRES) { static const char *const e[] = { "pas installé", "installé, coupé", "installé, actif" }; snprintf(t, sizeof(t), "parametres, GnmScale %s, message « %s »", e[greffon.etat], message); return t; }
     if(page == FICHE) { snprintf(t, sizeof(t), "fiche, onglet %d, ligne %d/%d, image %d/%d%s, etat %d, installe %d « %s », tache %d, message « %s »", mfOnglet, mfHaut, ntraits, mfImage + 1, mf.nvues, mfGrand ? " en grand" : "", mfEtat, mf.installe, mf.titre, tache, message); return t; }
+    if(confirmer == 4) { snprintf(t, sizeof(t), "presents, retirer « %s » ?, choix « %s »", retirerNom, confChoix ? "Retirer" : "Annuler"); return t; }
     if(confirmer) { snprintf(t, sizeof(t), "options, supprimer « %s » ?, choix « %s »", instanceNom, confChoix ? "Supprimer" : "Annuler"); return t; }
-    snprintf(t, sizeof(t), "%s, %d/%d « %s », tache %d, %s %d/%d, message « %s »", p[page], choix[page] + 1, nb[page], nb[page] ? listes[page][choix[page]].nom : "", tache, avance.etape, avance.faits, avance.total, message);
+    snprintf(t, sizeof(t), "%s, %d/%d « %s », tache %d, %s %d/%d, message « %s », section %d, majs %d, problemes %d", p[page], choix[page] + 1, nb[page],
+             !nb[page] ? "" : page == VERIF ? problemes[choix[page]].mod : listes[page][choix[page]].nom, tache, avance.etape, avance.faits, avance.total, message, pageContenu() ? section() : -1, nmajs, nproblemes);
+
     return t;
 }
 
@@ -900,19 +1162,22 @@ static float defilement(int i, int n) {        /* décalage de la rangée quand 
     return s < -70 ? -70 : s > total - 1210 ? total - 1210 : s;
 }
 static void jauge(float x, float y, int niveau, unsigned vide);
-static void accueil(void) {
-    int n = nb[INSTANCES], c = choix[INSTANCES], i;
-    Ligne *l = &listes[INSTANCES][c];
-    float t = avancee(choixDepuis, DUREE_CARTE), defil, x = 0, w, cx = 640;
-    char s[200], mc[32], ch[64];
-    if(choixAvant >= n) choixAvant = c;
-    defil = defilement(choixAvant, n) * (1 - t) + defilement(c, n) * t;
+/* Le titre, à droite la recherche, le compte et l'adresse ; le bandeau de mise à jour entre les deux. */
+static void enteteAccueil(const char *adresse) {
+    char s[200];
     float fin = 1216, debut = 64 + texte(64, 30, 48, CLAIR, 0, _T("Mes instances"));
-    if(n > 2) {
-        snprintf(s, sizeof(s), n > 3 ? _T("%d instances") : _T("%d instance"), n - 2);
-        droite(1216, 42, 28, GRIS, s); fin -= largeur(28, s);
-    } else centre(640, 116, 28, GRIS, 1100, _T("Aucune instance pour l'instant : créez-en une, ou choisissez un modpack."));
-    if(mv.etat != MAJ_RIEN) {           /* le bandeau tient entre le titre et le compte */
+    if(adresse && *adresse) { droite(fin, 45, 24, GRIS, adresse); fin -= largeur(24, adresse) + 28; }
+    if(ntoutes) {
+        if(filtre[0]) snprintf(s, sizeof(s), "%d / %d", nb[INSTANCES], ntoutes); else snprintf(s, sizeof(s), ntoutes > 1 ? _T("%d instances") : _T("%d instance"), ntoutes);
+        droite(fin, 42, 28, GRIS, s); fin -= largeur(28, s) + 20;
+    }
+    if(filtre[0]) {
+        float w;
+        snprintf(s, sizeof(s), "« %s »", filtre);
+        w = largeur(28, s); if(w > 260) w = 260;
+        contour(fin - w - 24, 34, w + 24, 44, 2, VERT); texte(fin - w - 12, 42, 28, CLAIR, 260, s); fin -= w + 44;
+    }
+    if(mv.etat != MAJ_RIEN) {
         float wm, place = fin - debut - 88, mx;
         snprintf(s, sizeof(s), mv.etat == MAJ_PRETE ? _T("Mise à jour %s prête  ·  OPTIONS") : mv.etat == MAJ_ENCOURS ? _T("Mise à jour %s en cours  ·  OPTIONS") : _T("Mise à jour %s disponible  ·  OPTIONS"), mv.version);
         wm = largeur(24, s); if(wm > place) wm = place;
@@ -922,36 +1187,121 @@ static void accueil(void) {
         rect(mx - wm / 2 - 26, 38, wm + 40, 36, PANNEAU); disque(mx - wm / 2 - 10, 56, 5, VERT);
         centre(mx, 43, 24, CLAIR, wm + 1, s);
     }
+}
+static void rienTrouve(float y) {
+    char s[200];
+    snprintf(s, sizeof(s), _T("Aucune instance ne correspond à « %s »"), filtre);
+    centre(640, y, 32, CLAIR, 1152, s);
+}
+/* Comme texte(), mais jamais rétréci : en grille, rien sous 24 points. */
+static void coupe(float x, float y, float taille, unsigned c, float max, const char *s) { entier = 1; texte(x, y, taille, c, max, s); entier = 0; }
+#define CARTE_L 276.f
+#define CARTE_H 172.f
+static void carteGrille(const Ligne *l, float x, float y, int ici, float f) {
+    float e = ici ? 5 * f : 0, w = CARTE_L + 2 * e, h = CARTE_H + 2 * e;
+    unsigned fort = ici ? FOND : CLAIR, faible = ici ? 0xFF4A423Cu : GRIS;
+    x -= e; y -= e;
+    if(ici) { rect(x - 8, y - 4, w + 16, h + 16, 0x60000000u); contour(x - 4, y - 4, w + 8, h + 8, 4, VERT); }
+    if(!SPECIALE(l)) {
+        char mc[32], ch[64], nom[16];
+        const Theme *t;
+        const Compat *k;
+        float wn;
+        decouper(l, mc, ch);
+        t = themeDe(ch); k = compatDe(mc, ch);
+        degrade(x, y, w, 84, t->ciel, t->sol);
+        relief(x + w * .66f, y + 30, 10, 4, hache(l->nom), t);
+        degrade(x, y, w, 52, 0xA0000000u, 0);
+        texte(x + 12, y + 8, 38, CLAIR, 150, mc);
+        if(*ch) snprintf(nom, sizeof(nom), "%.*s", (int)strcspn(ch, " "), ch); else snprintf(nom, sizeof(nom), "Vanilla");
+        wn = largeur(24, nom) + 16;
+        rect(x + w - wn, y + 54, wn, 30, 0xD0100D0Bu); texte(x + w - wn + 8, y + 56, 24, CLAIR, 0, nom);
+        rect(x, y + 84, w, h - 84, ici ? CLAIR : PANNEAU);
+        coupe(x + 12, y + 92, 28, fort, w - 24, l->nom);
+        if(k && ici) rect(x + 8, y + 130, 42, 30, FOND);
+        jauge(x + 12, y + 134, k ? k->niveau : 0, GRIS);
+        coupe(x + 60, y + 134, 24, faible, w - 70, _T(compatNom(k ? k->niveau : 0)));
+    } else {
+        degrade(x, y, w, h, 0xFF453D34u, 0xFF231F1Au);
+        contour(x + 8, y + 8, w - 16, h - 16, 2, 0x60FFFFFFu);
+        if(l->extra == 1) {
+            rect(x + w / 2 - 30, y + 62, 60, 14, VERT); rect(x + w / 2 - 7, y + 39, 14, 23, VERT); rect(x + w / 2 - 7, y + 76, 14, 23, VERT);
+        } else {
+            relief(x + w / 2 - 52, y + 48, 14, 2, 0x1234, &themes[1]);
+            relief(x + w / 2 + 52, y + 48, 14, 2, 0x99, &themes[3]);
+            relief(x + w / 2, y + 66, 14, 2, 0x5555, &themes[4]);
+        }
+        centre(x + w / 2, y + 128, 28, CLAIR, w - 24, l->nom);
+    }
+}
+static void grille(void) {
+    int n = nb[INSTANCES], c = choix[INSTANCES], i, rangs = (n + COLS - 1) / COLS;
+    float t = choixAvant == c ? 1 : avancee(choixDepuis, DUREE_CARTE), cible;
+    if(c / COLS < rangeeHaute) rangeeHaute = c / COLS;
+    if(c / COLS >= rangeeHaute + PAGE_G / COLS) rangeeHaute = c / COLS - PAGE_G / COLS + 1;
+    if(rangeeHaute > rangs - PAGE_G / COLS) rangeeHaute = rangs - PAGE_G / COLS;
+    if(rangeeHaute < 0) rangeeHaute = 0;
+    cible = rangeeHaute * 184.f;
+    if(defilG < 0) defilG = cible;
+    else defilG += (cible - defilG) * (1 - expf(-(float)(maintenant - defilT) / 70000.f));
+    defilT = maintenant;
+    for(i = 0; i < n; i++) {
+        float y = 100 + i / COLS * 184 - defilG;
+        if(i != c && y > -CARTE_H && y < 650) carteGrille(&listes[INSTANCES][i], 58 + i % COLS * 296, y, 0, 0);
+    }
+    if(c < n) carteGrille(&listes[INSTANCES][c], 58 + c % COLS * 296, 100 + c / COLS * 184 - defilG, 1, t);
+    if(rangs > PAGE_G / COLS) {
+        float H = 540, h = H * (PAGE_G / COLS) / rangs;
+        if(h < 24) h = 24;
+        rect(1244, 100, 6, H, PANNEAU); rect(1244, 100 + (H - h) * defilG / ((rangs - PAGE_G / COLS) * 184.f), 6, h, GRIS);
+    }
+    if(!ntoutes) paragraphe(140, 320, 28, GRIS, 1000, 3, _T("Aucune instance pour l'instant : créez-en une, ou choisissez un modpack."));
+    else if(!n) rienTrouve(320);
+}
+static void accueil(const char *adresse) {
+    int n = nb[INSTANCES], c = choix[INSTANCES], i;
+    Ligne *l = &listes[INSTANCES][c];
+    float t = avancee(choixDepuis, DUREE_CARTE), defil, x = 0, w, cx = 640;
+    char s[200], mc[32], ch[64];
+    if(!carrousel) {
+        grille();
+        degrade(0, 0, 1280, 90, 0xFF332A22u, 0xFF2F261Fu);        /* ce qui défile passe sous le titre et la légende */
+        rect(0, 646, 1280, 6, 0xFF17130Fu);
+        enteteAccueil(adresse);
+        return;
+    }
+    enteteAccueil(adresse);
+    if(n == 0) { rienTrouve(300); return; }
+    if(choixAvant >= n) choixAvant = c;
+    if(!ntoutes) centre(640, 116, 28, GRIS, 1100, _T("Aucune instance pour l'instant : créez-en une, ou choisissez un modpack."));
+    defil = defilement(choixAvant, n) * (1 - t) + defilement(c, n) * t;
     for(i = 0; i < n; i++) {
         float f = i == c ? (c == choixAvant ? 1 : t) : i == choixAvant ? 1 - t : 0, cote = CARTE + (GRANDE - CARTE) * f, gx = x - defil;
         x += cote + ECART;
         if(gx > 1290 || gx + cote < -10) continue;
-        if(i != c) carte(&listes[INSTANCES][i], i == n - 2 ? 1 : i == n - 1 ? 2 : 0, gx, 282 - cote / 2, cote, f);
+        if(i != c) carte(&listes[INSTANCES][i], listes[INSTANCES][i].id[0] ? 0 : listes[INSTANCES][i].extra, gx, 282 - cote / 2, cote, f);
     }
     {   /* la carte choisie par-dessus ses voisines */
         float f = c == choixAvant ? 1 : t, cote = CARTE + (GRANDE - CARTE) * f, gx = c * (CARTE + ECART) + (choixAvant < c ? (GRANDE - CARTE) * (1 - t) : 0) - defil;
-        carte(l, c == n - 2 ? 1 : c == n - 1 ? 2 : 0, gx, 282 - cote / 2, cote, f);
+        carte(l, SPECIALE(l) ? l->extra : 0, gx, 282 - cote / 2, cote, f);
     }
     if(defil > -60) { disque(30, 282, 20, 0xE0100D0Bu); flecheG(21, 282, 11, CLAIR); }
     if(defil + 1210 < n * CARTE + (n - 1) * ECART + GRANDE - CARTE - 1) { disque(1250, 282, 20, 0xE0100D0Bu); flecheD(1259, 282, 11, CLAIR); }
     centre(cx, 433, 46, CLAIR, 1152, l->nom);
-    if(c < n - 2) {
-        int avecMods;
+    if(!SPECIALE(l)) {
         decouper(l, mc, ch);
-        avecMods = *ch != 0;
-        snprintf(s, sizeof(s), "Minecraft %s  ·  %s", mc, avecMods ? ch : _T("sans mods"));
+        snprintf(s, sizeof(s), "Minecraft %s  ·  %s", mc, *ch ? ch : "Vanilla");
         centre(cx + 25, 481, 28, GRIS, 1100, s);
         {
             const Compat *k = compatDe(mc, ch);
             w = largeur(28, s); if(w > 1100) w = 1100;
             jauge(cx + 25 - w / 2 - 50, 481, k ? k->niveau : 0, GRIS);
         }
-        w = actionLargeur(_T("Jouer")) + (avecMods ? actionLargeur(_T("Mods")) : 0) + actionLargeur(_T("Options")) - 16;
+        w = actionLargeur(_T("Jouer")) + actionLargeur(_T("Options")) - 16;
         x = action(cx - w / 2, 516, CROIX, _T("Jouer"), 1);
-        if(avecMods) x = action(x, 516, TRIANGLE, _T("Mods"), 0);
         action(x, 516, CARRE, _T("Options"), 0);
     } else {
-        const char *r = c == n - 2 ? _T("Créer") : _T("Voir");
+        const char *r = l->extra == 1 ? _T("Créer") : _T("Voir");
         centre(cx, 481, 28, GRIS, 1152, l->detail);
         action(cx - (actionLargeur(r) - 16) / 2, 516, CROIX, r, 1);
     }
@@ -1004,7 +1354,7 @@ static void liste(void) {
         float y = LISTE_Y + i * LIGNE_PAS, d = 0;
         int sous = fabsf(y - py) < 34;
         unsigned fort = sous ? FOND : CLAIR, faible = sous ? 0xFF4A423Cu : GRIS;
-        if(page == VERSIONS) {        } else if(page == VERSIONS) {
+        if(page == VERSIONS) {
             int v = compatMeilleure(l->nom);
             if(v) { if(sous) rect(64 + w - 58, y + 14, 46, 36, FOND); jauge(64 + w - 52, y + 21, v, GRIS); d = 56; }
         }
@@ -1090,6 +1440,21 @@ static void panneauLangue(float x, float w) {
     rect(x, 264, w, 2, RELIEF);
     paragraphe(x, 280, 28, CLAIR, w, 3, _T("La langue du launcher, et celle des prochaines instances."));
 }
+/* La présentation de l'accueil : les deux, en petit, celle qui sert entourée. */
+static void panneauVue(float x, float w) {
+    int i, k;
+    paragraphe(x, 118, 40, CLAIR, w, 2, _T("Présentation des instances"));
+    for(i = 0; i < 2; i++) {
+        float x0 = x + i * (w / 2 + 8), l = w / 2 - 8;
+        rect(x0, 230, l, 150, FOND);
+        if(i == carrousel) contour(x0 - 4, 226, l + 8, 158, 4, VERT);
+        if(i == 0) for(k = 0; k < 8; k++) rect(x0 + 22 + k % 4 * (l - 36) / 4, 262 + k / 4 * 46, (l - 36) / 4 - 8, 40, k ? RELIEF : CLAIR);
+        else { rect(x0 + 16, 275, 50, 50, RELIEF); rect(x0 + l / 2 - 36, 264, 72, 72, CLAIR); rect(x0 + l - 66, 275, 50, 50, RELIEF); }
+        centre(x0 + l / 2, 394, 28, i == carrousel ? CLAIR : GRIS, l, i ? _T("Carrousel") : _T("Grille"));
+    }
+    rect(x, 450, w, 2, RELIEF);
+    paragraphe(x, 468, 28, CLAIR, w, 3, _T("La façon d'afficher vos instances sur l'accueil."));
+}
 /* Seulement si une version Debug est posée sur la console : textes pour qui développe, non traduits. */
 static void panneauDebug(float x, float w) {
     int actif = debugActif(MAJ_RACINE);
@@ -1108,12 +1473,12 @@ static void panneauDetail(void) {
     char s[256], mc[32], ch[64];
     rect(x, LISTE_Y, w, 472, 0xC0231F1Au);
     if(nb[page] == 0) { centre(x + w / 2, 320, 30, GRIS, 560, _T("Rien à afficher ici.")); return; }
-    if(page == PARAMETRES) { if(strcmp(l->id, "maj") == 0) panneauMaj(tx0, tw); else if(strcmp(l->id, "langue") == 0) panneauLangue(tx0, tw); else if(strcmp(l->id, "debug") == 0) panneauDebug(tx0, tw); else panneauGreffon(tx0, tw); return; }
+    if(page == PARAMETRES) { if(strcmp(l->id, "maj") == 0) panneauMaj(tx0, tw); else if(strcmp(l->id, "langue") == 0) panneauLangue(tx0, tw); else if(strcmp(l->id, "debug") == 0) panneauDebug(tx0, tw); else if(strcmp(l->id, "vue") == 0) panneauVue(tx0, tw); else panneauGreffon(tx0, tw); return; }
     if(page == OPTIONS) {
         decouper(&fiche, mc, ch);
         banniere(themeDe(ch), hache(fiche.nom), x, LISTE_Y, w, 200);
         y = 320 + paragraphe(tx0, 320, 40, CLAIR, tw, 2, fiche.nom);
-        snprintf(s, sizeof(s), "Minecraft %s  ·  %s", mc, *ch ? ch : _T("sans mods"));
+        snprintf(s, sizeof(s), "Minecraft %s  ·  %s", mc, *ch ? ch : "Vanilla");
         texte(tx0, y + 4, 28, GRIS, tw, s);
         rect(tx0, y + 48, tw, 2, RELIEF);
         paragraphe(tx0, y + 64, 28, strcmp(l->id, "supprimer") == 0 ? ROUGE : CLAIR, tw, 3, l->detail);
@@ -1127,7 +1492,7 @@ static void panneauDetail(void) {
         }
         rect(tx0, 424, tw, 2, RELIEF);
         if(compatMeilleure(l->nom)) {
-            static const char *const ch[][2] = { { "", "Sans mods" }, { "forge", "Forge" }, { "neoforge", "NeoForge" }, { "fabric", "Fabric" }, { "quilt", "Quilt" } };
+            static const char *const ch[][2] = { { "", "Vanilla" }, { "forge", "Forge" }, { "neoforge", "NeoForge" }, { "fabric", "Fabric" }, { "quilt", "Quilt" } };
             int i;
             for(i = 0; i < 5; i++) compatLigne(tx0, 434 + i * 28, tw, l->nom, ch[i][0], _T(ch[i][1]));
         } else paragraphe(tx0, 446, 30, CLAIR, tw, 2, _T("Pas encore essayée sur PS4 : elle peut ne pas démarrer."));
@@ -1184,57 +1549,170 @@ static float pastille(float x, float y, const char *s, unsigned fond, unsigned e
     rect(x, y, w, 30, fond); texte(x + 10, y + 2, 24, encre, 0, s);
     return w;
 }
+/* Les sections du contenu : L2, les onglets que l'instance permet, R2. */
+static void onglets(void) {
+    int i, s = section();
+    float x = 64, total = 0, taille, marge = 36;
+    for(taille = 26; ; marge -= 4) {
+        for(total = 0, i = 0; i < SECTIONS; i++) if(permis[i]) total += largeur(taille, _T(nomsSection[i])) + marge + 6;
+        if(total <= 1060 || marge <= 12) break;
+        if(taille > 24) taille = 24;
+    }
+    rect(x, 99, 36, 26, RELIEF); centre(x + 18, 100, 24, CLAIR, 0, "L2"); x += 46;
+    for(i = 0; i < SECTIONS; i++) if(permis[i]) {
+        const char *nom = _T(nomsSection[i]);
+        float w = largeur(taille, nom) + marge;
+        rect(x, 92, w, 40, i == s ? CLAIR : PANNEAU);
+        if(i == s) rect(x, 132, w, 4, VERT);
+        centre(x + w / 2, 98, taille, i == s ? FOND : GRIS, 0, nom);
+        x += w + 6;
+    }
+    rect(x + 4, 99, 36, 26, RELIEF); centre(x + 22, 100, 24, CLAIR, 0, "R2");
+}
+/* Catégories en pastilles (celles d'à côté restent en vue) ; le tri à droite. */
 static void barreFiltres(void) {
-    const char *cat = _T(page == MODS ? categoriesMods[categorie][1] : categoriesPacks[categorie][1]);
-    char s[160];
-    float x = 64, w;
-    snprintf(s, sizeof(s), _T("Catégorie : %s"), cat);
-    w = largeur(24, s);
-    rect(x, 92, w + 92, 40, PANNEAU);
-    flecheG(x + 14, 112, 9, CLAIR); texte(x + 46, 99, 24, CLAIR, 0, s); flecheD(x + w + 78, 112, 9, CLAIR);
-    x += w + 108;
-    snprintf(s, sizeof(s), _T("Tri : %s"), _T(nomsTri[tri]));
-    w = largeur(24, s);
-    rect(x, 92, w + 76, 40, PANNEAU);
-    rect(x + 10, 99, 36, 26, RELIEF); centre(x + 28, 100, 24, CLAIR, 0, "R2");
-    texte(x + 56, 99, 24, CLAIR, 0, s);
+    int s = page == PACKS ? SEC_PACKS : sorte, k = nbCategories(), i, debut = 0;
+    float y = page == PACKS && !dansContenu ? 92 : 142, x, w, place;
+    char t[160];
+    snprintf(t, sizeof(t), _T("Tri : %s"), _T(nomsTri[tri]));
+    w = largeur(24, t) + 152;
+    x = 1216 - w;
+    rect(x, y, w, 36, PANNEAU);
+    rect(x + 8, y + 5, 112, 26, RELIEF); centre(x + 64, y + 6, 24, CLAIR, 0, "OPTIONS");
+    texte(x + 132, y + 5, 24, CLAIR, 0, t);
+    place = x - 16 - 64 - 56;
+    for(;;) {
+        float somme = 0;
+        for(i = debut; i <= categorie; i++) somme += largeur(24, _T(categorieDe(s, i, 1))) + 30;
+        if(somme <= place || debut >= categorie) break;
+        debut++;
+    }
+    flecheG(66, y + 18, 9, debut || categorie ? CLAIR : GRIS);
+    for(x = 88, i = debut; i < k; i++) {
+        const char *nom = _T(categorieDe(s, i, 1));
+        w = largeur(24, nom) + 24;
+        if(x + w > 88 + place && i > categorie) break;
+        rect(x, y, w, 36, i == categorie ? VERT : PANNEAU);
+        texte(x + 12, y + 5, 24, i == categorie ? FOND : CLAIR, 0, nom);
+        x += w + 6;
+    }
+    flecheD(x + 16, y + 18, 9, CLAIR);
+}
+/* Une ligne d'avertissement ou de conseil sous les filtres ; rend le haut de la liste. */
+static float annonce(float y) {
+    const char *t = NULL;
+    int alerteS = 0, deux;
+    if(page == PACKS) t = dansContenu ? _T("Installer un modpack crée une nouvelle instance.") : NULL;
+    else if(sorte == CONTENU_SHADERS && tache == RIEN) { t = shadersAvis(chargeurShaders); alerteS = 1; }
+    else if(sorte == CONTENU_RESSOURCES) t = _T("Après installation, le pack se choisit dans les options du jeu.");
+    if(!t) return y;
+    deux = largeur(24, t) > 1096;
+    rect(64, y, 1152, deux ? 62 : 34, 0xC0231F1Au);
+    rect(64, y, 6, deux ? 62 : 34, alerteS ? 0xFF3CC8F0u : VERT);
+    if(alerteS) { triangle(92, y + 5, 106, y + 29, 78, y + 29, 0xFF3CC8F0u); rect(90, y + 12, 4, 8, FOND); rect(90, y + 23, 4, 4, FOND); }
+    paragraphe(116, y + 3, 24, CLAIR, 1096, 2, t);
+    return y + (deux ? 68 : 40);
+}
+static const char *etatDe(const Ligne *l, unsigned *fond) {
+    const Probleme *x = problemeDe(l->id);
+    if(x) { *fond = x->gravite > 1 ? 0xFF3A3AA8u : 0xFF1E6E9Au; return x->gravite > 1 ? _T("Problème") : _T("À surveiller"); }
+    if(majDe(l->id)) { *fond = 0xFF9A5A1Eu; return _T("Mise à jour"); }
+    *fond = 0xFF55504Au;
+    if(nmajs < 0) return "";
+    return l->projet[0] ? _T("À jour") : _T("Non reconnu");
 }
 static void rangees(void) {
-    int n = nb[page], c = choix[page], i, mods = page != PRESENTS;
-    float y0 = mods ? 142 : 112, t = avancee(choixDepuis, DUREE_LIGNE), py, w = n > RANGEES ? 1134 : 1152;
-    char s[200], v[32];
+    int n = nb[page], c = choix[page], i, mods = page != PRESENTS, r;
+    float y0, t = avancee(choixDepuis, DUREE_LIGNE), py, w, pas, h, cote;
+    char s[240], v[32];
     if(mods) barreFiltres();
-    if(n == 0) { centre(640, 330, 30, GRIS, 1100, tache != RIEN ? "" : page == PRESENTS ? _T("Aucun mod dans cette instance.") : _T("Rien à afficher ici.")); return; }
+    y0 = !pageContenu() ? 142 : annonce(mods ? 184 : 146);
+    pas = (int)((646 - y0) / RANGEES);
+    if(pas > RANGEE_PAS) pas = RANGEE_PAS;
+    h = pas - 6; cote = h - 14 > 76 ? 76 : h - 14; r = RANGEES;
+    w = n > r ? 1134 : 1152;
+    if(n == 0) { centre(640, 370, 30, GRIS, 1100, tache != RIEN ? "" : page != PRESENTS ? _T("Rien à afficher ici.") : sorte == CONTENU_MODS ? _T("Aucun mod dans cette instance.") : sorte == CONTENU_SHADERS ? _T("Aucun shader dans cette instance.") : _T("Aucun pack de ressources dans cette instance.")); return; }
     if(c < haut[page]) haut[page] = c;
-    if(c >= haut[page] + RANGEES) haut[page] = c - RANGEES + 1;
+    if(c >= haut[page] + r) haut[page] = c - r + 1;
     if(haut[page] > n - 1) haut[page] = 0;
-    py = y0 + (c - haut[page]) * RANGEE_PAS;
-    if(t < 1 && choixAvant >= haut[page] && choixAvant < haut[page] + RANGEES) py = y0 + (choixAvant - haut[page] + (c - choixAvant) * t) * RANGEE_PAS;
-    for(i = 0; i < RANGEES && haut[page] + i < n; i++) rect(64, y0 + i * RANGEE_PAS, w, 90, 0xD02B2520u);
-    rect(64, py, w, 90, CLAIR); rect(64, py, 8, 90, VERT);
-    for(i = 0; i < RANGEES && haut[page] + i < n; i++) {
+    py = y0 + (c - haut[page]) * pas;
+    if(t < 1 && choixAvant >= haut[page] && choixAvant < haut[page] + r) py = y0 + (choixAvant - haut[page] + (c - choixAvant) * t) * pas;
+    for(i = 0; i < r && haut[page] + i < n; i++) rect(64, y0 + i * pas, w, h, 0xD02B2520u);
+    rect(64, py, w, h, CLAIR); rect(64, py, 8, h, VERT);
+    for(i = 0; i < r && haut[page] + i < n; i++) {
         Ligne *l = &listes[page][haut[page] + i];
-        float y = y0 + i * RANGEE_PAS, fin = 64 + w - 16, tx1 = 176, x;
-        int sous = fabsf(y - py) < 48;
-        unsigned fort = sous ? FOND : CLAIR, faible = sous ? 0xFF4A423Cu : GRIS;
-        const char *marque = !l->installe ? "" : l->installe == 1 ? _T("Installé") : _T("Éteint");
-        float wm = *marque ? largeur(24, marque) + 20 : 0, place;
-        icone(l->icone, l->nom, 82, y + 7, 76);
+        float y = y0 + i * pas, fin = 64 + w - 16, tx1 = 98 + cote, x, haut1 = y + (h - 68) / 2, place;
+        int sous = fabsf(y - py) < pas / 2;
+        unsigned fort = sous ? FOND : CLAIR, faible = sous ? 0xFF4A423Cu : GRIS, fe = 0;
+        const char *marque = !l->installe ? "" : l->installe == 1 ? _T("Installé") : _T("Éteint"), *etat = "", *detail = l->detail;
+        float wm, we;
+        if(page == PRESENTS) {
+            const Probleme *pb = problemeDe(l->id);
+            const MiseAJour *m = majDe(l->id);
+            marque = l->installe == 2 ? _T("Éteint") : "";
+            etat = etatDe(l, &fe);
+            if(pb) detail = pb->texte; else if(m) { snprintf(s, sizeof(s), _T("Nouvelle version : %s"), m->nouvelle); detail = s; }
+        }
+        wm = *marque ? largeur(24, marque) + 20 : 0; we = *etat ? largeur(24, etat) + 20 : 0;
+        icone(l->icone, l->nom, 82, y + (h - cote) / 2, cote);
         if(mods && l->extra > 0) {
             nombre(v, sizeof(v), l->extra);
-            droite(fin, y + 14, 30, fort, v); droite(fin, y + 52, 24, faible, _T("téléchargements"));
+            droite(fin, haut1 + 4, 30, fort, v); droite(fin, haut1 + 40, 24, faible, _T("téléchargements"));
             fin -= 210;
         }
-        place = fin - tx1 - (wm ? wm + 16 : 0);
-        x = tx1 + texte(tx1, y + 10, 30, fort, place * .72f, l->nom);
-        if(l->auteur[0]) { snprintf(s, sizeof(s), _T("par %s"), l->auteur); x += 14 + texte(x + 14, y + 15, 24, faible, tx1 + place - x - 14, s); }
-        if(*marque) pastille(fin - wm, y + 12, marque, l->installe == 1 ? 0xFF2F6A28u : 0xFF55504Au, CLAIR);
-        if(l->detail[0]) texte(tx1, y + 52, 24, faible, fin - tx1, l->detail);
+        if(detail[0]) texte(tx1, haut1 + 40, 24, faible, fin - tx1, detail);
+        place = fin - tx1 - (wm ? wm + 12 : 0) - (we ? we + 12 : 0);
+        x = tx1 + texte(tx1, haut1, 30, fort, place * (l->auteur[0] ? .72f : 1), l->nom);
+        if(l->auteur[0]) { char a[80]; snprintf(a, sizeof(a), _T("par %s"), l->auteur); texte(x + 14, haut1 + 5, 24, faible, tx1 + place - x - 14, a); }
+        if(we) { pastille(fin - we, haut1 + 1, etat, fe, CLAIR); fin -= we + 12; }
+        if(wm) pastille(fin - wm, haut1 + 1, marque, l->installe == 1 ? 0xFF2F6A28u : 0xFF55504Au, CLAIR);
+    }
+    if(n > r) {
+        float H = r * pas - 6, g = H * r / n;
+        if(g < 24) g = 24;
+        rect(1210, y0, 6, H, PANNEAU); rect(1210, y0 + (H - g) * haut[page] / (n - r), 6, g, GRIS);
+    }
+}
+static const char *actionProbleme(const Probleme *x) {
+    return x->sorte == PB_MANQUANTE ? x->projet[0] ? _T("Voir") : _T("Chercher") : x->sorte == PB_ETEINTE ? _T("Rallumer") : _T("Éteindre");
+}
+static void verification(void) {
+    int n = nb[VERIF], c = choix[VERIF], i;
+    const float y0 = 186, pas = 90, h = 84;
+    char s[200];
+    float x;
+    if(tache == LIRE || tache == REPARER) return;
+    if(n == 0) {
+        rect(340, 240, 600, 220, PANNEAU); rect(340, 240, 600, 4, VERT);
+        disque(640, 310, 38, 0xFF2F6A28u); trait(622, 310, 636, 325, 7, CLAIR); trait(636, 325, 662, 296, 7, CLAIR);
+        centre(640, 366, 32, CLAIR, 560, _T("Aucun problème trouvé."));
+        centre(640, 412, 24, GRIS, 560, horsLigne ? _T("Vérifié hors ligne, sans Modrinth.") : _T("Dépendances, doublons et versions : tout est en ordre."));
+        return;
+    }
+    snprintf(s, sizeof(s), _T("Problèmes trouvés : %d"), n);
+    x = 64 + texte(64, 148, 28, CLAIR, 0, s) + 24;
+    if(horsLigne) texte(x, 150, 24, GRIS, 1216 - x, _T("Vérifié hors ligne, sans Modrinth."));
+    if(c < haut[VERIF]) haut[VERIF] = c;
+    if(c >= haut[VERIF] + RANGEES) haut[VERIF] = c - RANGEES + 1;
+    if(haut[VERIF] > n - 1) haut[VERIF] = 0;
+    for(i = 0; i < RANGEES && haut[VERIF] + i < n; i++) {
+        const Probleme *p = &problemes[haut[VERIF] + i];
+        float y = y0 + i * pas, w = n > RANGEES ? 1134 : 1152, fin = 64 + w - 14, wa;
+        int sous = haut[VERIF] + i == c;
+        unsigned fort = sous ? FOND : CLAIR, faible = sous ? 0xFF4A423Cu : GRIS, signe1 = p->gravite > 1 ? ROUGE : 0xFF3CC8F0u;
+        const char *a = actionProbleme(p);
+        rect(64, y, w, h, sous ? CLAIR : 0xD02B2520u);
+        rect(64, y, 8, h, p->gravite > 1 ? ROUGE : 0xFF3CC8F0u);
+        triangle(108, y + 22, 130, y + 60, 86, y + 60, signe1); rect(106, y + 34, 4, 13, FOND); rect(106, y + 51, 4, 4, FOND);
+        wa = largeur(24, a) + 20;
+        pastille(fin - wa, y + 12, a, sous ? 0xFF2F6A28u : RELIEF, CLAIR);
+        coupe(150, y + 10, 30, fort, fin - wa - 166, p->mod);
+        texte(150, y + 48, 24, faible, fin - 150, p->texte);
     }
     if(n > RANGEES) {
-        float H = RANGEES * RANGEE_PAS - 6, h = H * RANGEES / n;
-        if(h < 24) h = 24;
-        rect(1210, y0, 6, H, PANNEAU); rect(1210, y0 + (H - h) * haut[page] / (n - RANGEES), 6, h, GRIS);
+        float H = RANGEES * pas - 6, g = H * RANGEES / n;
+        if(g < 24) g = 24;
+        rect(1210, y0, 6, H, PANNEAU); rect(1210, y0 + (H - g) * haut[VERIF] / (n - RANGEES), 6, g, GRIS);
     }
 }
 
@@ -1297,10 +1775,15 @@ static void colonneFiche(void) {
     if(mf.alerte[0]) {
         triangle(x + 14, y + 2, x + 28, y + 28, x, y + 28, ROUGE); rect(x + 12, y + 10, 4, 9, FOND); rect(x + 12, y + 22, 4, 4, FOND);
         y += paragraphe(x + 40, y, 24, CLAIR, w - 40, 3, mf.alerte);
+    } else if(!mf.pack && mfSorte == CONTENU_SHADERS) {
+        triangle(x + 14, y + 2, x + 28, y + 28, x, y + 28, 0xFF3CC8F0u); rect(x + 12, y + 10, 4, 9, FOND); rect(x + 12, y + 22, 4, 4, FOND);
+        y += paragraphe(x + 40, y, 24, CLAIR, w - 40, 5, shadersAvis(chargeurShaders));
     } else {
-        jauge(x, y + 1, 0, GRIS); texte(x + 48, y, 24, CLAIR, w - 48, mf.pack ? _T("Modpack pas testé") : _T("Mod pas testé")); y += 29;
+        jauge(x, y + 1, 0, GRIS); texte(x + 48, y, 24, CLAIR, w - 48, mf.pack ? _T("Modpack pas testé") : mfSorte == CONTENU_RESSOURCES ? _T("Pas testée") : _T("Mod pas testé")); y += 29;
     }
-    if(!mf.pack) {                          /* la jauge de l'instance, mesurée sans mods ajoutés */
+
+    if(!mf.pack && mfSorte == CONTENU_MODS) {                          /* la jauge de l'instance, mesurée sans mods ajoutés */
+
         const Compat *k;
         decouper(&fiche, mc, ch);
         k = compatDe(mc, ch);
@@ -1317,7 +1800,9 @@ static void colonneFiche(void) {
     } else y += paragraphe(x, y, 24, ROUGE, w, 2, mf.compatible < 0 ? _T("Versions non reçues : vérifiez le réseau.") : mf.pack ? _T("Aucune version pour le launcher.") : _T("Aucune version compatible."));
     y += 8;
     if(mf.pack) { paragraphe(x, y, 24, GRIS, w, 3, _T("L'installer crée une nouvelle instance.")); return; }
+    if(mfSorte != CONTENU_MODS) { paragraphe(x, y, 24, GRIS, w, 3, _T("À choisir ensuite dans les options du jeu.")); return; }
     y = rubrique(x, y, _T("Dépendances obligatoires"));
+
     if(!mf.ndeps) texte(x, y, 24, GRIS, w, mf.compatible > 0 ? _T("Aucune") : _T("Inconnues"));
     for(i = 0; i < mf.ndeps && y < 606; i++, y += 29) {
         if(y + 29 >= 606 && i < mf.ndeps - 1) { snprintf(s, sizeof(s), _T("et %d autres"), mf.ndeps - i); texte(x, y, 24, GRIS, w, s); break; }
@@ -1416,10 +1901,13 @@ static void pageFiche(void) {
 }
 
 static void titre(void) {
-    static const char *const titres[] = { "", "Nouvelle instance", "Nouvelle instance", "Mods de Modrinth", "Mods installés", "Modpacks de Modrinth", "Options de l'instance", "", "Paramètres" };
+    static const char *const titres[] = { "", "Nouvelle instance", "Nouvelle instance", "Mods de Modrinth", "Mods installés", "Modpacks de Modrinth", "Options de l'instance", "", "Paramètres", "" };
     char s[220];
-    float x = 64 + texte(64, 30, 48, CLAIR, 0, _T(titres[page])) + 24, fin = 1216;
+    float x, fin = 1216;
+    if(pageContenu()) { entier = 1; x = 64 + texte(64, 30, 48, CLAIR, 620, instanceNom) + 24; entier = 0; }
+    else x = 64 + texte(64, 30, 48, CLAIR, 0, _T(titres[page])) + 24;
     if(page == MODS || page == PACKS) {
+
         if(debutMods || nb[page] == 30) { snprintf(s, sizeof(s), _T("Page %d"), debutMods / 30 + 1); droite(fin, 42, 28, GRIS, s); fin -= largeur(28, s) + 24; }
         if(recherche[0]) {
             float w;
@@ -1430,11 +1918,19 @@ static void titre(void) {
     } else if(nb[page] > VUES) { snprintf(s, sizeof(s), "%d / %d", choix[page] + 1, nb[page]); droite(fin, 42, 28, GRIS, s); fin -= largeur(28, s) + 24; }
     if(page == VERSIONS) snprintf(s, sizeof(s), "%s", _T("Étape 1 sur 2 : la version"));
     else if(page == CHARGEURS) snprintf(s, sizeof(s), _T("Étape 2 sur 2 : le chargeur de mods pour %s"), minecraft);
-    else if(page == MODS || page == PRESENTS) snprintf(s, sizeof(s), "%s", instanceNom);
+    else if(pageContenu()) {
+        char mc[32], ch[64];
+        decouper(&fiche, mc, ch);
+        ch[strcspn(ch, " ")] = 0;
+        snprintf(s, sizeof(s), "Minecraft %s  ·  %s%s%s", mc, *ch ? ch : "Vanilla", page == PRESENTS ? "  ·  " : "", page == PRESENTS ? _T("Installés") : "");
+    }
     else if(page == PARAMETRES) snprintf(s, sizeof(s), _T("Version %s"), VERSION_LANCEUR);
+
     else s[0] = 0;
     if(fin - x > 80) texte(x, 44, 28, GRIS, fin - x, s);
+    if(pageContenu()) onglets();
 }
+
 static void bandeau(void) {
     float w, x, y, h;
     if(!message[0]) return;
@@ -1454,10 +1950,20 @@ static float boutonsBas(void) {
     if(dialogueLangue) { x = bouton(x, 660, CROIX, _T("Valider")); x = bouton(x, 660, ROND, _T("Annuler")); }
     else if(confirmer) { x = bouton(x, 660, GAUCHE, _T("Choisir")); x = bouton(x, 660, CROIX, _T("Valider")); x = bouton(x, 660, ROND, _T("Annuler")); }
     else if((tache != RIEN && tache != VOIR) || clavier) ;
-    else if(page == INSTANCES) { x = bouton(x, 660, GAUCHE, _T("Changer")); x = bouton(x, 660, REGLAGES, _T("Paramètres")); }
-    else if(page == PARAMETRES && choix[page] == 3) { x = bouton(x, 660, CROIX, debugActif(MAJ_RACINE) ? "Version normale" : "Lancer la version Debug"); x = bouton(x, 660, ROND, _T("Retour")); }
-    else if(page == PARAMETRES && choix[page] == 2) { x = bouton(x, 660, CROIX, _T("Changer")); x = bouton(x, 660, ROND, _T("Retour")); }
-    else if(page == PARAMETRES && choix[page] == 1) {
+    else if(page == INSTANCES) {
+        const Ligne *l = &listes[page][choix[page]];
+        ecartRole = 22;
+        if(n > 0) x = bouton(x, 660, CROIX, !SPECIALE(l) ? _T("Jouer") : l->extra == 1 ? _T("Créer") : _T("Voir"));
+        if(ntoutes) x = bouton(x, 660, TRIANGLE, _T("Chercher"));
+        if(filtre[0]) x = bouton(x, 660, ROND, _T("Effacer"));
+        if(n > 0 && !SPECIALE(l)) x = bouton(x, 660, CARRE, _T("Options"));
+        if(!filtre[0]) { x = bouton(x, 660, L2, _T("Nouvelle instance")); x = bouton(x, 660, R2, _T("Modpacks")); }
+        x = bouton(x, 660, REGLAGES, _T("Paramètres"));
+        x += 34 - ecartRole; ecartRole = 34;
+    }
+    else if(page == PARAMETRES && !strcmp(listes[page][choix[page]].id, "debug")) { x = bouton(x, 660, CROIX, debugActif(MAJ_RACINE) ? "Version normale" : "Lancer la version Debug"); x = bouton(x, 660, ROND, _T("Retour")); }
+    else if(page == PARAMETRES && (!strcmp(listes[page][choix[page]].id, "langue") || !strcmp(listes[page][choix[page]].id, "vue"))) { x = bouton(x, 660, CROIX, _T("Changer")); x = bouton(x, 660, ROND, _T("Retour")); }
+    else if(page == PARAMETRES && !strcmp(listes[page][choix[page]].id, "maj")) {
         if(mv.etat == MAJ_NOUVELLE || mv.etat == MAJ_PRETE) x = bouton(x, 660, CROIX, mv.etat == MAJ_PRETE ? _T("Redémarrer") : _T("Installer"));
         x = bouton(x, 660, CARRE, _T("Automatique")); x = bouton(x, 660, TRIANGLE, _T("Vérifier"));
         x = bouton(x, 660, ROND, _T("Retour"));
@@ -1484,16 +1990,38 @@ static float boutonsBas(void) {
         if(page == MODS) x = bouton(x, 660, CARRE, _T("Installés"));
         if(n == 30 || debutMods) x = bouton(x, 660, L1, _T("Page"));
         x = bouton(x, 660, ROND, _T("Retour"));
+    } else if(page == VERIF) {
+        int i, reparables = 0;
+        for(i = 0; i < nproblemes; i++) reparables += problemes[i].reparable;
+        if(n > 0) x = bouton(x, 660, CROIX, actionProbleme(&problemes[choix[VERIF]]));
+        if(reparables) x = bouton(x, 660, CARRE, _T("Tout réparer"));
+        x = bouton(x, 660, TRIANGLE, _T("Vérifier à nouveau"));
+        x = bouton(x, 660, ROND, _T("Retour"));
+    } else if(page == PRESENTS) {
+        if(n > 0) {
+            const Ligne *l = &listes[page][choix[page]];
+            ecartRole = 24;
+            x = bouton(x, 660, CROIX, l->extra ? _T("Éteindre") : _T("Rallumer"));
+            x = bouton(x, 660, TRIANGLE, _T("Fiche"));
+            if(majDe(l->id)) x = bouton(x, 660, CARRE, _T("Mettre à jour"));
+            if(nmajs > 0) x = bouton(x, 660, REGLAGES, _T("Tout mettre à jour"));
+            x = bouton(x, 660, R1, _T("Retirer"));
+        }
+        x = bouton(x, 660, ROND, _T("Retour"));
+        x += 34 - ecartRole; ecartRole = 34;
     } else {
-        if(n > 0) x = bouton(x, 660, CROIX, page == PRESENTS ? listes[page][choix[page]].extra ? _T("Éteindre") : _T("Rallumer") : _T("Choisir"));
-        if(page == PRESENTS && n > 0) x = bouton(x, 660, TRIANGLE, _T("Fiche"));
-        if((page == VERSIONS && n > VUES) || (page == PRESENTS && n > RANGEES)) x = bouton(x, 660, L1, _T("Sauter"));
+        if(n > 0) x = bouton(x, 660, CROIX, _T("Choisir"));
+        if(page == VERSIONS && n > VUES) x = bouton(x, 660, L1, _T("Sauter"));
         x = bouton(x, 660, ROND, _T("Retour"));
     }
+
     return x - 34;
 }
 static void legende(const char *bas) {
-    float place = 1216 - largeur(24, bas) - 24;
+    float place;
+    if(page == INSTANCES || page == PRESENTS || page == VERIF) bas = "";        /* ces pages ont besoin de toute la ligne */
+
+    place = 1216 - (*bas ? largeur(24, bas) + 24 : 0);
     rect(0, 652, 1280, 68, 0xC8100D0Bu);
     muet = 1;                   /* les libellés longs de certaines langues : plus petits pour ne pas couvrir l'adresse */
     for(tailleRole = 28; tailleRole > 18 && boutonsBas() > place; tailleRole -= 1) ;
@@ -1516,25 +2044,27 @@ static void dialogueLangues(void) {
         centre(x + w / 2, y + 13, 26, ici ? FOND : CLAIR, w - 16, i ? langueNom(i - 1) : _T("Automatique (langue de la console)"));
     }
 }
+/* Sur l'accueil, le clavier est bas et le voile léger : la grille se filtre au-dessus, à la frappe. */
 static void dialogueClavier(void) {
-    float x, y0 = 150;
-    int i;
-    rect(0, 0, 1280, 652, 0xC0000000u);
-    rect(230, y0, 820, 440, RELIEF); rect(230, y0, 820, 4, VERT);
-    texte(262, y0 + 18, 30, GRIS, 756, page == PACKS ? _T("Chercher un modpack") : _T("Chercher un mod"));
-    rect(262, y0 + 60, 756, 58, FOND); x = 278 + texte(278, y0 + 70, 36, CLAIR, 720, saisie);
-    if((maintenant / 500000 & 1) == 0) rect(x + 3, y0 + 71, 3, 36, VERT);
+    int i, bas = page == INSTANCES, pas = bas ? 50 : 60, th = bas ? 44 : 54;
+    float x, y0 = bas ? 300 : 150, champ = bas ? 50 : 60, cles0 = bas ? 110 : 134, pied = bas ? 314 : 390;
+    rect(0, 0, 1280, 652, bas ? 0x50000000u : 0xC0000000u);
+    rect(230, y0, 820, bas ? 352 : 440, bas ? 0xF83A332Cu : RELIEF); rect(230, y0, 820, 4, VERT);
+    texte(262, y0 + (bas ? 12 : 18), 30, GRIS, 756, bas ? _T("Chercher une instance") : page == PACKS ? _T("Chercher un modpack") : sorte == CONTENU_SHADERS ? _T("Chercher un shader") : sorte == CONTENU_RESSOURCES ? _T("Chercher un pack de ressources") : _T("Chercher un mod"));
+
+    rect(262, y0 + champ, 756, bas ? 50 : 58, FOND); x = 278 + texte(278, y0 + champ + (bas ? 6 : 10), 36, CLAIR, 720, saisie);
+    if((maintenant / 500000 & 1) == 0) rect(x + 3, y0 + champ + (bas ? 7 : 11), 3, 36, VERT);
     for(i = 0; i < RANGS * COLONNES; i++) {
         char k[8] = { touches[i / COLONNES][i % COLONNES], 0 };
-        float kx = 262 + i % COLONNES * 76, ky = y0 + 134 + i / COLONNES * 60;
+        float kx = 262 + i % COLONNES * 76, ky = y0 + cles0 + i / COLONNES * pas;
         int ici = i / COLONNES == ty && i % COLONNES == tx;
-        if(ici) { rect(kx - 4, ky - 4, 80, 62, VERT); rect(kx, ky, 72, 54, CLAIR); }
-        else rect(kx, ky, 72, 54, PANNEAU);
-        if(k[0] == ' ') centre(kx + 36, ky + 13, 28, ici ? FOND : CLAIR, 66, _T("esp."));
-        else centre(kx + 36, ky + 8, 36, ici ? FOND : CLAIR, 0, k);
+        if(ici) { rect(kx - 4, ky - 4, 80, th + 8, VERT); rect(kx, ky, 72, th, CLAIR); }
+        else rect(kx, ky, 72, th, PANNEAU);
+        if(k[0] == ' ') centre(kx + 36, ky + th / 2 - 14, 28, ici ? FOND : CLAIR, 66, _T("esp."));
+        else centre(kx + 36, ky + th / 2 - 19, 36, ici ? FOND : CLAIR, 0, k);
     }
     for(muet = 1, tailleRole = 28; ; tailleRole -= 1) {
-        x = bouton(262, y0 + 390, CROIX, _T("Écrire")); x = bouton(x, y0 + 390, CARRE, _T("Effacer")); x = bouton(x, y0 + 390, TRIANGLE, _T("Chercher")); x = bouton(x, y0 + 390, ROND, _T("Fermer"));
+        x = bouton(262, y0 + pied, CROIX, _T("Écrire")); x = bouton(x, y0 + pied, CARRE, _T("Effacer")); x = bouton(x, y0 + pied, TRIANGLE, bas ? _T("Valider") : _T("Chercher")); x = bouton(x, y0 + pied, ROND, bas ? _T("Annuler") : _T("Fermer"));
         if(!muet) break;
         if(x - 34 <= 1018 || tailleRole <= 18) { muet = 0; tailleRole += 1; }
     }
@@ -1546,7 +2076,8 @@ static void dialogueTache(void) {
     rect(0, 0, 1280, 652, 0xB0000000u);
     rect(320, 228, 640, 244, RELIEF); rect(320, 228, 640, 4, VERT);
     texte(360, 254, 36, CLAIR, 560, avance.etape);
-    if(tache == JOUER || tache == INSTALLER || tache == PACK)
+    if(tache == JOUER || tache == INSTALLER || tache == PACK || tache == METTRE_A_JOUR || tache == REPARER)
+
         texte(360, 300, 24, GRIS, 560, tache == PACK ? projetNom : instanceNom);
     rect(360, 338, 560, 18, FOND);
     if(avance.total > 0) rect(360, 338, 560 * (part > 1 ? 1 : part), 18, VERT);
@@ -1565,18 +2096,21 @@ static void dialogueSuppression(void) {
     voile = f;
     rect(260, 180, 760, 340, RELIEF); rect(260, 180, 760, 4, confirmer == 3 ? VERT : ROUGE);
     if(confirmer == 3) snprintf(t, sizeof(t), _T("Mise à jour %s prête"), mv.version);
-    else if(confirmer == 2) snprintf(t, sizeof(t), _T("Retirer « %s » ?"), mf.titre);
+    else if(confirmer == 2 || confirmer == 4) snprintf(t, sizeof(t), _T("Retirer « %s » ?"), confirmer == 4 ? retirerNom : mf.titre);
+
     else snprintf(t, sizeof(t), _T("Supprimer « %s » ?"), instanceNom);
     paragraphe(300, 204, 40, CLAIR, 680, 2, t);
     if(confirmer == 3) paragraphe(300, 310, 28, CLAIR, 680, 3, _T("Redémarrer maintenant ? Sinon, elle sera mise en place au prochain démarrage."));
-    else if(confirmer == 2) paragraphe(300, 310, 28, CLAIR, 680, 3, _T("Son fichier sera effacé de l'instance. Les mods qu'il demandait restent en place."));
+    else if(confirmer == 2 || confirmer == 4) paragraphe(300, 310, 28, CLAIR, 680, 3, (confirmer == 4 ? sorte : mfSorte) == CONTENU_MODS ? _T("Son fichier sera effacé de l'instance. Les mods qu'il demandait restent en place.") : _T("Son fichier sera effacé de l'instance."));
+
     else paragraphe(300, 310, 28, CLAIR, 680, 3, _T("Ses mondes, ses mods et ses réglages seront effacés de la console. C'est définitif."));
     for(i = 0; i < 2; i++) {
         float x = 300 + i * 350, y = 420;
         int ici = i == confChoix;
         if(ici) { contour(x - 6, y - 6, 342, 76, 4, i ? confirmer == 3 ? VERT : ROUGE : CLAIR); rect(x, y, 330, 64, CLAIR); }
         else rect(x, y, 330, 64, PANNEAU);
-        centre(x + 165, y + 15, 32, ici ? FOND : CLAIR, 300, i ? confirmer == 3 ? _T("Redémarrer") : confirmer == 2 ? _T("Retirer") : _T("Supprimer") : confirmer == 3 ? _T("Plus tard") : _T("Annuler"));
+        centre(x + 165, y + 15, 32, ici ? FOND : CLAIR, 300, i ? confirmer == 3 ? _T("Redémarrer") : confirmer == 2 || confirmer == 4 ? _T("Retirer") :
+ _T("Supprimer") : confirmer == 3 ? _T("Plus tard") : _T("Annuler"));
     }
     voile = 1;
 }
@@ -1584,7 +2118,8 @@ void ecranInit(void) {
     int console = 1;
     if(sceSystemServiceParamGetInt(1, &console) != 0) console = 1;       /* sans réponse : l'anglais */
     langueInit(LANCEUR, console);
-    dialogueLangue = 0;
+    dialogueLangue = 0; clavier = 0; filtre[0] = 0; rangeeHaute = 0;
+    presentationLire();
     coeurInit(LANCEUR);
     imagesInit(LANCEUR);
     majInit(MAJ_RACINE, "/app0");
@@ -1619,9 +2154,11 @@ int ecranImage(const char *bas, char *args, int max) {
     arrierePlan();
     f = confirmer ? 1 : avancee(pageDepuis, DUREE_PAGE);      /* la page entre en glissant */
     voile = f; decal = (1 - f) * 18;
-    if(page == INSTANCES) accueil();
+    if(page == INSTANCES) accueil(bas);
     else if(page == FICHE) pageFiche();
+    else if(page == VERIF) { titre(); verification(); }
     else { titre(); liste(); if(page != MODS && page != PACKS && page != PRESENTS) panneauDetail(); }
+
     voile = 1; decal = 0;
     legende(bas);
     if(dialogueLangue) dialogueLangues();

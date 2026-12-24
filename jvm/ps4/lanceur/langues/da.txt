@@ -31,7 +31,6 @@ Udfordrende
 Kamp
 Version %.60s, anbefalet
 Version %.60s
-Uden mods
 Det originale spil
 Vælg en Minecraft-version og en mod-loader
 Modpacks
@@ -43,7 +42,7 @@ Søg på Modrinth efter mods til denne version og loader.
 Se instansens mods, slå dem fra eller til.
 Delt skærm: ja
 Delt skærm: nej
-To på samme konsol: når verdenen er indlæst, tænder spiller 2 sin controller og trykker på Kryds.
+To på samme konsol: når verdenen er indlæst, tænder spiller 2 sin controller og trykker på OPTIONS.
 Slet instansen
 Sletter instansen med verdener, mods og indstillinger.
 GoldHEN-plugin til opskalering og mellembilleder.
@@ -56,7 +55,6 @@ Indlæser
 Ikke mere hukommelse
 Instansen er slettet
 Mislykkedes
-Ingen mods installeret
 Ingen resultater
 Modpack installeret: klar til spil
 Instans oprettet
@@ -65,7 +63,6 @@ Mod fjernet
 Slået til: gælder næste gang appen starter
 Slået fra: gælder næste gang appen starter
 Modrinth kender ikke filen: ingen side
-Denne instans har ingen mod-loader
 Mine instanser
 Opdatering %s klar  ·  OPTIONS
 Opdatering %s i gang  ·  OPTIONS
@@ -73,7 +70,6 @@ Opdatering %s tilgængelig  ·  OPTIONS
 %d instans
 %d instanser
 Ingen instanser endnu: opret en eller vælg et modpack.
-uden mods
 Mods
 Valg
 Opret
@@ -120,7 +116,6 @@ Installeret
 Fra
 downloads
 af %s
-Kategori: %s
 Sortering: %s
 Ingen mods i denne instans.
 Installér
@@ -290,6 +285,69 @@ plugins.ini kan ikke læses eller er uventet: den er ikke rørt.
 Ikke mere hukommelse.
 Sikkerhedskopien mislykkedes: plugins.ini er ikke rørt.
 Kan ikke skrive (disken fuld?): plugins.ini er ikke rørt.
-Spiller 2: tænd din controller og tryk på Kryds
-Spiller 2: næsten klar...
-Spiller 2: verdenen kunne ikke åbnes
+Visning
+Visning af instanser
+Gitter
+Karrusel
+Sådan vises dine instanser på startskærmen.
+Ingen instans matcher “%s”
+Søg efter en instans
+Meget lette
+Mellem
+Original stil
+Realistiske
+Halvrealistiske
+Fantasy
+Tegnefilm
+Enkle
+Temaer
+Justeringer
+Shaders
+Ressourcepakker
+Kontrol
+Opdateringer
+Reparation
+Kontrollerer mods
+Kan ikke skrive: tjek den ledige plads på konsollen.
+Shaders og ressourcepakker
+Søg, installer og aktivér shaders og ressourcepakker.
+Kontrollér mods
+Manglende afhængigheder, dubletter og uforeneligheder.
+Søg, installer og aktivér ressourcepakker.
+Udførte opdateringer: %d
+Udførte reparationer: %d
+Installeret: vælg den nu i spillets indstillinger
+Filen er fjernet
+Installation af en modpakke opretter en ny instans.
+Efter installation vælges pakken i spillets indstillinger.
+Problem
+Pas på
+Opdateret
+Ikke genkendt
+Ingen shaders i denne instans.
+Ingen ressourcepakker i denne instans.
+Ny version: %s
+Ingen problemer fundet.
+Kontrolleret offline, uden Modrinth.
+Afhængigheder, dubletter og versioner: alt i orden.
+Fundne problemer: %d
+Vælg den bagefter i spillets indstillinger.
+Reparér alt
+Opdatér
+Opdatér alt
+Søg efter shader
+Søg efter ressourcepakke
+Filen slettes fra instansen.
+ingen version til Minecraft %s
+fil afvist: %s
+%s er slået fra, men denne mod har brug for den.
+%s mangler, og denne mod har brug for den.
+Virker ikke med %s.
+Lavet til en anden modloader (%s).
+Lavet til Minecraft %s, ikke til %s.
+Dublet af %s: behold kun én.
+%s findes ikke på Modrinth
+Ingen shaderloader installeret: der kræves OptiFine, Iris eller Oculus.
+OptiFine er ikke afprøvet på PS4: ingen garanti.
+Iris og Oculus bygger på Sodium eller Embeddium (OpenGL 4.5): de virker næppe på PS4.
+ikke nok hukommelse

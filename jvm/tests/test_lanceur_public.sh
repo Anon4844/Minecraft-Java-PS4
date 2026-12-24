@@ -26,7 +26,7 @@ photo() {
 attendre 'grep -aq "atelier: adresse" "$J" 2>/dev/null' 90 || echec "le launcher n'a pas démarré"
 sleep 6; photo accueil
 t j 1                                  # la première touche est perdue : une sans effet
-t v; photo options; for i in $(seq "${BAS:-2}"); do t Down 1; done      # « Supprimer » : dernière des options
+t v; photo options; t Up 1      # « Supprimer » : dernière des options, la liste boucle
 t n; photo suppression; t Right 1; t n 3; photo supprimee
 [ ! -e "$D/launcher/instances/Essai a supprimer" ] || echec "le dossier de l'instance est resté"
 echo "instance supprimée"

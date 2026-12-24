@@ -50,7 +50,7 @@ static void chaine(FILE *f, const char *s) {
     fputs("\",\n", f);
 }
 static void table(void) {
-    static const char *const sources[] = { "ecran.c", "coeur.c", "https.c", "maj.c", "greffon.c", "compat.h", "../java_lwjgl/org/lwjgl/opengl/Partage.java" };
+    static const char *const sources[] = { "ecran.c", "coeur.c", "contenu.c", "https.c", "maj.c", "greffon.c", "compat.h", "../java_lwjgl/org/lwjgl/opengl/Partage.java" };
     char *tout = calloc(1, 1 << 20), f[64], a[200], b[200], q[1000];
     int l, i, n, fautes = 0;
     FILE *d;

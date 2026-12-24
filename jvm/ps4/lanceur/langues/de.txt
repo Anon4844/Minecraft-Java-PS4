@@ -31,7 +31,6 @@ Anspruchsvoll
 Kampf
 Version %.60s, empfohlen
 Version %.60s
-Ohne Mods
 Das Originalspiel
 Minecraft-Version und Mod-Loader wählen
 Modpacks
@@ -43,7 +42,7 @@ Auf Modrinth Mods für diese Version und diesen Loader suchen.
 Mods dieser Instanz ansehen, aus- oder wieder einschalten.
 Geteilter Bildschirm: an
 Geteilter Bildschirm: aus
-Zu zweit an einer Konsole: Ist die Welt geladen, schaltet Spieler 2 den Controller ein und drückt Kreuz.
+Zu zweit an einer Konsole: Ist die Welt geladen, schaltet Spieler 2 den Controller ein und drückt OPTIONS.
 Instanz löschen
 Löscht die Instanz mit Welten, Mods und Einstellungen.
 GoldHEN-Plugin für Hochskalierung und Zwischenbilder.
@@ -56,7 +55,6 @@ Laden
 Kein Speicher mehr
 Instanz gelöscht
 Fehlgeschlagen
-Keine Mods installiert
 Keine Ergebnisse
 Modpack installiert: spielbereit
 Instanz erstellt
@@ -65,7 +63,6 @@ Mod entfernt
 Aktiviert: gilt ab dem nächsten App-Start
 Deaktiviert: gilt ab dem nächsten App-Start
 Modrinth kennt diese Datei nicht: keine Infoseite
-Diese Instanz hat keinen Mod-Loader
 Meine Instanzen
 Update %s bereit  ·  OPTIONS
 Update %s läuft  ·  OPTIONS
@@ -73,7 +70,6 @@ Update %s verfügbar  ·  OPTIONS
 %d Instanz
 %d Instanzen
 Noch keine Instanz: Erstelle eine oder wähle ein Modpack.
-ohne Mods
 Mods
 Optionen
 Erstellen
@@ -120,7 +116,6 @@ Installiert
 Aus
 Downloads
 von %s
-Kategorie: %s
 Sortierung: %s
 Keine Mods in dieser Instanz.
 Installieren
@@ -290,6 +285,69 @@ plugins.ini ist unlesbar oder unerwartet: nicht angerührt.
 Kein Speicher mehr.
 Sicherungskopie fehlgeschlagen: plugins.ini nicht angerührt.
 Schreiben nicht möglich (Speicher voll?): plugins.ini nicht angerührt.
-Spieler 2: Schalte deinen Controller ein und drücke Kreuz
-Spieler 2: gleich bereit...
-Spieler 2: Die Welt konnte nicht geöffnet werden
+Ansicht
+Ansicht der Instanzen
+Raster
+Karussell
+Wie deine Instanzen auf der Startseite erscheinen.
+Keine Instanz passt zu „%s“
+Instanz suchen
+Sehr leicht
+Mittel
+Originalstil
+Realistisch
+Halbrealistisch
+Fantasy
+Cartoon
+Schlicht
+Thematisch
+Anpassungen
+Shader
+Ressourcenpakete
+Prüfung
+Updates
+Reparatur
+Mods werden geprüft
+Schreiben nicht möglich: Prüfe den freien Speicherplatz der Konsole.
+Shader und Ressourcenpakete
+Shader und Ressourcenpakete suchen, installieren und aktivieren.
+Mods prüfen
+Fehlende Abhängigkeiten, Doppelte und Unverträglichkeiten.
+Ressourcenpakete suchen, installieren und aktivieren.
+Updates durchgeführt: %d
+Reparaturen durchgeführt: %d
+Installiert: jetzt in den Spieloptionen auswählen
+Datei entfernt
+Ein Modpack zu installieren erstellt eine neue Instanz.
+Nach der Installation wählst du das Paket in den Spieloptionen.
+Problem
+Beachten
+Aktuell
+Nicht erkannt
+Keine Shader in dieser Instanz.
+Keine Ressourcenpakete in dieser Instanz.
+Neue Version: %s
+Keine Probleme gefunden.
+Offline geprüft, ohne Modrinth.
+Abhängigkeiten, Doppelte und Versionen: alles in Ordnung.
+Gefundene Probleme: %d
+Danach in den Spieloptionen auswählen.
+Alles reparieren
+Aktualisieren
+Alle aktualisieren
+Shader suchen
+Ressourcenpaket suchen
+Die Datei wird aus der Instanz gelöscht.
+keine Version für Minecraft %s
+Datei abgelehnt: %s
+%s ist deaktiviert, aber diese Mod braucht es.
+%s fehlt, diese Mod braucht es.
+Funktioniert nicht mit %s.
+Für einen anderen Mod-Loader gemacht (%s).
+Für Minecraft %s gemacht, nicht für %s.
+Doppelt mit %s: behalte nur eine.
+%s nicht auf Modrinth gefunden
+Kein Shader-Loader installiert: Du brauchst OptiFine, Iris oder Oculus.
+OptiFine wurde auf der PS4 nicht getestet: keine Garantie.
+Iris und Oculus brauchen Sodium oder Embeddium (OpenGL 4.5): Auf der PS4 laufen sie wohl nicht.
+nicht genug Speicher

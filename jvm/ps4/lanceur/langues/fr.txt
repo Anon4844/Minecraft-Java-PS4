@@ -31,7 +31,6 @@ Difficiles
 Combat
 Version %.60s, recommandée
 Version %.60s
-Sans mods
 Le jeu d'origine
 Choisir une version de Minecraft et un chargeur de mods
 Modpacks
@@ -43,7 +42,7 @@ Chercher sur Modrinth les mods faits pour cette version et ce chargeur.
 Voir les mods de cette instance, les éteindre ou les rallumer.
 Écran partagé : oui
 Écran partagé : non
-À deux sur la même console : une fois le monde chargé, le joueur 2 allume sa manette et appuie sur Croix.
+À deux sur la même console : une fois le monde chargé, le joueur 2 allume sa manette et appuie sur OPTIONS.
 Supprimer l'instance
 Efface l'instance, ses mondes, ses mods et ses réglages.
 Greffon GoldHEN d'agrandissement et d'images intermédiaires.
@@ -56,7 +55,6 @@ Chargement
 Plus de mémoire
 Instance supprimée
 Échec
-Aucun mod installé
 Aucun résultat
 Modpack installé : prêt à jouer
 Instance créée
@@ -65,7 +63,6 @@ Mod retiré
 Activé : vaut au prochain démarrage de l'application
 Coupé : vaut au prochain démarrage de l'application
 Ce fichier n'est pas reconnu par Modrinth : pas de fiche
-Cette instance n'a pas de chargeur de mods
 Mes instances
 Mise à jour %s prête  ·  OPTIONS
 Mise à jour %s en cours  ·  OPTIONS
@@ -73,7 +70,6 @@ Mise à jour %s disponible  ·  OPTIONS
 %d instance
 %d instances
 Aucune instance pour l'instant : créez-en une, ou choisissez un modpack.
-sans mods
 Mods
 Options
 Créer
@@ -120,7 +116,6 @@ Installé
 Éteint
 téléchargements
 par %s
-Catégorie : %s
 Tri : %s
 Aucun mod dans cette instance.
 Installer
@@ -290,6 +285,69 @@ plugins.ini est illisible ou inattendu : il n'a pas été touché.
 Plus de mémoire.
 Copie de secours impossible : plugins.ini n'a pas été touché.
 Écriture impossible (disque plein ?) : plugins.ini n'a pas été touché.
-Joueur 2 : allume ta manette et appuie sur Croix
-Joueur 2 : bientôt prêt...
-Joueur 2 : le monde n'a pas pu s'ouvrir
+Présentation
+Présentation des instances
+Grille
+Carrousel
+La façon d'afficher vos instances sur l'accueil.
+Aucune instance ne correspond à « %s »
+Chercher une instance
+Très légers
+Moyens
+Style d'origine
+Réalistes
+Semi-réalistes
+Fantastique
+Dessin animé
+Simples
+À thème
+Retouches
+Shaders
+Packs de ressources
+Vérification
+Mises à jour
+Réparation
+Vérification des mods
+Impossible d'écrire : vérifiez la place libre de la console.
+Shaders et packs de ressources
+Chercher, installer et activer des shaders et des packs de ressources.
+Vérifier les mods
+Dépendances manquantes, doublons et incompatibilités.
+Chercher, installer et activer des packs de ressources.
+Mises à jour faites : %d
+Réparations faites : %d
+Installé : à choisir ensuite dans les options du jeu
+Fichier retiré
+Installer un modpack crée une nouvelle instance.
+Après installation, le pack se choisit dans les options du jeu.
+Problème
+À surveiller
+À jour
+Non reconnu
+Aucun shader dans cette instance.
+Aucun pack de ressources dans cette instance.
+Nouvelle version : %s
+Aucun problème trouvé.
+Vérifié hors ligne, sans Modrinth.
+Dépendances, doublons et versions : tout est en ordre.
+Problèmes trouvés : %d
+À choisir ensuite dans les options du jeu.
+Tout réparer
+Mettre à jour
+Tout mettre à jour
+Chercher un shader
+Chercher un pack de ressources
+Son fichier sera effacé de l'instance.
+pas de version pour Minecraft %s
+fichier refuse : %s
+%s est éteint, alors que ce mod en a besoin.
+Il manque %s, dont ce mod a besoin.
+Ne fonctionne pas avec %s.
+Fait pour un autre chargeur de mods (%s).
+Prévu pour Minecraft %s, pas pour %s.
+En double avec %s : n'en gardez qu'un.
+%s introuvable sur Modrinth
+Aucun chargeur de shaders installé : il faut OptiFine, Iris ou Oculus.
+OptiFine n'a pas été essayé sur PS4 : rien n'est garanti.
+Iris et Oculus reposent sur Sodium ou Embeddium (OpenGL 4.5) : ils ne marcheront sans doute pas sur PS4.
+memoire insuffisante

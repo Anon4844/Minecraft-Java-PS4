@@ -150,7 +150,7 @@ while IFS= read -r pat; do
 done < "$LISTE"
 bash "$ROOT/ps4/gfx/build_shaders.sh" "$OUT/gen/shaders.h"
 bash "$ROOT/ps4/gl/gen_jni.sh" "$ROOT/tools/mc189/lib/lwjgl-2.9.4-nightly-20150209.jar" "$OUT/gen/lwjgl_gl.c"
-for f in "$ROOT"/ps4/{jni_onload,jdk_ps4,net_ps4,main}.c "${PROPRES[@]}" "$ROOT"/ps4/gfx/{gfx,gfx_jni}.c "$ROOT"/ps4/gl/{gl,lwjgl_jni,pad_jni,clavier}.c "$ROOT"/ps4/glsl/{lecture,calcul,gcn}.c "$ROOT"/ps4/son/{son,son_ps4}.c "$OUT/gen/lwjgl_gl.c"; do
+for f in "$ROOT"/ps4/{jni_onload,jdk_ps4,net_ps4,main}.c "${PROPRES[@]}" "$ROOT"/ps4/gfx/{gfx,gfx_jni}.c "$ROOT"/ps4/gl/{gl,lwjgl_jni,pad_jni,clavier,ime}.c "$ROOT"/ps4/glsl/{lecture,calcul,gcn}.c "$ROOT"/ps4/son/{son,son_ps4}.c "$OUT/gen/lwjgl_gl.c"; do
     [ -e "$f" ] && compile jdk "$f" "${NAT[@]}" "${MOT[@]}" ${EXTRA:-} -I"$OUT/gen" -I"$ROOT/ps4/gl"
 done
 # LWJGL 3 (Minecraft 1.14 et plus) : liens officiels, et notre fenêtre, notre son, notre OpenGL

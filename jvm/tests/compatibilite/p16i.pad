@@ -1,0 +1,31 @@
+# champs de texte : nom du monde, discussion, commande (avec OPT=-Dps4.clavier.essai=TEXTE)
+attendre menu
+attendre 30000
+viser 640 354
+attendre 600
+appui croix
+attendre 3000
+dire creation
+viser 640 195
+attendre 500
+appui croix
+attendre 3500
+viser 480 684
+attendre 600
+appui croix
+attendre jeu
+dire monde
+attendre 12000
+appui pave
+attendre 4500
+dire discussion
+appui droite
+attendre 4500
+dire mesure
+attendre 6000
+dire fini
+attendre 1500
+appui options
+attendre 1500
+dire pause
+fin

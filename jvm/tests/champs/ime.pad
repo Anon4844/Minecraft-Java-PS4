@@ -1,0 +1,43 @@
+# champ du nom du monde, discussion, commande (-Dps4.clavier.essai donne la réponse du système), puis un livre
+attendre menu
+attendre 10000
+appui bas
+attendre 800
+viser 640 354
+attendre 500
+appui croix
+attendre 3000
+viser 877 592
+attendre 500
+appui croix
+attendre 2500
+viser 640 193
+attendre 500
+appui croix
+attendre 3500
+dire nom
+attendre 800
+viser 640 375
+attendre 300
+appui croix
+attendre 800
+appui croix
+attendre 800
+viser 399 666
+attendre 500
+appui croix
+attendre jeu
+attendre 8000
+appui pave
+attendre 4500
+dire discussion
+attendre 1000
+appui droite
+attendre 4500
+dire commande
+attendre 1000
+appui l2 300
+attendre 4500
+dire livre
+attendre 2000
+fin

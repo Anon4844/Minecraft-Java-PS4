@@ -56,4 +56,32 @@ int modsPresents(const char *id, Ligne *l, int max);        /* extra : 1 actif, 
 int modBasculer(const char *id, const char *fichier);      /* actif <-> éteint */
 int packsChercher(const char *texte, int tri, const char *categorie, int debut, Ligne *l, int max);      /* modpacks Modrinth */
 int packInstaller(const char *projet, const char *titre, char *id, int max);     /* crée une instance */
+
+/* ---- contenu d'une instance (contenu.c) ----
+ * Trois sortes : les mods (dossier mods), les shaders (shaderpacks) et les packs de ressources (resourcepacks). Les deux
+ * dernières sont des .zip ; éteindre ajoute « .disabled ». Elles se choisissent ensuite dans les options du jeu. */
+enum { CONTENU_MODS, CONTENU_SHADERS, CONTENU_RESSOURCES, CONTENU_NB };
+int contenuPermis(const char *id, int quoi);           /* 0 : cette instance n'a pas cette section (mods et shaders sans chargeur) */
+int contenuChercher(const char *id, int quoi, const char *texte, int tri, const char *categorie, int debut, Ligne *l, int max);
+int contenuInstaller(const char *id, int quoi, const char *projet);
+void contenuIdentifier(const char *id, int quoi);
+int contenuPresents(const char *id, int quoi, Ligne *l, int max);
+int contenuBasculer(const char *id, int quoi, const char *fichier);
+int contenuRetirer(const char *id, int quoi, const char *fichier);
+int ficheContenu(const char *id, int quoi, const char *projet, const char *auteur, Fiche *f);
+/* Mises à jour pour le même Minecraft et le même chargeur. -1 : pas pu le savoir. */
+typedef struct { char fichier[128], nom[100], projet[24], ancienne[48], nouvelle[48]; long taille; } MiseAJour;
+int contenuMisesAJour(const char *id, int quoi, MiseAJour *m, int max);
+/* fichier NULL : toutes. Renvoie le nombre faites ; -1 si l'une a échoué (l'ancien fichier reste alors en place). */
+int contenuMettreAJour(const char *id, int quoi, const char *fichier);
+/* Vérification des mods, les plus graves d'abord. gravite : 2 le jeu risque de ne pas démarrer, 1 à surveiller.
+ * reparable : « tout réparer » s'en charge. cibleFichier : l'autre fichier en cause. horsLigne (ou NULL) : 1 sans Modrinth. */
+enum { PB_MANQUANTE, PB_ETEINTE, PB_INCOMPATIBLE, PB_DOUBLON, PB_CHARGEUR, PB_VERSION };
+typedef struct { int sorte, gravite, reparable; char mod[100], fichier[128], cible[100], cibleFichier[128], projet[24], slug[64], texte[240]; } Probleme;
+int modsVerifier(const char *id, Probleme *p, int max, int *horsLigne);
+/* Installe ce qui manque, rallume ce qui est éteint, ne retire rien. Nombre de réparations ; -1 : il en reste (avance.erreur). */
+int modsReparer(const char *id);
+enum { SHADERS_AUCUN, SHADERS_OPTIFINE, SHADERS_IRIS, SHADERS_OCULUS };
+int shadersChargeur(const char *id);                   /* celui qui est actif dans l'instance */
+const char *shadersAvis(int chargeur);                 /* l'avertissement à montrer sur la page des shaders */
 #endif

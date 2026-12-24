@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #include "empreinte.h"
@@ -636,7 +637,7 @@ int instancePreparer(const char *id, const char *joueur, char *args, int max) {
         n += snprintf(o + n, sizeof(o) - n, "-Dfml.earlyprogresswindow=false\n-Dforgewrapper.librariesDir=%s/libraries\n-Dforgewrapper.installer=%s/libraries/%s\n-Dforgewrapper.minecraft=%s/libraries/%s\n", racine, racine, p->annexe[i].chemin, racine, p->client.chemin);
     n += snprintf(o + n, sizeof(o) - n, "%s-Djava.class.path=%s/ps4/ps4.jar%s%s%s%s%s%s", trois ? "-Dorg.lwjgl.system.allocator=system\n" : "", racine, trois ? "" : ":", trois ? "" : racine, trois ? "" : "/ps4/lwjgl-ps4.jar", p->java == 8 ? ":" : "", p->java == 8 ? racine : "", p->java == 8 ? "/ps4/zipfs.jar" : "");       /* zipfs : Fabric et 1.12 ouvrent les jars comme des dossiers */
     if(trois && p->java >= 25) n += snprintf(o + n, sizeof(o) - n, ":%s/ps4/lwjgl3-recent.jar", racine);
-    if(trois && p->java >= 17) n += snprintf(o + n, sizeof(o) - n, ":%s/ps4/lwjgl3-glfw.jar", racine);
+    if(trois) n += snprintf(o + n, sizeof(o) - n, ":%s/ps4/lwjgl3-glfw.jar", racine);
     if(forge13 && p->java == 8) n += snprintf(o + n, sizeof(o) - n, ":%s/ps4/nashorn.jar", racine);      /* les mods de Forge 1.13+ se modifient en JavaScript */
     snprintf(f, sizeof(f), "%s/ps4/lwjgl-3.2.2.jar", racine); coeur3 = tailleDe(f) > 0;      /* corrigé, voir ps4/java_lwjgl3/Retenir.java */
     for(i = 0; i < p->nlib && n < (int)sizeof(o) - 1500; i++)      /* deux jars pour un même paquet : refusé par les modules de Forge */
@@ -714,33 +715,44 @@ static void facetteCategorie(char *o, int max, const char *categorie) {
     if(categorie && *categorie && strspn(categorie, "abcdefghijklmnopqrstuvwxyz0123456789-") == strlen(categorie)) snprintf(o, max, ",[\"categories:%s\"]", categorie);
 }
 int modsChercher(const char *id, const char *texte, int tri, const char *categorie, int debut, Ligne *l, int max) {
-    char f[400], k[80], mc[32];
-    const char *c = cadre(id, mc);
-    int n;
-    if(c == NULL) return -1;
-    facetteCategorie(k, sizeof(k), categorie);
-    snprintf(f, sizeof(f), "[[\"versions:%s\"],[\"categories:%s\"%s],[\"project_type:mod\"]%s]", mc, c, strcmp(c, "legacy-fabric") == 0 ? ",\"categories:fabric\"" : "", k);
-    if((n = resultats(texte, f, tri, debut, l, max)) <= 0) return n;
-    modsIdentifier(id); avance.erreur[0] = 0;
-    modsMarquer(id, l, n);
-    return n;
+    return contenuChercher(id, CONTENU_MODS, texte, tri, categorie, debut, l, max);
 }
-static int installeDans(const char *id, const char *projet, char *fichier, int max);
+static int installeDans(const char *id, int quoi, const char *projet, char *fichier, int max);
+static const char *contenuCadre(const char *id, int quoi, char *mc);
+static int hotePermis(const char *u);
+/* Les dossiers de chaque sorte de contenu, dans .minecraft. */
+static const char *const dossierDe[] = { "mods", "shaderpacks", "resourcepacks" };
+static const char *const typeDe[] = { "mod", "shader", "resourcepack" };
+/* Les chargeurs demandés à Modrinth, en liste JSON sans crochets. Quilt et Legacy Fabric jouent aussi les mods de Fabric. */
+static const char *chargeursDe(int quoi, const char *c) {
+    static char o[64];
+    if(quoi == CONTENU_SHADERS) return "\"iris\",\"optifine\"";
+    if(quoi == CONTENU_RESSOURCES) return "\"minecraft\"";
+    snprintf(o, sizeof(o), "\"%s\"%s", c, strcmp(c, "legacy-fabric") == 0 || strcmp(c, "quilt") == 0 ? ",\"fabric\"" : "");
+    return o;
+}
 static int prendreMod(const char *id, const char *projet, const char *mc, const char *c, char vus[][32], int *nvus) {
     char u[400], f[700];
     Json *j, *v, *d, *k;
     int i, rc = 0;
     for(i = 0; i < *nvus; i++) if(strcmp(vus[i], projet) == 0) return 0;
     if(*nvus == 32 || strlen(projet) > 31 || strspn(projet, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_") != strlen(projet)) return erreur("mod refuse");
-    if(*nvus > 0 && installeDans(id, projet, NULL, 0) == 1) return 0;          /* dépendance déjà là : pas de second jar */
+    if(*nvus > 0) {          /* dépendance déjà là : pas de second jar ; éteinte : rallumée */
+        char la[128];
+        int etat = installeDans(id, CONTENU_MODS, projet, la, sizeof(la));
+        if(etat == 1) return 0;
+        if(etat == 2 && contenuBasculer(id, CONTENU_MODS, la) == 0) return 0;
+    }
     strcpy(vus[(*nvus)++], projet);
-    snprintf(u, sizeof(u), "https://api.modrinth.com/v2/project/%s/version?game_versions=%%5B%%22%s%%22%%5D&loaders=%%5B%%22%s%%22%s%%5D", projet, mc, c, strcmp(c, "legacy-fabric") == 0 ? "%2C%22fabric%22" : "");
+    { char a[80], e[240];
+      snprintf(a, sizeof(a), "[%s]", chargeursDe(CONTENU_MODS, c)); encoder(a, e, sizeof(e));
+      snprintf(u, sizeof(u), "https://api.modrinth.com/v2/project/%s/version?game_versions=%%5B%%22%s%%22%%5D&loaders=%s", projet, mc, e); }
     if((j = jsonLire(texteWeb(u))) == NULL) return -1;
     for(v = j->fils; v != NULL && v->suiv != NULL && strcmp(jsonTexte(v, "version_type"), "release") != 0; v = v->suiv) ;
     if(v == NULL || strcmp(jsonTexte(v, "version_type"), "release") != 0) v = j->fils;       /* la plus récente, stable si possible */
     if(v == NULL) { jsonLiberer(j); return erreur("pas de version pour Minecraft %s et %s", mc, c); }
     for(k = jsonCle(v, "files"), k = k ? k->fils : NULL, d = k; k != NULL; k = k->suiv) if(jsonTexte(k, "primary")[0] == 't') { d = k; break; }
-    if(d == NULL || !nomSur(jsonTexte(d, "filename")) || strchr(jsonTexte(d, "filename"), '/')) { jsonLiberer(j); return erreur("fichier de mod refuse"); }
+    if(d == NULL || !nomSur(jsonTexte(d, "filename")) || strchr(jsonTexte(d, "filename"), '/') || strlen(jsonTexte(d, "filename")) >= 112 || !hotePermis(jsonTexte(d, "url"))) { jsonLiberer(j); return erreur("fichier de mod refuse"); }
     snprintf(f, sizeof(f), "%s/instances/%s/.minecraft/mods/%s", racine, id, jsonTexte(d, "filename"));
     tache(jsonTexte(d, "url"), f, jsonTexte(jsonCle(d, "hashes"), "sha1"), atol(jsonTexte(d, "size")));
     for(d = jsonCle(v, "dependencies"), d = d ? d->fils : NULL; d != NULL && rc == 0; d = d->suiv)
@@ -761,7 +773,8 @@ int modInstaller(const char *id, const char *projet) {
 /* ---- quels projets sont ces jars : empreinte du fichier, puis Modrinth ---- */
 #define CONNUS 600
 typedef struct { char sha1[41], projet[24]; } Empreinte;
-typedef struct { char projet[24], titre[100], icone[200]; } Projet;
+typedef struct { char projet[24], titre[100], icone[200], slug[64]; } Projet;
+
 typedef struct { char nom[200]; long taille, date; char sha1[41]; } Jar;
 static Empreinte empreintes[CONNUS]; static int nempreintes, empreintesLues;
 static Projet projets[CONNUS]; static int nprojets;
@@ -822,9 +835,15 @@ static const char *empreinteJar(const char *f, int lireTout) {
     jars[njars].taille = s.st_size; jars[njars].date = s.st_mtime; enHexa(h, jars[njars].sha1);
     return jars[njars++].sha1;
 }
-static int estUnMod(const char *n) {
-    return strstr(n, ".jar") != NULL && strstr(n, ".tmp") == NULL && strncmp(n, "ps4-allegement", 14) != 0 && strlen(n) < sizeof(((Ligne *)0)->id);
+static int finit(const char *n, const char *fin) { size_t a = strlen(n), b = strlen(fin); return a > b && strcasecmp(n + a - b, fin) == 0; }
+/* mods : des .jar ; shaders et packs de ressources : des .zip. Éteint : « .disabled » au bout. */
+static int estContenu(int quoi, const char *n) {
+    const char *e = quoi == CONTENU_MODS ? ".jar" : ".zip";
+    char x[16];
+    snprintf(x, sizeof(x), "%s.disabled", e);
+    return (finit(n, e) || finit(n, x)) && strncmp(n, "ps4-allegement", 14) != 0 && strlen(n) < sizeof(((Ligne *)0)->id);
 }
+
 /* Demande les titres et les icônes qui manquent, cent à la fois. */
 static void projetsDemander(char ids[][24], int n) {
     char u[3200], l[2900], e[2900];
@@ -844,23 +863,24 @@ static void projetsDemander(char ids[][24], int n) {
             q = &projets[nprojets++];
             snprintf(q->projet, sizeof(q->projet), "%s", jsonTexte(p, "id")); snprintf(q->titre, sizeof(q->titre), "%s", jsonTexte(p, "title"));
             snprintf(q->icone, sizeof(q->icone), "%s", jsonTexte(p, "icon_url")); texteNettoyer(q->titre);
+            snprintf(q->slug, sizeof(q->slug), "%s", jsonTexte(p, "slug"));
         }
         jsonLiberer(j);
     }
 }
-void modsIdentifier(const char *id) {
+void contenuIdentifier(const char *id, int quoi) {
     static char ids[CONNUS][24], inconnus[CONNUS][41];
     char d[600], f[900];
     struct dirent *e;
     DIR *o;
     int n = 0, ni = 0, i;
-    if(!nomSur(id)) return;
+    if(!nomSur(id) || quoi < 0 || quoi >= CONTENU_NB) return;
     memoireLire();
-    snprintf(d, sizeof(d), "%s/instances/%s/.minecraft/mods", racine, id);
+    snprintf(d, sizeof(d), "%s/instances/%s/.minecraft/%s", racine, id, dossierDe[quoi]);
     if((o = opendir(d)) == NULL) return;
     while(n < CONNUS && ni < CONNUS && (e = readdir(o)) != NULL) {
         const char *s, *p;
-        if(!estUnMod(e->d_name)) continue;
+        if(!estContenu(quoi, e->d_name)) continue;
         snprintf(f, sizeof(f), "%s/%s", d, e->d_name);
         if((s = empreinteJar(f, 1)) == NULL) continue;
         if((p = empreinteProjet(s)) != NULL) snprintf(ids[n++], 24, "%s", p); else snprintf(inconnus[ni++], 41, "%s", s);
@@ -888,19 +908,21 @@ void modsIdentifier(const char *id) {
     }
     projetsDemander(ids, n);
 }
-int modsPresents(const char *id, Ligne *l, int max) {
+void modsIdentifier(const char *id) { contenuIdentifier(id, CONTENU_MODS); }
+int contenuPresents(const char *id, int quoi, Ligne *l, int max) {
     char d[600], f[900];
     struct dirent *e;
     DIR *o;
     int n = 0;
+    if(!nomSur(id) || quoi < 0 || quoi >= CONTENU_NB) return 0;
     memoireLire();
-    snprintf(d, sizeof(d), "%s/instances/%s/.minecraft/mods", racine, id);
+    snprintf(d, sizeof(d), "%s/instances/%s/.minecraft/%s", racine, id, dossierDe[quoi]);
     if((o = opendir(d)) == NULL) return 0;
     while(n < max && (e = readdir(o)) != NULL) {
         const char *s, *p = NULL;
         Projet *q = NULL;
-        if(!estUnMod(e->d_name)) continue;
-        memset(&l[n], 0, sizeof(*l)); l[n].extra = strstr(e->d_name, ".jar.disabled") == NULL; l[n].installe = l[n].extra ? 1 : 2;
+        if(!estContenu(quoi, e->d_name)) continue;
+        memset(&l[n], 0, sizeof(*l)); l[n].extra = !finit(e->d_name, ".disabled"); l[n].installe = l[n].extra ? 1 : 2;
         snprintf(l[n].nom, sizeof(l[n].nom), "%s", e->d_name); snprintf(l[n].id, sizeof(l[n].id), "%s", e->d_name);
         snprintf(f, sizeof(f), "%s/%s", d, e->d_name);
         if((s = empreinteJar(f, 0)) != NULL && (p = empreinteProjet(s)) != NULL) { snprintf(l[n].projet, sizeof(l[n].projet), "%s", p); q = projetConnu(p); }
@@ -910,35 +932,45 @@ int modsPresents(const char *id, Ligne *l, int max) {
     closedir(o);
     return n;
 }
-/* Le jar de l'instance qui est ce projet : 0 aucun, 1 actif, 2 éteint. */
-static int installeDans(const char *id, const char *projet, char *fichier, int max) {
+int modsPresents(const char *id, Ligne *l, int max) { return contenuPresents(id, CONTENU_MODS, l, max); }
+/* Le fichier de l'instance qui est ce projet : 0 aucun, 1 actif, 2 éteint. */
+static int installeDans(const char *id, int quoi, const char *projet, char *fichier, int max) {
     static Ligne l[CONNUS];
     int i, n, r = 0;
-    n = modsPresents(id, l, CONNUS);
+    n = contenuPresents(id, quoi, l, CONNUS);
     for(i = 0; i < n; i++) if(strcmp(l[i].projet, projet) == 0 && r != 1) { r = l[i].installe; if(fichier) snprintf(fichier, max, "%s", l[i].id); }
     return r;
 }
-void modsMarquer(const char *id, Ligne *l, int n) {
+static void contenuMarquer(const char *id, int quoi, Ligne *l, int n) {
     static Ligne p[CONNUS];
-    int i, k, m = modsPresents(id, p, CONNUS);
+    int i, k, m = contenuPresents(id, quoi, p, CONNUS);
     for(i = 0; i < n; i++) {
         l[i].installe = 0;
         for(k = 0; k < m; k++) if(p[k].projet[0] && strcmp(p[k].projet, l[i].projet) == 0 && l[i].installe != 1) l[i].installe = p[k].installe;
     }
 }
-int modRetirer(const char *id, const char *fichier) {
+void modsMarquer(const char *id, Ligne *l, int n) { contenuMarquer(id, CONTENU_MODS, l, n); }
+static int cheminContenu(const char *id, int quoi, const char *fichier, char *o, int max) {
+    if(quoi < 0 || quoi >= CONTENU_NB || !nomSur(id) || !nomSur(fichier) || strchr(fichier, '/') || !estContenu(quoi, fichier)) return erreur("fichier de mod refuse");
+    snprintf(o, max, "%s/instances/%s/.minecraft/%s/%s", racine, id, dossierDe[quoi], fichier);
+    return 0;
+}
+int contenuRetirer(const char *id, int quoi, const char *fichier) {
     char a[900];
-    if(!nomSur(id) || !nomSur(fichier) || strchr(fichier, '/')) return erreur("fichier de mod refuse");
-    snprintf(a, sizeof(a), "%s/instances/%s/.minecraft/mods/%s", racine, id, fichier);
+    if(cheminContenu(id, quoi, fichier, a, sizeof(a)) != 0) return -1;
     return unlink(a) == 0 ? 0 : erreur("impossible de retirer %s", fichier);
 }
-int modBasculer(const char *id, const char *fichier) {
-    char a[700], b[720], *p;
-    if(!nomSur(id) || !nomSur(fichier) || strchr(fichier, '/')) return erreur("fichier de mod refuse");
-    snprintf(a, sizeof(a), "%s/instances/%s/.minecraft/mods/%s", racine, id, fichier); snprintf(b, sizeof(b), "%s", a);
-    if((p = strstr(b, ".jar.disabled")) != NULL) p[4] = 0; else strcat(b, ".disabled");
+/* N'écrase jamais : si l'autre nom existe déjà, rien n'est changé. */
+int contenuBasculer(const char *id, int quoi, const char *fichier) {
+    char a[900], b[920];
+    if(cheminContenu(id, quoi, fichier, a, sizeof(a)) != 0) return -1;
+    snprintf(b, sizeof(b), "%s", a);
+    if(finit(b, ".disabled")) b[strlen(b) - 9] = 0; else strcat(b, ".disabled");
+    if(tailleDe(b) >= 0) return erreur("impossible de changer %s", fichier);
     return rename(a, b) == 0 ? 0 : erreur("impossible de changer %s", fichier);
 }
+int modRetirer(const char *id, const char *fichier) { return contenuRetirer(id, CONTENU_MODS, fichier); }
+int modBasculer(const char *id, const char *fichier) { return contenuBasculer(id, CONTENU_MODS, fichier); }
 
 /* ---- modpacks .mrpack : une archive zip avec la liste des fichiers et des réglages ---- */
 #define L2(p) ((p)[0] | (p)[1] << 8)
@@ -1125,7 +1157,7 @@ static Json *choisirVersion(Json *j) {
     return v != NULL ? v : j && j->type == '[' ? j->fils : NULL;
 }
 void ficheLiberer(Fiche *f) { free(f->texte); f->texte = NULL; }
-int ficheChercher(const char *instance, const char *projet, const char *auteur, Fiche *f) {
+static int ficheDe(const char *instance, int quoi, const char *projet, const char *auteur, Fiche *f) {
     char u[1400], a[600], e[900], mc[32] = "", ids[DEPS_MAX][24];
     const char *c = NULL, *corps;
     Json *j, *t, *v = NULL, *vs, *k, *d;
@@ -1134,7 +1166,7 @@ int ficheChercher(const char *instance, const char *projet, const char *auteur, 
     avance.erreur[0] = 0;
     if(!identifiantSur(projet)) return erreur("projet refuse");
     f->pack = instance == NULL;
-    if(instance != NULL && (c = cadre(instance, mc)) == NULL) return -1;
+    if(instance != NULL && (c = contenuCadre(instance, quoi, mc)) == NULL) return -1;
     snprintf(u, sizeof(u), "https://api.modrinth.com/v2/project/%s", projet);
     if((j = jsonLire(texteWeb(u))) == NULL) return -1;
     snprintf(f->projet, sizeof(f->projet), "%s", identifiantSur(jsonTexte(j, "id")) ? jsonTexte(j, "id") : projet);
@@ -1174,7 +1206,7 @@ int ficheChercher(const char *instance, const char *projet, const char *auteur, 
     }
     /* la version qui irait dans l'instance (ou, pour un modpack, celle que l'installation prendrait) */
     if(instance != NULL) {
-        snprintf(a, sizeof(a), "[\"%s\"%s]", c, strcmp(c, "legacy-fabric") == 0 ? ",\"fabric\"" : ""); encoder(a, e, sizeof(e));
+        snprintf(a, sizeof(a), "[%s]", chargeursDe(quoi, c)); encoder(a, e, sizeof(e));
         snprintf(u, sizeof(u), "https://api.modrinth.com/v2/project/%s/version?include_changelog=false&game_versions=%%5B%%22%s%%22%%5D&loaders=%s", f->projet, mc, e);
     } else {
         a[0] = '['; listePacks(a + 1, sizeof(a) - 2, ""); strcat(a, "]"); encoder(a, e, sizeof(e));
@@ -1187,22 +1219,27 @@ int ficheChercher(const char *instance, const char *projet, const char *auteur, 
         for(k = jsonCle(v, "files"), k = k ? k->fils : NULL, d = k; k != NULL; k = k->suiv) if(jsonTexte(k, "primary")[0] == 't') { d = k; break; }
         if(d != NULL) { snprintf(f->fichier, sizeof(f->fichier), "%s", jsonTexte(d, "filename")); f->taille = atol(jsonTexte(d, "size")); }
         texteNettoyer(f->version); texteNettoyer(f->fichier);
-        if(!f->pack) for(d = jsonCle(v, "dependencies"), d = d ? d->fils : NULL; d != NULL && f->ndeps < DEPS_MAX; d = d->suiv)
+        if(!f->pack && quoi == CONTENU_MODS) for(d = jsonCle(v, "dependencies"), d = d ? d->fils : NULL; d != NULL && f->ndeps < DEPS_MAX; d = d->suiv)
             if(strcmp(jsonTexte(d, "dependency_type"), "required") == 0 && identifiantSur(jsonTexte(d, "project_id"))) snprintf(ids[f->ndeps++], 24, "%s", jsonTexte(d, "project_id"));
-        alerte(f, jsonCle(v, "dependencies"));
-    } else alerte(f, NULL);
+        if(quoi == CONTENU_MODS) alerte(f, jsonCle(v, "dependencies"));
+    } else if(quoi == CONTENU_MODS) alerte(f, NULL);
     jsonLiberer(vs);
     projetsDemander(ids, f->ndeps);
-    if(instance != NULL) { modsIdentifier(instance); f->installe = installeDans(instance, f->projet, f->installeFichier, sizeof(f->installeFichier)); }
+    if(instance != NULL) { contenuIdentifier(instance, quoi); f->installe = installeDans(instance, quoi, f->projet, f->installeFichier, sizeof(f->installeFichier)); }
     for(i = 0; i < f->ndeps; i++) {
         Projet *p = projetConnu(ids[i]);
         snprintf(f->depsProjet[i], 24, "%.23s", ids[i]);
         snprintf(f->deps[i], sizeof(f->deps[i]), "%s", p != NULL ? p->titre : f->depsProjet[i]);
-        if(instance != NULL) f->depsInstalle[i] = installeDans(instance, ids[i], NULL, 0);
+        if(instance != NULL) f->depsInstalle[i] = installeDans(instance, CONTENU_MODS, ids[i], NULL, 0);
     }
     avance.erreur[0] = 0;
     return 0;
 }
+int ficheChercher(const char *instance, const char *projet, const char *auteur, Fiche *f) { return ficheDe(instance, CONTENU_MODS, projet, auteur, f); }
+int ficheContenu(const char *id, int quoi, const char *projet, const char *auteur, Fiche *f) {
+    return quoi >= 0 && quoi < CONTENU_NB ? ficheDe(id, quoi, projet, auteur, f) : -1;
+}
+#include "contenu.c"
 int coeurInit(const char *dossier) {
     char f[300];
     snprintf(racine, sizeof(racine), "%s", dossier);

@@ -31,7 +31,6 @@ Challenging
 Combat
 Version %.60s, recommended
 Version %.60s
-No mods
 The original game
 Pick a Minecraft version and a mod loader
 Modpacks
@@ -43,7 +42,7 @@ Search Modrinth for mods made for this version and loader.
 See this instance's mods and turn them off or back on.
 Split screen: on
 Split screen: off
-Two players on one console: once the world is loaded, player 2 turns on their controller and presses Cross.
+Two players on one console: once the world is loaded, player 2 turns on their controller and presses OPTIONS.
 Delete instance
 Erases the instance, its worlds, mods and settings.
 GoldHEN plugin for upscaling and frame generation.
@@ -56,7 +55,6 @@ Loading
 Out of memory
 Instance deleted
 Failed
-No mods installed
 No results
 Modpack installed: ready to play
 Instance created
@@ -65,7 +63,6 @@ Mod removed
 Enabled: takes effect the next time the app starts
 Disabled: takes effect the next time the app starts
 Modrinth doesn't recognize this file: no info page
-This instance has no mod loader
 My instances
 Update %s ready  ·  OPTIONS
 Update %s in progress  ·  OPTIONS
@@ -73,7 +70,6 @@ Update %s available  ·  OPTIONS
 %d instance
 %d instances
 No instances yet: create one, or pick a modpack.
-no mods
 Mods
 Options
 Create
@@ -120,7 +116,6 @@ Installed
 Off
 downloads
 by %s
-Category: %s
 Sort: %s
 No mods in this instance.
 Install
@@ -290,6 +285,69 @@ plugins.ini is unreadable or unexpected: it was not touched.
 Out of memory.
 Backup copy failed: plugins.ini was not touched.
 Cannot write (disk full?): plugins.ini was not touched.
-Player 2: turn on your controller and press Cross
-Player 2: almost ready...
-Player 2: the world could not be opened
+Layout
+Instance layout
+Grid
+Carousel
+How your instances are shown on the home screen.
+No instance matches “%s”
+Search for an instance
+Very light
+Medium
+Vanilla style
+Realistic
+Semi-realistic
+Fantasy
+Cartoon
+Simple
+Themed
+Tweaks
+Shaders
+Resource packs
+Checks
+Updates
+Repair
+Checking mods
+Cannot write: check the free space on the console.
+Shaders and resource packs
+Search, install and enable shaders and resource packs.
+Check mods
+Missing dependencies, duplicates and incompatibilities.
+Search, install and enable resource packs.
+Updates applied: %d
+Repairs made: %d
+Installed: now select it in the game options
+File removed
+Installing a modpack creates a new instance.
+After installing, select the pack in the game options.
+Problem
+Watch out
+Up to date
+Unrecognized
+No shader in this instance.
+No resource pack in this instance.
+New version: %s
+No problem found.
+Checked offline, without Modrinth.
+Dependencies, duplicates and versions: all good.
+Problems found: %d
+Select it afterwards in the game options.
+Repair all
+Update
+Update all
+Search for a shader
+Search for a resource pack
+Its file will be deleted from the instance.
+no version for Minecraft %s
+file rejected: %s
+%s is disabled, but this mod needs it.
+%s is missing, and this mod needs it.
+Does not work with %s.
+Made for another mod loader (%s).
+Made for Minecraft %s, not for %s.
+Duplicate of %s: keep only one.
+%s not found on Modrinth
+No shader loader installed: you need OptiFine, Iris or Oculus.
+OptiFine has not been tried on PS4: no guarantee.
+Iris and Oculus rely on Sodium or Embeddium (OpenGL 4.5): they will probably not work on PS4.
+not enough memory
