@@ -27,7 +27,7 @@ Le paquet (PKG) ne contient aucun fichier de Minecraft. Le launcher les téléch
 - Mettre à jour, éteindre ou retirer un mod.
 - Vérifier les mods d'une instance (dépendances manquantes, doublons, mauvaise version) et réparer ce qui peut l'être.
 - Jouer à la manette, avec le son.
-- Activer le greffon GnmScale pour le jeu, si vous l'avez installé vous-même. La compatibilité avec ce launcher n'a pas été vérifiée.
+- Activer le plugin GnmScale pour le jeu, si vous l'avez installé vous-même. La compatibilité avec ce launcher n'a pas été vérifiée.
 
 ## Écran partagé à deux (Minecraft 1.8.9, avec ou sans Forge)
 
