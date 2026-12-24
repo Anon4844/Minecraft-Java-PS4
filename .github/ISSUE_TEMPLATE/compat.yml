@@ -1,0 +1,49 @@
+name: Résultat de compatibilité / Compatibility report
+description: Ce qui a tourné, ou pas, sur votre PS4. What ran, or did not, on your PS4.
+title: "[compat]"
+labels: ["compat"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Pour aider : partagez les données techniques de votre partie. Elles alimentent les niveaux de compatibilité montrés à tous les joueurs.
+
+        To help: share the technical data of your session. It feeds the compatibility levels shown to every player.
+
+        Ce formulaire est **public** : votre nom de compte GitHub et la date seront visibles.
+        La ligne ci-dessous est remplie par le launcher ; relisez-la puis envoyez.
+
+        This form is **public**: your GitHub account name and the date will be visible.
+        The line below was filled in by the launcher; check it, then submit.
+  - type: input
+    id: r
+    attributes:
+      label: Rapport
+      description: "Ne pas modifier / Do not edit"
+    validations:
+      required: true
+  - type: dropdown
+    id: moteur
+    attributes:
+      label: "Moteur graphique / Graphics engine"
+      description: "Facultatif. À changer seulement si le rapport se trompe. Optional. Change only if the report is wrong."
+      options:
+        - "Celui du rapport / As in the report"
+        - "Atelier"
+        - "Mesa"
+        - "Autre, à préciser / Other, please specify"
+    validations:
+      required: false
+  - type: input
+    id: autre
+    attributes:
+      label: "Autre moteur ou plugins / Other engine or plugins"
+      description: "Facultatif, public, pas d'information personnelle. Optional, public, no personal information."
+      placeholder: "GnmScale + version"
+    validations:
+      required: false
+  - type: textarea
+    id: remarque
+    attributes:
+      label: Remarque / Comment
+      description: "Facultatif, non repris dans compat.json. Pas d'information personnelle. Optional, not copied into compat.json. No personal information."

@@ -9,8 +9,8 @@
 int ps4Seed(unsigned char *o, unsigned n) { FILE *f = fopen("/dev/urandom", "rb"); int ok = f && fread(o, 1, n, f) == n; if(f) fclose(f); return ok ? 0 : -1; }
 static Ligne l[400];
 static int montrer(int n) { int i; for(i = 0; i < n; i++) printf("%-24s %-28s %d %s\n", l[i].id, l[i].nom, l[i].extra, l[i].detail); return n < 0; }
-/* COUPER=1 (essais) : annuler dès les premiers octets reçus, comme une coupure en route. */
-static void *couper(void *x) { (void)x; while(avance.octets == 0) usleep(100); avance.arret = 1; return NULL; }
+/* COUPER=1 (essais) : annuler dès les premiers octets reçus, comme une coupure en route ; COUPER=ÉTAPE : en arrivant à cette étape. */
+static void *couper(void *x) { const char *e = x; while(strcmp(e, "1") ? strcmp(avance.etape, e) : avance.octets == 0) usleep(100); avance.arret = 1; return NULL; }
 int main(int c, char **a) {
     char b[600];
     int rc = 1;
@@ -24,7 +24,7 @@ int main(int c, char **a) {
     else if(!strcmp(a[2], "chercher")) rc = montrer(modsChercher(a[3], a[4], *a[4] ? TRI_PERTINENCE : TRI_TELECHARGEMENTS, "", 0, l, 8));
     else if(!strcmp(a[2], "mod")) { rc = modInstaller(a[3], a[4]); printf("rc %d %s\n", rc, avance.erreur); }
     else if(!strcmp(a[2], "packs")) rc = montrer(packsChercher(a[3], *a[3] ? TRI_PERTINENCE : TRI_TELECHARGEMENTS, "", 0, l, 10));
-    else if(!strcmp(a[2], "pack")) { rc = packInstaller(a[3], a[4], b, sizeof(b)); printf("rc %d %s [%s]\n", rc, avance.erreur, rc ? "" : b); }
+    else if(!strcmp(a[2], "pack")) { pthread_t f; if(getenv("COUPER")) pthread_create(&f, NULL, couper, getenv("COUPER")); rc = packInstaller(a[3], a[4], b, sizeof(b)); printf("rc %d %s [%s]\n", rc, avance.erreur, rc ? "" : b); }
     else if(!strcmp(a[2], "basculer")) rc = modBasculer(a[3], a[4]);
     else if(!strcmp(a[2], "mods")) { modsIdentifier(a[3]); rc = montrer(modsPresents(a[3], l, 400)); }
     else if(!strcmp(a[2], "fiche")) {          /* fiche INSTANCE|- PROJET */
@@ -48,7 +48,7 @@ int main(int c, char **a) {
             for(i = 0; i < n; i++) printf("maj %s | %s | %s -> %s | %ld\n", m[i].fichier, m[i].nom, m[i].ancienne, m[i].nouvelle, m[i].taille);
             printf("%d mise(s) a jour %s\n", n, avance.erreur);
         }
-        else if(!strcmp(a[5], "toutmaj") || !strcmp(a[5], "maj1")) { pthread_t f; if(getenv("COUPER")) pthread_create(&f, NULL, couper, NULL);
+        else if(!strcmp(a[5], "toutmaj") || !strcmp(a[5], "maj1")) { pthread_t f; if(getenv("COUPER")) pthread_create(&f, NULL, couper, getenv("COUPER"));
             rc = contenuMettreAJour(a[3], q, c > 6 ? a[6] : NULL); printf("rc %d %s\n", rc, avance.erreur); rc = rc < 0; }
         else if(!strcmp(a[5], "basculer")) { rc = contenuBasculer(a[3], q, a[6]); printf("rc %d %s\n", rc, avance.erreur); }
         else if(!strcmp(a[5], "retirer")) { rc = contenuRetirer(a[3], q, a[6]); printf("rc %d %s\n", rc, avance.erreur); }

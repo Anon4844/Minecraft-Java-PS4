@@ -728,7 +728,13 @@ void gl_BufferData(int target, int64_t size, int64_t data, int usage) {
     }
     oublier(bound_buf); free(bufs[bound_buf].data);
     if((bufs[bound_buf].data = malloc(size > 0 ? size : 1)) == NULL) { glUnsupported("memoire pleine (tampons)"); return; }
+    bufs[bound_buf].taille = size > 0 ? size : 0;
     if(data && size > 0) memcpy(bufs[bound_buf].data, (void *)data, size);
+}
+/* Relecture d'un tampon : des mods en recopient le contenu pour l'agrandir (Nothirium). */
+void gl_GetBufferSubData(int target, int64_t pos, int64_t size, int64_t data) {
+    int *l = lien(target), b = l ? *l : 0;
+    if(b && bufs[b].data && data && pos >= 0 && size > 0 && pos + size <= bufs[b].taille) memcpy((void *)data, bufs[b].data + pos, size);
 }
 
 /* Un dessin déjà demandé lira le tampon à la fin de l'image : le contenu modifié va donc dans une copie. */
@@ -912,11 +918,20 @@ void gl_GetTexEnvfv(int t, int p, int64_t v) {
 }
 void gl_GetTexEnviv(int t, int p, int64_t v) { float f[4] = { 0 }; gl_GetTexEnvfv(t, p, (int64_t)f); *(int *)v = (int)f[0]; }
 
+/* Des mods emploient les shaders d'ARB_shader_objects sans vérifier qu'ils existent, et s'arrêtent si la compilation
+ * échoue. Elle « réussit » donc, sans rien faire : le dessin garde les fonctions fixes. Les appels d'OpenGL 2.0, eux,
+ * échouent toujours : qui les emploie prévoit le cas, puisque la version annoncée ne les promet pas. */
+static int objet_arb;
+int gl_CreateProgramObject(void) { glUnsupported("shaders ARB sans effet"); return ++objet_arb; }
+int gl_CreateShaderObject(int type) { return gl_CreateProgramObject(); }
+void gl_GetObjectParameteriv(int objet, int p, int64_t out) { *(int *)out = p >= 0x8B81 && p <= 0x8B83; }   /* compilé, lié, vérifié */
+
+int gl_sans_shaders;          /* un mod consulte OpenGL20 : ps4/java_lwjgl/org/lwjgl/opengl/Shaders.java */
 const char *gl_GetString(int p) {
     switch(p) {
         case 0x1F00: return "PS4";
         case 0x1F01: return "GNM, fonctions fixes";
-        case 0x1F02: return "2.0 PS4";      /* sans shaders ni tampons d'image annoncés */
+        case 0x1F02: return gl_sans_shaders ? "1.5 PS4" : "2.0 PS4";      /* sans shaders ni tampons d'image annoncés */
         case 0x1F03: return "GL_EXT_blend_func_separate GL_ARB_multitexture";
         case 0x8B8C: return "1.10";
     }

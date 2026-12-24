@@ -14,6 +14,7 @@
 #include "images.h"
 #include "langues.h"
 #include "maj.h"
+#include "partage.h"
 #include "texte.h"
 
 /* ---- faux dessin ---- */
@@ -101,6 +102,13 @@ static void verifierCorps(const char *c) { if(c == NULL || strstr(c, "Zorglub") 
 int httpsEntete(Connexion *c, const char *h, const char *l) { (void)c; (void)h; (void)l; return 0; }
 char *httpsTexte(Connexion *c, const char *u, int *code) { (void)c; *code = 200; return strdup(strstr(u, "/profile") ? "{\"id\":\"0123456789abcdef0123456789abcdef\",\"name\":\"Famille_1\"}" : "{}"); }
 int httpsInit(void) { return 0; }
+int httpsCode(Connexion *c) { (void)c; return 200; }
+int sceKernelIsNeoMode(void) { return 0; }
+int contenuReferences(const char *id, int quoi, char (*p)[24], char (*v)[24], int max, int *hors) {
+    *hors = 0;
+    if(quoi != CONTENU_MODS || max < 1) return 0;
+    (void)id; strcpy(p[0], "AANobbMI"); strcpy(v[0], "OihdIimA"); return 1;
+}
 char *httpsPoster(Connexion *c, const char *u, const char *type, const char *corps, int *code) {
     (void)c; (void)type; (void)corps; *code = 200;
     if(strstr(u, "devicecode")) return strdup("{\"user_code\":\"ABCD1234\",\"device_code\":\"X\",\"verification_uri\":\"https://www.microsoft.com/link\",\"expires_in\":900,\"interval\":5}");
@@ -140,7 +148,7 @@ static const struct { const char *nom, *auteur, *detail, *icone; } mods[] = {
     { "AppleSkin", "squeek502", "Food-related HUD improvements", U "appleskin.png" },
     { "Icône abîmée", "essai", "Le fichier est tronqué : le dessin générique reste.", U "tronquee.webp" },
     { "Icône énorme", "essai", "Plus de 2 Mo ou 8000 points de côté : refusée.", U "enorme.png" } };
-static int sansIcones;
+static int sansIcones, avecCompat;
 static int catalogue(Ligne *l, int max) {
     int i; for(i = 0; i < 30 && i < max; i++) {
         ligne(&l[i], "abc", mods[i % 9].nom, mods[i % 9].detail, 24000000 / (i * i + 1) + 137);
@@ -255,6 +263,7 @@ int ficheChercher(const char *instance, const char *projet, const char *auteur, 
     snprintf(f->minecraft, sizeof(f->minecraft), "1.16, 1.17, 1.18, 1.19, 1.20, 1.21, 26.1, 26.2, 26.3, 26.4"); snprintf(f->chargeurs, sizeof(f->chargeurs), "Fabric, NeoForge, Quilt");
     f->compatible = 1; snprintf(f->version, sizeof(f->version), "mc1.20.1-0.5.13-fabric"); snprintf(f->fichier, sizeof(f->fichier), "sodium-fabric-0.5.13+mc1.20.1.jar"); f->taille = 970752; snprintf(f->date, 11, "03/04/2025");
     if(!f->pack) { f->ndeps = k % 9 == 0 ? 2 : 6; for(i = 0; i < f->ndeps; i++) { snprintf(f->deps[i], 64, "%s", i == 0 ? "Fabric API" : i == 1 ? "Indium" : "Bibliothèque au nom assez long"); snprintf(f->depsProjet[i], 24, "d%d", i); f->depsInstalle[i] = i == 0; } }
+    if(avecCompat) { strcpy(f->projet, "AAAAAAAA"); strcpy(f->vid, "BBBBBBBB"); strcpy(f->vmc, "1.20.1"); strcpy(f->vch, "fabric"); }
     if(k % 9 == 0) snprintf(f->alerte, sizeof(f->alerte), "%s demande OpenGL 4.5 : problème connu sur PS4.", "Sodium");
     f->installe = deja ? eteint ? 2 : 1 : 0; snprintf(f->installeFichier, sizeof(f->installeFichier), "sodium.jar%s", eteint ? ".disabled" : "");
     return 0;
@@ -402,7 +411,7 @@ static void sections(void) {
     appuyer("croix"); verifier(!strncmp(ecranOu(), "presents,", 9), "éteindre un shader");
     appuyer("rond"); attendre(200); verifier(!strncmp(ecranOu(), "mods,", 5), "retour au catalogue"); appuyer("rond"); attendre(200); appuyer("rond"); attendre(200);
     /* sans problème */
-    verifAvec = 0; accueilAvec(3); appuyer("droite"); appuyer("carre"); appuyer("haut"); appuyer("haut"); appuyer("haut"); appuyer("croix"); attendre(300); photo("sec_verification_ok"); verifier(!strncmp(ecranOu(), "verification, 1/0", 17), "aucun problème");
+    verifAvec = 0; accueilAvec(3); appuyer("droite"); appuyer("carre"); appuyer("haut"); appuyer("haut"); appuyer("haut"); appuyer("haut"); appuyer("haut"); appuyer("croix"); attendre(300); photo("sec_verification_ok"); verifier(!strncmp(ecranOu(), "verification, 1/0", 17), "aucun problème");
     appuyer("rond"); appuyer("rond"); verifAvec = 6; deja = 0;
     /* Vanilla : les packs et les modpacks seulement */
     accueilAvec(3); appuyer("droite"); appuyer("droite"); appuyer("carre"); appuyer("bas"); appuyer("croix"); attendre(300); photo("sec_vanilla"); verifier(strstr(ecranOu(), "section 2") != NULL, "Vanilla : packs");
@@ -437,14 +446,122 @@ static void outils(void) {
     compteInit(LANCEUR); accueilAvec(2); appuyer("options"); verifier(aller("compte"), "compte proposé"); photo("compte");
     ecranTouche("croix"); attendre(100); usleep(100000); attendre(100); photo("compte_code");
     compteEtape = 1; patienter("compte, tache 0"); photo("compte_pret"); { Compte c; compteLire(&c); verifier(c.etat == COMPTE_PRET && !strcmp(c.nom, "Famille_1"), "connecté"); }
-    appuyer("croix"); { Compte c; compteLire(&c); verifier(c.etat == COMPTE_AUCUN, "déconnecté"); } appuyer("rond");
+    appuyer("croix"); verifier(!strncmp(ecranOu(), "comptes, 1/", 11), "la page du compte"); verifier(aller("Se déconnecter"), "se déconnecter"); appuyer("croix"); appuyer("droite"); appuyer("croix");
+    { Compte c; compteLire(&c); verifier(c.etat == COMPTE_AUCUN, "déconnecté"); } appuyer("rond"); appuyer("rond"); compteEtape = 0;
     unlink(LANCEUR "/client_microsoft.txt"); compteInit(LANCEUR);
     if(system("rm -r " MAJ_RACINE "/launcher " MAJ_RACINE "/rapports " MAJ_RACINE "/journal.1.txt 2> /dev/null")) {}
 }
 
+/* Un nom de profil au clavier à l'écran (azerty, avec _) : on part de « t ». */
+static void taperNom(const char *s) {
+    static const char *const r[] = { "1234567890", "azertyuiop", "qsdfghjklm", "wxcvbn_   " };
+    static int x, y;
+    int j, k;
+    x = 4; y = 1;
+    for(; *s; s++) for(j = 0; j < 4; j++) { const char *p = strchr(r[j], *s); if(!p) continue; k = p - r[j];
+        while(y != j) { appuyer("bas"); y = (y + 1) % 4; } while(x != k) { appuyer("droite"); x = (x + 1) % 10; } appuyer("croix"); break; }
+}
+static void profilsDuCompte(void) {
+    int i;
+    { FILE *d = fopen(LANCEUR "/client_microsoft.txt", "w"); if(d) { fputs("00000000-1111-2222-3333-444444444444\n", d); fclose(d); } }
+    compteInit(LANCEUR); compteEtape = 0; accueilAvec(2); appuyer("croix"); attendre(300); photo("jouer_sans_compte");
+    verifier(strstr(ecranOu(), "parametres") != NULL && strstr(ecranOu(), "Connectez une fois") != NULL, "Jouer mène au compte");
+    ecranTouche("croix"); attendre(100); usleep(100000); attendre(100); compteEtape = 1; patienter("compte, tache 0"); attendre(200); photo("compte_connecte");
+    appuyer("croix"); photo("comptes_vide"); verifier(!strncmp(ecranOu(), "comptes, 1/3 « Famille_1 »", 26), "page du compte sans profil");
+    verifier(aller("hors ligne"), "ajouter"); appuyer("croix"); photo("profil_clavier"); taperNom("alex_2"); photo("profil_saisi"); appuyer("triangle"); attendre(200);
+    verifier(strstr(ecranOu(), "actif alex_2") != NULL, "profil ajouté et actif");
+    verifier(aller("hors ligne"), "ajouter"); appuyer("croix"); taperNom("bob"); appuyer("triangle"); attendre(200);
+    verifier(aller("hors ligne"), "ajouter"); appuyer("croix"); taperNom("bob"); appuyer("triangle"); photo("profil_refus"); verifier(!strncmp(ecranOu(), "clavier « bob »", 15), "nom déjà pris : le clavier reste"); appuyer("rond");
+    for(i = 0; i < 8 && !strstr(ecranOu(), "« alex_2 »"); i++) appuyer("bas");
+    appuyer("croix"); photo("comptes_deux_profils"); verifier(strstr(ecranOu(), "comptes, 2/5 « alex_2 »") != NULL && strstr(ecranOu(), "actif alex_2") != NULL, "choisir");
+    appuyer("bas"); appuyer("carre"); photo("profil_retirer"); verifier(strstr(ecranOu(), "retirer le profil ?, choix « non »") != NULL, "confirmation"); appuyer("croix");
+    verifier(strstr(ecranOu(), "comptes, 3/5 « bob »") != NULL, "annulé");
+    appuyer("carre"); appuyer("droite"); appuyer("croix"); attendre(200); verifier(strstr(ecranOu(), "/4 ") != NULL, "profil retiré");
+    verifier(aller("Se déconnecter"), "se déconnecter"); appuyer("croix"); photo("deconnexion"); verifier(strstr(ecranOu(), "se déconnecter ?") != NULL, "confirmation"); appuyer("rond");
+    appuyer("rond"); appuyer("rond"); verifier(!strncmp(ecranOu(), "instances", 9), "retour à l'accueil");
+    ecranTouche("croix"); for(i = 0; i < 200 && dessiner() != 1; i++) usleep(1000); verifier(i < 200, "avec un compte, Jouer lance");
+    compteOublier(); compteEtape = 0; unlink(LANCEUR "/client_microsoft.txt"); compteInit(LANCEUR);
+}
+#define ID "Minecraft 1.8.9 Forge"
+static void versMoi(void) { int i; for(i = 0; i < 4 && !strstr(ecranOu(), "« " ID " »"); i++) appuyer("droite"); }
+static void poserPartie(void) {
+    FILE *d;
+    int i;
+    if(system("mkdir -p build/lanceur_essais/racine/meta 'build/lanceur_essais/racine/instances/" ID "/.minecraft/mods' " MAJ_RACINE)) verifier(0, "racine");
+    if((d = fopen(LANCEUR "/instances/" ID "/mmc-pack.json", "w"))) { fputs("{\"components\":[{\"uid\":\"net.minecraft\",\"version\":\"1.8.9\"},{\"uid\":\"net.minecraftforge\",\"version\":\"11.15.1.2318\"}]}", d); fclose(d); }
+    if((d = fopen(LANCEUR "/lancement.args", "w"))) { fprintf(d, "-Duser.dir=%s/instances/%s/.minecraft\n", LANCEUR, ID); fclose(d); }
+    if((d = fopen(MAJ_RACINE "/journal.1.txt", "w"))) { fputs("jvm: suspension par exception\ngfx: image 16.6 ms\natelier: java x\n", d); for(i = 0; i < 300; i++) fputs("gfx: image 28.5 ms, Mesa\n", d); fclose(d); }
+    if((d = fopen(LANCEUR "/meta/compat.json", "w"))) { fputs("{\"format\":1,\"maj\":\"2026-12-24\",\"e\":["
+        "{\"t\":\"mod\",\"src\":\"communaute\",\"niv\":4,\"id\":\"AAAAAAAA\",\"v\":\"CCCCCCCC\",\"mc\":\"1.8.9\",\"ch\":\"forge\",\"n\":12,\"ips\":34,\"l\":\"01.00\",\"d\":\"2026-12-20\"},"
+        "{\"t\":\"modpack\",\"src\":\"emulateur\",\"niv\":3,\"id\":\"AAAAAAAA\",\"v\":\"BBBBBBBB\",\"mc\":\"1.20.1\",\"ch\":\"fabric\",\"n\":1,\"ips\":0,\"l\":\"01.00\",\"d\":\"2026-12-20\"},"
+        "{\"t\":\"version\",\"src\":\"emulateur\",\"niv\":2,\"mc\":\"1.16.4\",\"ch\":\"forge\",\"n\":1,\"ips\":0,\"l\":\"01.00\",\"d\":\"2026-12-20\"}]}", d); fclose(d); }
+}
+static void partage(void) {
+    int i;
+    poserPartie();
+    accueilAvec(3); appuyer("options"); verifier(aller("Partage"), "réglage du partage"); photo("partage_reglage_coupe"); verifier(strstr(ecranOu(), "Partage coupé") != NULL, "coupé par défaut");
+    appuyer("croix"); photo("partage_reglage_actif"); verifier(strstr(ecranOu(), "Partage activé") != NULL && access(MAJ_RACINE "/mesurer", F_OK) == 0, "allumé, mesures posées"); appuyer("rond");
+    accueilAvec(3); photo("partage_accueil_sans_banderole"); attendre(500); versMoi(); appuyer("carre"); attendre(300); photo("instance_banderole"); verifier(strstr(ecranOu(), ", banderole") != NULL && strstr(ecranOu(), "« Jouer »") != NULL, "banderole, Jouer garde le curseur");
+    appuyer("triangle"); photo("partage_detail"); verifier(!strncmp(ecranOu(), "partage, avis 0", 15) && !strstr(ecranOu(), "qr 0"), "détail et QR");
+    appuyer("gauche"); appuyer("gauche"); appuyer("carre"); photo("partage_detail_avis"); verifier(!strncmp(ecranOu(), "partage, avis 4, réglages 1", strlen("partage, avis 4, réglages 1")), "avis et réglages");
+    appuyer("rond"); verifier(strstr(ecranOu(), ", banderole") != NULL, "retour : la banderole attend");
+    appuyer("triangle"); appuyer("triangle"); photo("partage_refuse"); verifier(!strstr(ecranOu(), ", banderole"), "refusé"); appuyer("rond");
+    versMoi(); appuyer("carre"); attendre(300); photo("instance_sans_banderole"); verifier(!strstr(ecranOu(), ", banderole"), "elle ne revient pas"); appuyer("rond");
+    avecCompat = 1; accueilAvec(3); attendre(300); versMoi(); versMods(); appuyer("croix"); attendre(300); photo("fiche_compat_mod");
+    appuyer("rond"); appuyer("rond"); appuyer("rond"); appuyer("r2"); attendre(300); appuyer("croix"); attendre(300); photo("fiche_compat_modpack"); avecCompat = 0;
+    accueilAvec(3); attendre(300); appuyer("l2"); attendre(300); for(i = 0; i < 4; i++) appuyer("bas"); photo("versions_shadps4");
+    accueilAvec(3); appuyer("options"); verifier(aller("Partage"), "réglage"); appuyer("croix"); verifier(access(MAJ_RACINE "/mesurer", F_OK) != 0, "coupé, mesures retirées"); appuyer("rond");
+    if(system("rm -rf build/lanceur_essais/racine/instances build/lanceur_essais/racine/lancement.args build/lanceur_essais/racine/meta/compat.json build/lanceur_essais/racine/meta/partage.txt " MAJ_RACINE "/journal.1.txt")) {}
+}
+
+/* réglages du jeu et réglages avancés d'une instance */
+static void poserReglages(void) {
+    FILE *d;
+    poserPartie();
+    if((d = fopen(LANCEUR "/instances/" ID "/.minecraft/options.txt", "w"))) { fputs("invertYMouse:false\nmouseSensitivity:0.5\nfov:0.0\ngamma:0.0\nrenderDistance:8\nguiScale:0\nparticles:1\nbobView:true\nmaxFps:60\nfancyGraphics:false\nao:1\nrenderClouds:false\nenableVsync:true\nmipmapLevels:4\nentityShadows:false\nkey_key.attack:-100\nsoundCategory_master:1.0\nsoundCategory_music:1.0\n", d); fclose(d); }
+    if(system("rm -rf build/lanceur_essais/plug; mkdir -p build/lanceur_essais/plug/data/GoldHEN/plugins; : > build/lanceur_essais/plug/data/GoldHEN/plugins/frame_logger.prx; : > build/lanceur_essais/plug/data/GoldHEN/plugins/gnmscale.prx; printf '[default]\\n/data/GoldHEN/plugins/afr.prx\\n' > build/lanceur_essais/plug/data/GoldHEN/plugins.ini")) verifier(0, "plugins");
+    setenv("ATELIER_RACINE", "build/lanceur_essais/plug", 1);
+}
+static void finReglages(void) { unsetenv("ATELIER_RACINE"); if(system("rm -rf build/lanceur_essais/plug build/lanceur_essais/racine/instances build/lanceur_essais/racine/lancement.args build/lanceur_essais/racine/meta/plugins_base.txt " MAJ_RACINE "/journal.1.txt")) {} }
+static int dansFichier(const char *f, const char *s) { char t[4096]; FILE *d = fopen(f, "r"); int n; if(!d) return 0; n = fread(t, 1, sizeof(t) - 1, d); t[n] = 0; fclose(d); return strstr(t, s) != NULL; }
+static void reglagesInstance(void) {
+    const char *O = LANCEUR "/instances/" ID "/.minecraft/options.txt";
+    poserReglages(); accueilAvec(3); versMoi(); appuyer("carre");
+    verifier(aller("Réglages du jeu"), "réglages du jeu"); photo("instance_reglages"); appuyer("croix"); photo("reglages_jeu"); verifier(!strncmp(ecranOu(), "reglages du jeu, 1/", 19), "page du jeu");
+    verifier(aller("Distance d'affichage"), "distance"); appuyer("droite"); photo("reglages_jeu_change"); verifier(dansFichier(O, "renderDistance:9\n") && dansFichier(O, "key_key.attack:-100\n"), "distance changée, le reste gardé");
+    appuyer("r1"); photo("reglages_jeu_son"); appuyer("carre"); verifier(dansFichier(O, "renderDistance:8\n"), "valeurs conseillées"); photo("reglages_jeu_conseilles");
+    appuyer("rond"); verifier(strstr(ecranOu(), "Réglages du jeu") != NULL, "retour sur la même ligne");
+    verifier(aller("Réglages avancés"), "réglages avancés"); appuyer("croix"); photo("reglages_avances"); verifier(strstr(ecranOu(), "valeur Automatique") != NULL, "automatique au départ");
+    appuyer("droite"); photo("reglages_moteur"); verifier(strstr(ecranOu(), "valeur Atelier") != NULL, "moteur Atelier"); appuyer("droite"); verifier(strstr(ecranOu(), "valeur Automatique") != NULL, "1.8.9 : pas de Mesa");
+    appuyer("bas"); appuyer("droite"); photo("reglages_memoire"); appuyer("bas"); appuyer("croix"); photo("reglages_plugin"); verifier(strstr(ecranOu(), "valeur Oui") != NULL, "plugin choisi");
+    appuyer("rond"); while(!strstr(ecranOu(), "« Jouer »")) appuyer("haut"); appuyer("croix"); photo("reglages_rouvrir"); verifier(strstr(ecranOu(), "rouvrez-la") != NULL, "plugin changé : rouvrir l'application");
+    appuyer("croix"); attendre(300); verifier(strstr(ecranOu(), "rouvrez-la") == NULL, "ensuite, la partie se lance");
+    finReglages();
+}
+
+/* bannière de partage, compte et profils : les mêmes pages dans chaque langue, sans lire leurs libellés */
+static void tourneeNouvelles(int l) {
+    char n[64];
+#define P(quoi) (snprintf(n, sizeof(n), "%02d_%s", l, quoi), photo(n))
+    poserReglages(); accueilAvec(3); versMoi(); appuyer("carre"); for(int k = 0; k < 5; k++) appuyer("bas");
+    P("46_ligne_jeu"); appuyer("croix"); P("47_reglages_image"); for(int k = 0; k < 3; k++) appuyer("bas"); P("48_graphismes"); appuyer("r1"); P("49_reglages_bas"); appuyer("rond");
+    appuyer("bas"); appuyer("croix"); P("50_avances"); appuyer("bas"); P("51_memoire"); appuyer("bas"); P("52_plugin"); appuyer("croix"); appuyer("rond"); while(!strstr(ecranOu(), "1/9")) appuyer("haut"); appuyer("croix"); P("53_rouvrir"); finReglages();
+    poserPartie(); partageRegler(LANCEUR, 1);
+    accueilAvec(3); attendre(500); versMoi(); appuyer("carre"); attendre(300); P("40_banderole"); appuyer("triangle"); P("41_detail"); appuyer("rond"); appuyer("rond");
+    partageRegler(LANCEUR, 0);
+    if(system("rm -rf build/lanceur_essais/racine/instances build/lanceur_essais/racine/lancement.args build/lanceur_essais/racine/meta/compat.json build/lanceur_essais/racine/meta/partage.txt " MAJ_RACINE "/journal.1.txt")) {}
+    { FILE *d = fopen(LANCEUR "/client_microsoft.txt", "w"); if(d) { fputs("00000000-1111-2222-3333-444444444444\n", d); fclose(d); } }
+    compteInit(LANCEUR); compteEtape = 0; accueilAvec(2); appuyer("croix"); attendre(300); P("42_jouer_sans_compte");
+    ecranTouche("croix"); attendre(100); usleep(100000); attendre(100); compteEtape = 1; patienter("compte, tache 0"); attendre(200); profilAjouter("alex_2"); appuyer("croix");
+    attendre(200); P("43_comptes");
+    appuyer("bas"); appuyer("carre"); P("44_retirer"); appuyer("rond"); appuyer("bas"); appuyer("bas"); appuyer("croix"); P("45_deconnexion"); appuyer("rond"); appuyer("rond"); appuyer("rond");
+    compteOublier(); compteEtape = 0; unlink(LANCEUR "/client_microsoft.txt"); compteInit(LANCEUR);
+#undef P
+}
+
 int main(int c, char **a) {
     int i;
-    if(c > 2) { dossier = a[1]; setvbuf(stdout, NULL, _IOLBF, 0); accueilAvec(0); for(i = 0; i < L_NB; i++) { int k, ici = c < 4; for(k = 3; k < c; k++) if(atoi(a[k]) == i) ici = 1; if(ici) tournee(i); } langueChoisir(-1); printf("%d faute(s)\n", fautes); return fautes != 0; }
+    if(c > 2) { dossier = a[1]; setvbuf(stdout, NULL, _IOLBF, 0); accueilAvec(0); for(i = 0; i < L_NB; i++) { int k, ici = c < 4; for(k = 3; k < c; k++) if(atoi(a[k]) == i) ici = 1; if(ici) { tournee(i); tourneeNouvelles(i); } } langueChoisir(-1); printf("%d faute(s)\n", fautes); return fautes != 0; }
     dossier = c > 1 ? a[1] : "."; setvbuf(stdout, NULL, _IOLBF, 0);
     accueilAvec(0); photo("accueil_0"); verifier(!strncmp(ecranOu(), "instances, 1/2 « Nouvelle instance »", 36), "accueil vide");
     /* versions, chargeurs */
@@ -477,10 +594,10 @@ int main(int c, char **a) {
     attendre(350); verifier(strstr(ecranOu(), "instances, 2/20") != NULL, "pas de répétition trop tôt"); attendre(300); verifier(strstr(ecranOu(), "instances, 2/20") == NULL, "répétition"); stickX = 128; attendre(100);
     /* nom long, options, suppression */
     accueilAvec(20); for(i = 0; i < 25 && !strstr(ecranOu(), "Une instance au nom"); i++) appuyer("droite"); photo("accueil_nom_long");
-    appuyer("carre"); photo("options_nom_long"); verifier(!strncmp(ecranOu(), "options, 1/6 « Jouer »", 22), "options");
+    appuyer("carre"); photo("options_nom_long"); verifier(!strncmp(ecranOu(), "options, 1/8 « Jouer »", 22), "options");
     appuyer("haut"); photo("options_supprimer");
     appuyer("croix"); photo("suppression"); verifier(strstr(ecranOu(), "choix « Annuler »") != NULL, "Annuler par défaut");
-    appuyer("croix"); verifier(!strncmp(ecranOu(), "options, 6/6", 12), "Annuler ne supprime pas"); verifier(ninst == 20, "rien d'effacé");
+    appuyer("croix"); verifier(!strncmp(ecranOu(), "options, 8/8", 12), "Annuler ne supprime pas"); verifier(ninst == 20, "rien d'effacé");
     appuyer("croix"); appuyer("droite"); photo("suppression_choisie"); appuyer("rond"); verifier(ninst == 20, "Rond annule");
     appuyer("croix"); appuyer("droite"); appuyer("croix"); attendre(200); photo("supprimee"); verifier(ninst == 19 && strstr(ecranOu(), "Instance supprimée") != NULL, "suppression");
     /* mods */
@@ -523,7 +640,7 @@ int main(int c, char **a) {
     sansIcones = 1; appuyer("options"); attendre(200); photo("mods_sans_icones"); appuyer("croix"); attendre(200); photo("fiche_sans_images"); appuyer("r1"); photo("galerie_vide"); appuyer("rond"); sansIcones = 0;
     appuyer("triangle"); for(i = 0; i < 10; i++) appuyer("carre"); appuyer("rond"); appuyer("rond"); appuyer("rond"); verifier(!strncmp(ecranOu(), "instances", 9), "retour accueil");
     /* mods sans chargeur, puis erreur */
-    accueilAvec(20); for(i = 0; i < 25 && !strstr(ecranOu(), "« Survie »"); i++) appuyer("droite"); appuyer("carre"); photo("sans_chargeur"); verifier(strstr(ecranOu(), "options, 1/4") != NULL, "Vanilla : pas de mods"); appuyer("rond");
+    accueilAvec(20); for(i = 0; i < 25 && !strstr(ecranOu(), "« Survie »"); i++) appuyer("droite"); appuyer("carre"); photo("sans_chargeur"); verifier(strstr(ecranOu(), "options, 1/6") != NULL, "Vanilla : pas de mods"); appuyer("rond");
     accueilAvec(0); echec = 1; appuyer("croix"); attendre(300); photo("erreur"); echec = 0; verifier(!strncmp(ecranOu(), "instances", 9), "erreur ramène à l'accueil");
     accueilAvec(1); appuyer("r2"); attendre(300); photo("modpacks");
     appuyer("croix"); attendre(300); photo("fiche_modpack"); lent = 1; ecranTouche("croix"); attendre(300); photo("telechargement_pack"); lent = 0; attendre(300);
@@ -568,6 +685,9 @@ int main(int c, char **a) {
     accueilNeuf();
     sections();
     choixDeLangue();
+    profilsDuCompte();
+    partage();
+    reglagesInstance();
 
     printf("%d faute(s), %d images\n", fautes, images);
     return fautes != 0;

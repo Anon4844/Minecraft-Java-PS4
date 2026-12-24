@@ -23,10 +23,11 @@ void redemarrer(void) {}
 
 /* ---- faux réseau : la dernière partie de l'adresse est le nom d'un fichier de SERVEUR ---- */
 char https_erreur[320];
-struct Connexion { int (*permis)(const char *); };
+struct Connexion { int (*permis)(const char *); char hote[80], entete[300]; };
 Connexion *httpsOuvrir(void) { return calloc(1, sizeof(Connexion)); }
 void httpsFermer(Connexion *c) { free(c); }
 void httpsFiltre(Connexion *c, int (*permis)(const char *)) { c->permis = permis; }
+int httpsEntete(Connexion *c, const char *hote, const char *l) { snprintf(c->hote, sizeof(c->hote), "%s", hote ? hote : ""); snprintf(c->entete, sizeof(c->entete), "%s", l ? l : ""); return 0; }
 int httpsDemander(Connexion *c, const char *url, const char *type, const char *corps, Recevoir f, void *qui) {
     char p[700], b[1000];
     const char *n = strrchr(url, '/') + 1;
@@ -36,7 +37,12 @@ int httpsDemander(Connexion *c, const char *url, const char *type, const char *c
     (void)type; (void)corps;
     if(c->permis != NULL && !c->permis(url)) { printf("adresse refusee %s\n", url); return -1; }
     if(getenv("HORSLIGNE")) return -1;
-    printf("demande %s\n", n);
+    printf("demande %s\n", n); if(getenv("ADRESSES")) printf("%s [%s] %d\n", url, c->hote, (int)strlen(c->entete));
+    if(getenv("PRIVE")) {        /* dépôt privé : rien sans le bon jeton, et seulement par l'API */
+        char t[340];
+        snprintf(t, sizeof(t), "Authorization: Bearer %s", getenv("PRIVE"));
+        if(strncmp(url, "https://api.github.com/", 23) != 0 || strcmp(c->hote, "api.github.com") != 0 || strcmp(c->entete, t) != 0) return 404;
+    } else if(c->entete[0] && strncmp(url, "https://api.github.com/", 23) == 0) return 401;
     snprintf(p, sizeof(p), "%s/%s", getenv("SERVEUR"), strcmp(n, "latest") ? n : "latest.json");
     if((d = fopen(p, "rb")) == NULL) return 404;
     if(getenv("COUPE_RESEAU") && strcmp(getenv("COUPE_RESEAU"), n) == 0) { struct stat s; stat(p, &s); reste = s.st_size / 2; }

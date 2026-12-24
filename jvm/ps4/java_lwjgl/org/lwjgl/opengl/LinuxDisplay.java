@@ -17,6 +17,7 @@ final class LinuxDisplay implements DisplayImplementation {
     public DisplayMode init() { return MODE; }
     public DisplayMode[] getAvailableDisplayModes() { return new DisplayMode[] {MODE}; }
     public void createWindow(DrawableLWJGL d, DisplayMode m, java.awt.Canvas p, int x, int y) throws LWJGLException {
+        Shaders.verifier();
         int rc = nStart(Partage.joueur, W, H);
         if (rc != 0) throw new LWJGLException("affichage indisponible : " + Integer.toHexString(rc));
     }

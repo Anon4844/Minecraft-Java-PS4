@@ -27,6 +27,7 @@
 #define DEPOT "Anon4844/Minecraft-Java-PS4"
 #define API "https://api.github.com/repos/" DEPOT "/releases/latest"
 #define FICHIERS "https://github.com/" DEPOT "/releases/download/"
+#define ATTACHES "https://api.github.com/repos/" DEPOT "/releases/assets/"
 #define TAILLE_MAXI (512L << 20)        /* un fichier */
 #define MARGE (32L << 20)               /* place gardée libre */
 
@@ -40,6 +41,7 @@ static char racine[200], app[200];
 static pthread_mutex_t verrou = PTHREAD_MUTEX_INITIALIZER;
 static MajVue vue;
 static volatile int occupe, arret, doffice;       /* doffice : installation lancée sans appui */
+static int prive;      /* dépôt encore privé : jeton de lecture posé à la main dans maj_jeton.txt, sur nos consoles seulement */
 
 static void montrer(int etat, const char *erreur) {
     pthread_mutex_lock(&verrou);
@@ -78,6 +80,17 @@ static int permis(const char *url) {
     memcpy(hote, url + 8, n); hote[n] = 0;
     if(!strcasecmp(hote, "github.com") || !strcasecmp(hote, "api.github.com")) return 1;
     return n > 22 && !strcasecmp(hote + n - 22, ".githubusercontent.com");
+}
+/* Le jeton ne part que vers api.github.com, jamais dans un journal ni vers le serveur de fichiers. */
+static void jeton(Connexion *c) {
+    char f[300], t[260], l[300];
+    size_t n;
+    snprintf(f, sizeof(f), "%s/maj_jeton.txt", racine);
+    majLireTexte(f, t, sizeof(t)); n = strcspn(t, " \t\r\n"); t[n] = 0;
+    prive = 0;
+    if(n < 20 || strspn(t, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_") != n) return;
+    snprintf(l, sizeof(l), "Authorization: Bearer %s", t);
+    prive = httpsEntete(c, "api.github.com", l) == 0;
 }
 typedef struct { char *p; long n, max; } Tampon;
 static int garder(void *q, const void *d, int n) {
@@ -184,8 +197,8 @@ static void abreger(char *o, int max, const char *s) {
 static const char *adresseDe(const Json *assets, const char *nom, long *taille) {
     Json *a;
     for(a = assets ? assets->fils : NULL; a != NULL; a = a->suiv) {
-        const char *u = jsonTexte(a, "browser_download_url");
-        if(strcmp(jsonTexte(a, "name"), nom) != 0 || strncasecmp(u, FICHIERS, strlen(FICHIERS)) != 0 || strlen(u) >= 320) continue;
+        const char *u = jsonTexte(a, prive ? "url" : "browser_download_url"), *debut = prive ? ATTACHES : FICHIERS;
+        if(strcmp(jsonTexte(a, "name"), nom) != 0 || strncasecmp(u, debut, strlen(debut)) != 0 || strlen(u) >= 320) continue;
         if(taille != NULL) *taille = atol(jsonTexte(a, "size"));
         return u;
     }
@@ -205,7 +218,9 @@ static void chercher(Connexion *c) {
         return;
     }
     /* dépôt privé ou sans version publiée (404), pas de réseau : rien à dire */
-    if((t = petit(c, API, 1 << 20, NULL)) == NULL) goto fin;
+    t = petit(c, API, 1 << 20, NULL);
+    if(t == NULL && prive) { httpsEntete(c, NULL, NULL); prive = 0; t = petit(c, API, 1 << 20, NULL); }      /* jeton périmé : comme tout le monde */
+    if(t == NULL) goto fin;
     if((j = jsonLire(t)) == NULL) { free(t); goto fin; }
     tag = jsonTexte(j, "tag_name");
     if(*tag == 'v' || *tag == 'V') tag++;
@@ -337,6 +352,7 @@ static void *fil(void *quoi) {
     Connexion *c = httpsOuvrir();
     if(c != NULL) {
         httpsFiltre(c, permis);
+        jeton(c);
         if(quoi) installer(c); else chercher(c);
         httpsFermer(c);
     } else if(quoi) montrer(MAJ_NOUVELLE, "Plus de mémoire");

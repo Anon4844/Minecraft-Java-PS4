@@ -75,10 +75,6 @@ Valinnat
 Luo
 Näytä
 Testaamaton
-Ei toimi
-Kohtalainen
-Hyvä
-Erinomainen
 %s, %d FPS
 Kopioi sen PKG kansioon /data/pkg tai USB-tikulle.
 Asenna se GoldHENin Package Installerilla.
@@ -106,7 +102,7 @@ Asenna automaattisesti
 Ei näytettävää.
 Julkaistu %s
 PS4:llä mitattu yhteensopivuus ilman lisämodeja:
-Ei vielä kokeiltu PS4:llä: ei ehkä käynnisty.
+Ei kokeiltu PS4:llä: voi toimia.
 Yleisin versioiden 1.7–1.20.1 modeille.
 Forgen seuraaja, yleinen versiosta 1.20.2 alkaen.
 Kevyt lataaja, yleinen versiosta 1.14 alkaen.
@@ -131,8 +127,8 @@ Tiedot
 Galleria (%d)
 Galleria
 PS4-yhteensopivuus
-Pakettia ei testattu
-Modia ei testattu
+Pakettia ei testattu, voi toimia
+Modia ei testattu, voi toimia
 Pelkkä peli: %s
 Tarjottu versio
 Asennukseesi
@@ -350,9 +346,6 @@ Shaderilataajaa ei ole: tarvitaan OptiFine, Iris tai Oculus.
 OptiFinea ei ole kokeiltu PS4:llä: ei takuuta.
 Iris ja Oculus tarvitsevat Sodiumin tai Embeddiumin (OpenGL 4.5): PS4:llä ne tuskin toimivat.
 muisti ei riitä
-Yhteensopivuus: erinomainen
-Yhteensopivuus: hyvä
-Yhteensopivuus: kohtalainen
 Yhteensopivuus: testaamaton
 Raporttia ei voitu jakaa.
 Raportti kopioitu USB-muistille.
@@ -384,7 +377,6 @@ Avaa tämä osoite puhelimella tai tietokoneella ja kirjoita koodi:
 Vielä %d min
 Pelaaja 1 voi liittyä verkkopalvelimille tällä nimellä.
 Yhdistetään...
-Yhdistä tilisi pelataksesi verkossa. Yksinpeli ja jaettu näyttö toimivat ilman tiliä.
 Salasanaasi ei koskaan kirjoiteta konsolilla.
 Tilillä ei ole vielä Xbox-profiilia. Luo se osoitteessa xbox.com ja yritä uudelleen.
 Xbox ei ole saatavilla tämän tilin maassa.
@@ -414,3 +406,157 @@ Näytä raportti
 Julkaistaanko raportti?
 Linkin saanut voi lukea sen. Tilit, osoitteet ja salasanat poistetaan, mutta modien ja asennusten nimiä ei.
 Julkaise
+Ei testattu, voi toimia
+Minecraft %s tarvitsee kirjastoja, joita tässä käynnistimessä ei vielä ole: se ei voi käynnistyä.
+Yhteensopivuuden jakaminen
+Päällä
+Pois
+Pelin jälkeen hillitty rivi asennuksen sivulla ehdottaa sen teknisten tietojen jakamista, jotta yhteensopivuustasot täydentyvät.
+Autatko muita pelaajia?
+Tarvitset GitHub-tilin, ja sen nimi näkyy julkisesti tuloksen vieressä.
+QR-koodi avaa puhelimessa julkisen lomakkeen, jossa on alla oleva rivi eikä muuta.
+Ei nimimerkkiä, Minecraft-tiliä, osoitetta, konsolin tai maailman nimeä eikä lokia. Käsin lisättyjä modeja ei nimetä.
+Se kertoo: launcherin, Minecraftin ja tunnettujen modien versiot, grafiikkamoottorin, liitännäisten määrän (ja GnmScalen), PS4-mallin, sulavuuden, keston, kaatumisen ja arviosi.
+Mitään ei lähetetä ennen kuin vahvistat puhelimessa.
+Auta jakamalla pelisi tekniset tiedot: ne täydentävät yhteensopivuustietoja (GitHub-tili)
+Tiedot
+Arviosi
+ei annettu
+Asetuksia muutettu
+Kyllä
+Ei
+Kiitos muiden pelaajien puolesta!
+Tätä tulosta ei jaeta.
+Arvio
+Älä jaa
+Lähetetty
+Mitattu toisella versiolla
+Mittaamamme PS4:llä
+Yhteisö
+Suuri luotettavuus
+Keskinkertainen luotettavuus
+Pieni luotettavuus
+Rikki
+Pronssi
+Hopea
+Kulta
+Platina
+Yhteensopivuus: Rikki
+Yhteensopivuus: Pronssi
+Yhteensopivuus: Hopea
+Yhteensopivuus: Kulta
+Yhteensopivuus: Platina
+Yhdistä kerran Microsoft-tili, jolla on Minecraft Java, jotta voit pelata.
+Nimi hylätty: enintään 16 merkkiä, kirjaimia, numeroita ja _.
+Nimi on jo käytössä.
+Enintään kahdeksan profiilia: poista yksi.
+Profiili lisätty
+Profiili poistettu
+Lisää offline-profiili
+Toinen pelaajanimi yksinpeliin ilman verkkoa.
+Poistaa tilin konsolista.
+Offline-profiili: yksinpeli tällä nimellä ilman verkkoa.
+Peliä pelataan tällä nimellä.
+Offline-profiilin nimi
+Isot kirjaimet
+Profiilit
+Kirjaudutaanko ulos?
+Offline-profiilit poistetaan konsolista. Maailmat säilyvät.
+Profiili poistetaan; maailmat säilyvät.
+Tämä tili on estetty Xboxissa.
+Liian monta yritystä. Odota muutama minuutti ja yritä uudelleen.
+%d Mt
+Pehmentää varjoja nurkissa.
+Ympäristö
+Eläimet
+Tässä konsolissa ei ole GoldHEN-liitännäisiä.
+Kuvan keikkuminen
+Palikat
+Tämä liitännäinen on kohdassa [default]: kaikki sovellukset lataavat sen, launcher ei koske siihen.
+Tätä liitännäistä ei ole asennettu.
+Näkökenttä
+GoldHEN lataa sen kaikkiin sovelluksiin: säädä se GoldHENissä.
+Mukavuus
+Näköetäisyys
+Mallinnusetäisyys
+Hieno
+Upea
+Grafiikka
+Kuva, ääni ja mukavuus käynnistämättä peliä.
+Kuvaa sekunnissa
+Tämän asennuksen asetuksia ei voitu tallentaa.
+Liitännäisten yleistilaa ei voitu säilyttää: plugins.ini-tiedostoon ei koskettu.
+Käännä ylös ja alas
+Pelaajat
+Jukeboksit ja nuotit
+Kuinka kaukana eläimet ja koneet liikkuvat. Mitä lähempänä, sitä sulavampi peli.
+Kuinka kauas maailma näkyy. Mitä lähemmäs, sitä sulavampi peli.
+Kuva keinuu joka askeleella. Poista käytöstä, jos se tekee pahan olon.
+Liitännäisten yleistila oli vioittunut: tarkista liitännäiset ja käynnistä uudelleen.
+Taustamusiikki.
+Levyjen ja nuottikuutioiden musiikki.
+Valikoiden ja tavarapalkin koko.
+Näkymän kääntymisnopeus.
+Sään äänet.
+Launcher valitsee ja vaihtaa Mesaan, jos shader hylätään.
+Hahmo nousee palikoille itsestään.
+Suurin määrä kuvia, jonka peli piirtää sekunnissa.
+Koko pelin äänenvoimakkuus.
+Vaarallisten olentojen äänet.
+Rauhallisten olentojen äänet.
+Luolien ja paikkojen äänet.
+Äänet, kun rikot tai asetat palikoita.
+Pelisi tekniset tiedot täydentävät yhteensopivuustasoja, jotka kaikki pelaajat näkevät.
+Pilvet taivaalla.
+Puhe ja äänet.
+Pienet tehosteet: savu, kipinät, roiskeet.
+Tämän asennuksen liitännäiset ovat valmiina: sulje sovellus, avaa se uudelleen ja käynnistä peli.
+Tekstuurien pehmennys
+Kirkkaus
+Pehmeä valaistus
+Suurin
+Mesa hyväksyy enemmän modeja ja shadereita, mutta toimii usein hitaammin.
+Pienin
+Vähimmäismäärä
+Hirviöt
+Grafiikkamoottori
+Tämän asennuksen grafiikkamoottori, muisti ja liitännäiset.
+Musiikki
+Pelin muisti
+Koskee vain tätä asennusta.
+Oma moottorimme, nopein. Jos peli ei käynnisty, palaa Automaatti-asetukseen.
+Pilvet
+Olentojen varjot
+Partikkelit
+Mukautetut
+GoldHEN-liitännäinen vain tälle asennukselle. Se latautuu, kun sovellus avataan.
+Liitännäiset
+Sade ja ukkonen
+Lisämuisti auttaa suuria modipaketteja. Liika voi estää pelin käynnistymisen: jos epäröit, jätä Automaatti.
+Mitä suurempi, sitä leveämmin näet ympärillesi.
+Ylös työntäminen kääntää katseen alas.
+Nopea
+Nopea: peli on sulavampi. Hieno: se on kauniimpi.
+Kaukaiset palikat välkkyvät vähemmän.
+Vähennetyt
+Lisäasetukset
+Suositellut asetukset
+Suositellut palautettu
+Pelin asetukset
+Ei rajaa
+Automaattinen hyppy
+Ääni
+Tekstitykset
+Pystytahdistus
+Valikoiden koko
+Kaikki automaattisesti
+Kaikki on taas automaattista
+Pieni varjo hahmojen ja eläinten alla.
+Voimaan seuraavassa pelissä. Peli säilyttää myös sen, mitä muutat sen omissa valikoissa.
+Katseen nopeus
+Puhe
+Yleisäänenvoimakkuus
+Sinun ja muiden pelaajien äänet.
+Vaalentaa pimeitä paikkoja.
+Kirjoittaa näytölle kuuluvat äänet.
+Estää kuvaa repeytymästä, kun käännyt.

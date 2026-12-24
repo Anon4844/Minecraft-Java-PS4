@@ -27,7 +27,7 @@ cp "$LIB"/ext/{sunjce_provider,sunec,localedata}.jar "$GAME/jre/lib/ext/"
 ;; esac
 for f in "$@"; do cp -r --reflink=auto "$f" "$GAME/"; done
 # PAQUET=1 : le contenu exact du PKG (build/pkg) à la place
-[ -z "${PAQUET:-}" ] || { rm -rf "$GAME"; cp -r --reflink=auto "$ROOT/build/$(case "${MOTEUR:-}" in *_public) echo public/;; esac)pkg" "$GAME"; rm -f "$GAME"/*.gp4 "$GAME"/*.txt.log; }
+[ -z "${PAQUET:-}" ] || { rm -rf "$GAME"; cp -r --reflink=auto "${PAQUET_DE:-$ROOT/build/$(case "${MOTEUR:-}" in *_public) echo public/;; esac)pkg}" "$GAME"; rm -f "$GAME"/*.gp4 "$GAME"/*.txt.log; }
 
 # Sans ces dossiers, ShadPS4 demande à chaque essai s'il faut migrer d'anciennes
 # sauvegardes, et attend la réponse.

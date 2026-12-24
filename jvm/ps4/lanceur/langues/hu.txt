@@ -75,10 +75,6 @@ Opciók
 Létrehozás
 Megnyitás
 Nem tesztelt
-Nem működik
-Közepes
-Jó
-Kiváló
 %s, %d FPS
 Másold a PKG-t a /data/pkg mappába vagy USB-meghajtóra.
 Telepítsd a GoldHEN Package Installerével.
@@ -106,7 +102,7 @@ Automatikus telepítés
 Nincs mit megjeleníteni.
 Megjelent: %s
 PS4-en mért kompatibilitás, hozzáadott modok nélkül:
-PS4-en még nem próbált: lehet, hogy nem indul.
+PS4-en nem próbált: működhet.
 A legelterjedtebb az 1.7–1.20.1 verziók modjaihoz.
 A Forge utódja, 1.20.2-től elterjedt.
 Könnyű betöltő, 1.14-től elterjedt.
@@ -131,8 +127,8 @@ Részletek
 Galéria (%d)
 Galéria
 PS4-kompatibilitás
-Nem tesztelt modcsomag
-Nem tesztelt mod
+Nem tesztelt modcsomag, működhet
+Nem tesztelt mod, működhet
 Csak a játék: %s
 Kínált verzió
 A telepítésedhez
@@ -350,9 +346,6 @@ Nincs shaderbetöltő: OptiFine, Iris vagy Oculus kell.
 Az OptiFine nincs kipróbálva PS4-en: nincs garancia.
 Az Iris és az Oculus a Sodiumra vagy Embeddiumra épül (OpenGL 4.5): PS4-en aligha működnek.
 nincs elég memória
-Kompatibilitás: kiváló
-Kompatibilitás: jó
-Kompatibilitás: közepes
 Kompatibilitás: nem tesztelt
 A jelentést nem sikerült megosztani.
 A jelentés átmásolva az USB-meghajtóra.
@@ -384,7 +377,6 @@ Telefonon vagy számítógépen nyisd meg ezt a címet, és írd be a kódot:
 Még %d perc
 Az 1. játékos ezen a néven csatlakozhat online szerverekhez.
 Csatlakozás...
-Az online játékhoz csatlakoztasd a fiókodat. Az egyjátékos és az osztott képernyő fiók nélkül is megy.
 A jelszavadat soha nem kell beírni a konzolon.
 Ennek a fióknak még nincs Xbox-profilja. Hozd létre az xbox.com oldalon, majd próbáld újra.
 Az Xbox nem érhető el a fiók országában.
@@ -414,3 +406,157 @@ Jelentés megtekintése
 Közzéteszed a jelentést?
 A link birtokában bárki elolvashatja. A fiókok, címek és jelszavak törlődnek, a modok és telepítések neve nem.
 Közzététel
+Nem tesztelt, működhet
+A Minecraft %s olyan könyvtárakat igényel, amelyek még nincsenek meg ebben az indítóban: nem tud elindulni.
+Kompatibilitás megosztása
+Be
+Ki
+Játék után egy visszafogott sor a telepítés oldalán felajánlja a technikai adatok megosztását, hogy bővüljenek a kompatibilitási szintek.
+Segít a többi játékosnak?
+GitHub-fiók szükséges, és a fiók neve nyilvánosan megjelenik az eredmény mellett.
+A QR-kód a telefonon egy nyilvános űrlapot nyit meg az alábbi sorral, semmi mással.
+Nincs benne becenév, Minecraft-fiók, cím, konzol- vagy világnév, sem napló. A kézzel hozzáadott modok nincsenek megnevezve.
+Tartalma: a launcher, a Minecraft és az ismert modok verziója, grafikus motor, bővítmények száma (és GnmScale), PS4-modell, folyamatosság, időtartam, összeomlás és az értékelése.
+Semmi sem kerül elküldésre, amíg a telefonon jóvá nem hagyja.
+Segítsen: ossza meg játéka technikai adatait, ezek bővítik a kompatibilitási információkat (GitHub-fiók)
+Részletek
+Az értékelése
+nincs megadva
+Módosított beállítások
+Igen
+Nem
+Köszönjük a többi játékos nevében!
+Ez az eredmény nem lesz megosztva.
+Értékelés
+Ne ossza meg
+Elküldve
+Másik verzión mérve
+Mi mértük PS4-en
+Közösség
+Magas megbízhatóság
+Közepes megbízhatóság
+Alacsony megbízhatóság
+Hibás
+Bronz
+Ezüst
+Arany
+Platina
+Kompatibilitás: Hibás
+Kompatibilitás: Bronz
+Kompatibilitás: Ezüst
+Kompatibilitás: Arany
+Kompatibilitás: Platina
+A játékhoz egyszer jelentkezzen be egy Minecraft Javát birtokló Microsoft-fiókkal.
+Elutasított név: legfeljebb 16 jel, betűk, számjegyek és _.
+Ez a név már foglalt.
+Legfeljebb nyolc profil: töröljön egyet.
+Profil hozzáadva
+Profil eltávolítva
+Offline profil hozzáadása
+Másik játékosnév egyjátékos módhoz, hálózat nélkül.
+Eltávolítja a fiókot a konzolról.
+Offline profil: egyjátékos ezen a néven, hálózat nélkül.
+A játék ezen a néven folyik.
+Az offline profil neve
+Nagybetűk
+Profilok
+Kijelentkezik?
+Az offline profilok törlődnek a konzolról. A világok megmaradnak.
+A profil törlődik; a világok megmaradnak.
+Ez a fiók ki van tiltva az Xboxról.
+Túl sok próbálkozás. Várjon néhány percet, majd próbálja újra.
+%d MB
+Lágyítja az árnyékokat a sarkokban.
+Környezet
+Állatok
+Nincs GoldHEN bővítmény ezen a konzolon.
+Kamera billegése
+Blokkok
+Ez a bővítmény a [default] részben van: minden alkalmazás betölti, a launcher nem nyúl hozzá.
+Ez a bővítmény nincs telepítve.
+Látószög
+A GoldHEN minden alkalmazáshoz betölti: a GoldHEN-ben állítható.
+Kényelem
+Látótávolság
+Szimulációs távolság
+Szép
+Gyönyörű
+Grafika
+Kép, hang és kényelem a játék indítása nélkül.
+Képkocka másodpercenként
+Nem sikerült menteni a telepítés beállításait.
+Nem sikerült megőrizni a bővítmények általános állapotát: a plugins.ini érintetlen maradt.
+Fel-le megfordítása
+Játékosok
+Zenegép és hangdobozok
+Meddig mozognak az állatok és a gépek. Minél közelebb, annál folyamatosabb a játék.
+Meddig látni a világot. Minél közelebb, annál folyamatosabb a játék.
+A kép minden lépésnél megmozdul. Kapcsolja ki, ha rosszul lesz tőle.
+A bővítmények általános állapota sérült volt: ellenőrizze a bővítményeket, majd indítsa újra.
+A háttérzene.
+A lemezek és a hangdobozok zenéje.
+A menük és a tárgysáv mérete.
+A nézet forgásának sebessége.
+Az időjárás hangjai.
+A launcher választ, és Mesa-ra vált, ha egy shader elutasításra kerül.
+A karakter magától fellép a blokkokra.
+Legfeljebb ennyi képkockát rajzol a játék másodpercenként.
+Az egész játék hangereje.
+A veszélyes lények hangjai.
+A békés lények hangjai.
+A barlangok és helyek hangjai.
+A blokkok törésének és lerakásának hangjai.
+A játéka technikai adatai bővítik a kompatibilitási szinteket, amelyeket minden játékos lát.
+A felhők az égen.
+A beszéd és a hangok.
+Apró effektek: füst, szikrák, fröccsenések.
+A telepítés bővítményei készen állnak: zárja be az alkalmazást, nyissa meg újra, majd indítsa a játékot.
+Textúraélsimítás
+Fényerő
+Simított megvilágítás
+Maximális
+A Mesa több modot és shadert fogad el, de gyakran lassabban fut.
+Minimális
+Minimális
+Szörnyek
+Grafikus motor
+A telepítés grafikus motorja, memóriája és bővítményei.
+Zene
+A játék memóriája
+Csak erre a telepítésre érvényes.
+A saját motorunk, a leggyorsabb. Ha a játék nem indul el, álljon vissza Automatikus módra.
+Felhők
+Lények árnyéka
+Részecskék
+Egyéni
+GoldHEN bővítmény, csak ehhez a telepítéshez. Az alkalmazás megnyitásakor töltődik be.
+Bővítmények
+Eső és vihar
+A több memória segít a nagy modpackeknél. A túl sok megakadályozhatja a játék indulását: ha bizonytalan, hagyja Automatikuson.
+Minél nagyobb, annál szélesebben lát maga körül.
+Felfelé tolva lefelé néz.
+Gyors
+Gyors: a játék folyamatosabb. Szép: szebb.
+A távoli blokkok kevésbé villódznak.
+Csökkentett
+Speciális beállítások
+Ajánlott beállítások
+Ajánlottak visszaállítva
+Játékbeállítások
+Nincs korlát
+Automatikus ugrás
+Hang
+Feliratok
+Függőleges szinkron
+Menük mérete
+Minden automatikus
+Ismét minden automatikus
+Kis árnyék a karakterek és állatok alatt.
+A következő játéktól érvényes. A játék azt is megőrzi, amit a saját menüiben módosít.
+Körülnézés sebessége
+Beszéd
+Fő hangerő
+A saját és a többi játékos hangjai.
+Világosabbá teszi a sötét helyeket.
+Kiírja a képernyőre a hallható hangokat.
+Megakadályozza, hogy forduláskor kettészakadjon a kép.

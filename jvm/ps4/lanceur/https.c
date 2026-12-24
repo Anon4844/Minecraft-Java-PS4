@@ -140,7 +140,7 @@ static int corpsRecu(Connexion *c, long n, Recevoir f, void *qui) {        /* n 
 }
 static int unTour(Connexion *c, const char *url, const char *type, const char *corps, Recevoir f, void *qui, char *ailleurs, int max) {
     char hote[128], l[4096], *req, portee[64] = "";
-    const char *plus;
+    const char *plus, *accepte;
     const char *ch = url + 8;
     int n = strcspn(ch, "/"), code, neuve = c->ssl == NULL, morceaux = 0, garder = 1, rc;
     long taille = -1;
@@ -150,11 +150,12 @@ reprise:
     if(strcmp(c->hote, hote) != 0) neuve = 1;
     if(appeler(c, hote) != 0) return -1;
     plus = c->entete != NULL && strcmp(c->ehote, hote) == 0 ? c->entete : NULL;
+    accepte = strstr(ch, "/releases/assets/") != NULL ? "application/octet-stream" : "*/*";     /* GitHub : le fichier, pas sa fiche */
     if(c->depuis > 0) snprintf(portee, sizeof(portee), "Range: bytes=%ld-\r\n", c->depuis);
     n = strlen(ch) + strlen(hote) + (corps ? strlen(corps) : 0) + (plus ? strlen(plus) : 0) + 500;
     if((req = malloc(n)) == NULL) return -1;
     if(corps) n = snprintf(req, n, "POST %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: lanceur-ps4/0.1\r\nAccept: */*\r\n%s%sContent-Type: %s\r\nContent-Length: %zu\r\n\r\n%s", *ch ? ch : "/", hote, plus ? plus : "", plus ? "\r\n" : "", type, strlen(corps), corps);
-    else n = snprintf(req, n, "GET %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: lanceur-ps4/0.1\r\nAccept: */*\r\n%s%s%s\r\n", *ch ? ch : "/", hote, plus ? plus : "", plus ? "\r\n" : "", portee);
+    else n = snprintf(req, n, "GET %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: lanceur-ps4/0.1\r\nAccept: %s\r\n%s%s%s\r\n", *ch ? ch : "/", hote, accepte, plus ? plus : "", plus ? "\r\n" : "", portee);
 #ifdef PUBLIC
     rc = tlsEcrire(c->ssl, req, n); free(req);
 #else

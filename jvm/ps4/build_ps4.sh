@@ -157,7 +157,7 @@ done
 bash "$ROOT/ps4/lwjgl3/generer.sh" "$OUT/gen"
 L3M="$ROOT/tools/lwjgl3/lwjgl3/modules/lwjgl"
 L3=("${NAT[@]}" -fgnu89-inline -DLWJGL_LINUX -Djvm=l3_jvm -Dpthread_key_create=l3_cle_creer -Dpthread_key_delete=l3_cle_oter -Dpthread_getspecific=l3_cle_lire -Dpthread_setspecific=l3_cle_ecrire -DJNI_OnLoad=JNI_OnLoad_impl_lwjgl3 -DJNI_OnUnload=JNI_OnUnload_impl_lwjgl3 -I"$L3M/core/src/main/c" -I"$L3M/core/src/main/c/linux" -I"$L3M/core/src/main/c/dyncall" -I"$L3M/opengl/src/main/c" -I"$L3M/stb/src/main/c" -I"$ROOT/ps4/lwjgl3")
-for f in "$L3M"/core/src/main/c/*.c "$L3M"/core/src/generated/c/org_lwjgl_system_{JNI,MemoryAccessJNI,dyncall_DynCallback,jni_JNINativeInterface,libc_LibCErrno,libc_LibCStdlib,libc_LibCString}.c "$L3M"/stb/src/generated/c/*.c "$OUT"/gen/l3/*.c "$OUT/gen/lwjgl3_table.c" "$ROOT"/ps4/lwjgl3/{rappels,fenetre,audio,ecran_gl,shaders_gl}.c; do
+for f in "$L3M"/core/src/main/c/*.c "$L3M"/core/src/generated/c/org_lwjgl_system_{JNI,MemoryAccessJNI,dyncall_DynCallback,jni_JNINativeInterface,libc_LibCErrno,libc_LibCStdlib,libc_LibCString}.c "$L3M"/stb/src/generated/c/*.c "$OUT"/gen/l3/*.c "$OUT/gen/lwjgl3_table.c" "$ROOT"/ps4/lwjgl3/{rappels,fenetre,audio,ecran_gl,shaders_gl,nanovg}.c; do
     compile jdk "$f" "${L3[@]}"
 done
 bash "$ROOT/ps4/lanceur/racines.sh" "$OUT/gen/racines.h"
@@ -174,7 +174,7 @@ else
              "$ROOT"/tools/wolfssh/src/{internal,io,keygen,log,ossh,port,ssh,wolfsftp}.c "$ROOT"/tools/wolfssl/src/{internal,keys,ssl,tls,tls13,wolfio}.c)
     ATELIER=("$ROOT"/ps4/ssh/{ssh_ps4,commandes,jpeg}.c)
 fi
-for f in "${CHIFFRE[@]}" "$ROOT"/ps4/lanceur/{json,https,coeur,compte,ecran,texte,images,greffon,maj,langues,rapport,qr,stockage}.c "${ATELIER[@]}"; do
+for f in "${CHIFFRE[@]}" "$ROOT"/ps4/lanceur/{json,https,coeur,compte,ecran,texte,images,greffon,maj,langues,rapport,qr,stockage,partage,options_jeu,reglages}.c "${ATELIER[@]}"; do
     compile ssh "$f" -I"$ZLIB" "${WS[@]}" "${MOT[@]}"
 done
 # Images du launcher (tous les moteurs) : libwebp, décodeur seul (BSD), et stb_image (domaine public)

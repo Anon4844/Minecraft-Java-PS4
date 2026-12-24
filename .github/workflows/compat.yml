@@ -1,0 +1,36 @@
+# Rassemble les formulaires « [compat] » en compat.json, sur la branche « compat ».
+# Le texte des inconnus n'arrive jamais dans une commande : il passe de l'API à un fichier, lu par rassembler.pl.
+name: compat
+on:
+  issues:
+    types: [opened, edited, closed, reopened, labeled, unlabeled, deleted]
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: read
+concurrency:
+  group: compat
+jobs:
+  rassembler:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lire les formulaires
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPOT: ${{ github.repository }}
+        run: gh api --paginate "repos/$DEPOT/issues?state=all&per_page=100" > "$RUNNER_TEMP/issues.json"
+      - name: Rassembler
+        run: |
+          version=$(sed -n 's/^#define VERSION_LANCEUR "\([0-9.]*\)"$/\1/p' jvm/ps4/lanceur/version.h)
+          perl .github/scripts/rassembler.pl "$RUNNER_TEMP/issues.json" "$version" compat/nos_mesures.tsv > "$RUNNER_TEMP/compat.json"
+      - name: Publier
+        run: |
+          if git fetch --depth 1 origin compat; then git checkout -q FETCH_HEAD; else git checkout -q --orphan compat; git rm -rqf .; fi
+          cp "$RUNNER_TEMP/compat.json" compat.json
+          git add compat.json
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "compat.json"
+          git push -q origin HEAD:compat

@@ -45,6 +45,23 @@ V="$(hors contenu Fab 0 maj)"; attend "$V" '^-1 mise' "mises à jour : pas pu sa
 V="$(hors contenu Fab 0 basculer '../x.jar')"; attend "$V" 'rc -1' "nom avec « .. » refusé"
 cp "$M/b.jar" "$M/eteint.jar.disabled"; V="$(hors contenu Fab 0 basculer eteint.jar)"; attend "$V" 'rc -1' "basculer n'écrase pas un fichier"; rm "$M/eteint.jar.disabled"
 
+cp "$M/b.jar" "$M/V10..zip.jar"; attend "$(hors contenu Fab 0 basculer V10..zip.jar)" 'rc 0' "« .. » au milieu d'un nom : accepté"; rm "$M"/V10..zip.jar*
+
+net creer Fab3 1.20.1 net.fabricmc.fabric-loader 0.15.11 > /dev/null; M="$R/racine/instances/Fab3/.minecraft/mods"; mkdir -p "$M"
+jar "$M/deux.jar" fabric.mod.json "$(fabric deux)" META-INF/mods.toml $'[[mods]]\nmodId="deux"\n[[dependencies.deux]]\nmodId="pourforge"\nmandatory=true'
+attend "$(hors verifier Fab3)" '^0 probleme' "Fabric : la partie Forge d'un jar double est ignorée"
+
+echo "== compte Microsoft exigé, hors ligne (fichiers factices)"
+echo 00000000-1111-2222-3333-444444444444 > "$R/racine/client_microsoft.txt"
+attend "$(hors preparer Fab)" 'Connectez une fois un compte Microsoft' "identifiant sans compte : lancement refusé, rien de téléchargé"
+rm "$R/racine/client_microsoft.txt"
+absent "$(hors preparer Fab)" 'Connectez une fois' "sans identifiant : rien n'est demandé"
+
+echo "== versions jamais essayées, hors ligne"
+net creer V263 26.3 > /dev/null; attend "$(hors instances)" 'V263' "26.3 peut être créée"
+attend "$(hors preparer V263)" 'ne peut pas démarrer' "26.3 : message clair au lancement, sans rien télécharger"
+vrai '[ -n "$(net versions | grep "^26\.3 ")" ]' "26.3 reste listée"
+
 echo "== modules de Fabric API et Sodium, hors ligne"
 net creer Fab2 1.20.1 net.fabricmc.fabric-loader 0.15.11 > /dev/null; M="$R/racine/instances/Fab2/.minecraft/mods"; mkdir -p "$M"
 jar "$M/a.jar" fabric.mod.json "$(fabric a ',"depends":{"fabric-rendering-v1":"*","fabric-api-base":"*","fabric":"*","sodium":"*"}')"
@@ -56,10 +73,13 @@ echo "== Forge 1.20.1 et NeoForge 1.21.1, hors ligne"
 net creer Forge 1.20.1 net.minecraftforge 47.2.0 > /dev/null; M="$R/racine/instances/Forge/.minecraft/mods"; mkdir -p "$M"
 jar "$M/a.jar" META-INF/mods.toml $'[[mods]]\nmodId="a"\ndescription=\'\'\'\n[[dependencies.piege]]\n\'\'\'\n[[dependencies.a]]\n modId="requis"\n mandatory=true\n[[dependencies.a]]\n modId="facultatif"\n mandatory=false\n[[dependencies.a]]\n modId="serveur"\n mandatory=true\n side="SERVER"\n[[dependencies.a]]\n modId="forge"\n mandatory=true'
 jar "$M/fab.jar" fabric.mod.json "$(fabric pourfabric)"
+# un jar fait pour les deux chargeurs : seul celui de l'instance compte
+jar "$M/deux.jar" fabric.mod.json "$(fabric deux ',"depends":{"fabric-api":"*"}')" META-INF/mods.toml $'[[mods]]\nmodId="deux"'
 V="$(hors verifier Forge)"
 attend "$V" '\| requis ' "dépendance obligatoire de mods.toml"
 attend "$V" '^2 4 0 fab.jar' "mod Fabric dans Forge"
 attend "$V" '^2 probleme' "facultative, serveur et forge ignorées"
+absent "$V" 'deux.jar' "Forge : la partie Fabric d'un jar double est ignorée (pas de fabric-api manquant)"
 net creer Neo 1.21.1 net.neoforged 21.1.0 > /dev/null; M="$R/racine/instances/Neo/.minecraft/mods"; mkdir -p "$M"
 jar "$M/a.jar" META-INF/neoforge.mods.toml $'[[mods]]\nmodId="a"\n[[dependencies.a]]\nmodId="requis"\ntype="required"\n[[dependencies.a]]\nmodId="b"\ntype="incompatible"'
 jar "$M/b.jar" META-INF/neoforge.mods.toml $'[[mods]]\nmodId="b"'
@@ -109,6 +129,24 @@ if [ -z "${SANS_RESEAU:-}" ]; then
 
     net basculer Reel "$(cd "$M" && ls fabric-api-*.jar)" > /dev/null
     attend "$(hors verifier Reel)" '^2 1 1 appleskin.*Fabric API' "hors ligne ensuite : d'après ce qui a été gardé"
+    echo "== versions et modpacks hors des listes"
+    net creer V113 1.13.2 > /dev/null; attend "$(net preparer V113)" 'rc 0' "1.13.2 préparée"
+    vrai 'grep -q "lwjgl-3\.2\.2\.jar" "$R/racine/lancement.args" && ! grep -q "3\.1\.[0-9]" "$R/racine/lancement.args"' "1.13 : LWJGL 3.2.2, celui de nos liens natifs"
+    attend "$(net chargeurs net.minecraftforge 1.13.2)" '^25\.0\.' "Forge 1.13.2 proposé"
+    echo "== profil hors ligne (fichiers factices, sans réseau)"
+    echo 00000000-1111-2222-3333-444444444444 > "$R/racine/client_microsoft.txt"
+    printf 'Famille_1\n0123456789abcdef0123456789abcdef\njetonfactice\n' > "$R/racine/compte.txt"
+    printf 'alex_2\nalex_2\n' > "$R/racine/profils.txt"
+    u=$(perl -MDigest::MD5=md5 -e '@b=unpack("C16",md5("OfflinePlayer:alex_2")); $b[6]=($b[6]&15)|48; $b[8]=($b[8]&63)|128; print join("",map sprintf("%02x",$_),@b)')
+    attend "$(hors preparer V113)" 'rc 0' "préparée sans réseau sous le profil"
+    attend "$(cat "$R/racine/lancement.args")" '^alex_2$' "lancement.args : le nom du profil"
+    attend "$(cat "$R/racine/lancement.args")" "^$u\$" "lancement.args : son uuid hors ligne"
+    absent "$(cat "$R/racine/lancement.args")" 'jetonfactice|Famille_1|^msa$' "ni jeton ni compte"
+    rm "$R/racine/client_microsoft.txt" "$R/racine/compte.txt" "$R/racine/profils.txt"
+    V="$(COUPER='Mods du modpack' net pack projecte-plus Coupe)"; attend "$V" 'rc -1 ' "modpack coupé pendant ses mods"
+    vrai '[ ! -e "$R/racine/instances/Coupe" ]' "l'instance ratée est effacée"
+    attend "$(net pack projecte-plus Hors)" 'rc 0 ' "modpack 1.10.2, hors des versions préférées"
+    vrai '[ $(ls "$R/racine/instances/Hors/.minecraft/mods" | wc -l) -gt 5 ]' "ses mods sont là"
     echo "== shaders et packs de ressources"
     attend "$(net shaders Reel)" '^1 0 Aucun chargeur' "aucun chargeur de shaders signalé"
     V="$(net contenu Reel 1 chercher complementary)"; attend "$V" 'HVnmMxH1' "recherche de shaders"

@@ -28,10 +28,13 @@ The package (PKG) contains no Minecraft files. The launcher downloads them from 
 - Search for and install mods, shaders, resource packs and modpacks from Modrinth.
 - Update, turn off or remove a mod.
 - Check an instance's mods (missing dependencies, duplicates, wrong version) and repair what can be repaired.
+- Change the game settings (picture, sound, comfort) without launching Minecraft.
+- Choose the graphics engine, the memory and the GoldHEN plugins for each instance.
 - Play with the controller, with sound.
 - Resume an interrupted download where it stopped.
 - See the disk space used and clean up, without touching worlds or mods.
 - After a crash, prepare a report to share: a link and a QR code, or a copy on a USB drive. Nothing is sent without your consent.
+- Share, if you wish, the technical data of a game session to feed the compatibility levels. It requires a GitHub account, and nothing is sent without your consent.
 - Turn on the GnmScale plugin for the game, if you installed it yourself. Compatibility with this launcher has not been verified.
 
 ## Two-player split screen (Minecraft 1.8.9, with or without Forge)
@@ -58,7 +61,6 @@ You don't need a keyboard. The PS4 keyboard opens by itself when you click on a 
 
 In a menu, clicking the touchpad opens the keyboard at any time, for example to write in a book. If the console refuses to open its own, a keyboard drawn by the game takes its place.
 
-<!-- A CONFIRMER -->
 ## Launcher updates
 
 The launcher looks for new versions in this repository's "Releases". It checks every time it opens. With the "Install automatically" setting, on by default, it downloads the update, then restarts by itself when nobody is touching the controller. Without this setting, it asks first. If a version doesn't start, the old one comes back. Every update is signed, and the launcher checks the signature.
@@ -90,7 +92,7 @@ You need:
 - a PS4 with GoldHEN;
 - a network connection on the console.
 
-The consoles tested use system software 11.00 and 14.00.
+The consoles tested use system software 12.00 and 14.00.
 
 1. Download the PKG from this repository's "Releases" page.
 2. Copy it to a USB drive, or into `/data/pkg` on the console.
@@ -173,58 +175,58 @@ A version being "played" doesn't mean that all its loaders work. Test details:
 
 | Version | Loader | Verdict | ms per frame |
 |---|---|---|---|
-| 1.21.1 | fabric | Good | 37.3 |
-| 1.21.1 | neoforge | Fair | 50.6 |
-| 1.21.1 | forge | Fair | 41.5 |
-| 1.21.11 | fabric | Good | 37.4 |
-| 1.21.11 | neoforge | Fair | 50.9 |
-| 1.20.1 | quilt | Good | 25.4 |
-| 1.20.1 | fabric | Excellent | 24.1 |
-| 1.20.1 | forge | Good | 31.7 |
-| 1.20.1 | neoforge | Fair | 55.2 |
-| 1.20.4 | neoforge | Excellent | 22.8 |
-| 1.20.6 | fabric | Fair | 60.9 |
-| 1.8.9 | forge | Excellent | 16.8 |
-| 1.12.2 | forge | Excellent | 17.6 |
-| 1.12.2 | Vanilla | Excellent | 16.9 |
-| 1.7.10 | forge | Fair | 51.2 |
-| 1.7.10 | Vanilla | Excellent | 20.5 |
-| 1.8.9 | Vanilla | Good | 33.4 |
-| 1.8.9 | fabric | Excellent | 17.3 |
-| 1.16.5 | Vanilla | Good | 31.5 |
-| 1.16.5 | forge | Good | 26.7 |
-| 1.16.5 | fabric | Excellent | 21.5 |
-| 1.16.5 | quilt | Excellent | 18.1 |
-| 1.14.4 | Vanilla | Excellent | 20.5 |
-| 1.14.4 | forge | Excellent | 22.3 |
-| 1.15.2 | Vanilla | Excellent | 19.6 |
-| 1.15.2 | forge | Excellent | 23.4 |
-| 1.17.1 | Vanilla | Excellent | 24.1 |
-| 1.18.2 | Vanilla | Excellent | 21.8 |
-| 1.19.4 | Vanilla | Excellent | 20.0 |
-| 1.20.1 | Vanilla | Excellent | 21.2 |
-| 1.20.4 | Vanilla | Fair | 52.9 |
-| 1.20.6 | Vanilla | Fair | 44.1 |
-| 1.21.1 | Vanilla | Fair | 55.4 |
-| 1.21.4 | Vanilla | Good | 39.0 |
-| 1.21.11 | Vanilla | Fair | 79.9 |
-| 26.1.2 | Vanilla | Good | 32.0 |
+| 1.21.1 | fabric | Silver | 37.3 |
+| 1.21.1 | neoforge | Silver | 50.6 |
+| 1.21.1 | forge | Silver | 41.5 |
+| 1.21.11 | fabric | Silver | 37.4 |
+| 1.21.11 | neoforge | Silver | 50.9 |
+| 1.20.1 | quilt | Gold | 25.4 |
+| 1.20.1 | fabric | Platinum | 24.1 |
+| 1.20.1 | forge | Gold | 31.7 |
+| 1.20.1 | neoforge | Bronze | 55.2 |
+| 1.20.4 | neoforge | Platinum | 22.8 |
+| 1.20.6 | fabric | Bronze | 60.9 |
+| 1.8.9 | forge | Platinum | 16.8 |
+| 1.12.2 | forge | Platinum | 17.6 |
+| 1.12.2 | Vanilla | Platinum | 16.9 |
+| 1.7.10 | forge | Silver | 51.2 |
+| 1.7.10 | Vanilla | Platinum | 20.5 |
+| 1.8.9 | Vanilla | Gold | 33.4 |
+| 1.8.9 | fabric | Platinum | 17.3 |
+| 1.16.5 | Vanilla | Gold | 31.5 |
+| 1.16.5 | forge | Gold | 26.7 |
+| 1.16.5 | fabric | Platinum | 21.5 |
+| 1.16.5 | quilt | Platinum | 18.1 |
+| 1.14.4 | Vanilla | Silver | 20.5 |
+| 1.14.4 | forge | Silver | 22.3 |
+| 1.15.2 | Vanilla | Silver | 19.6 |
+| 1.15.2 | forge | Silver | 23.4 |
+| 1.17.1 | Vanilla | Platinum | 24.1 |
+| 1.18.2 | Vanilla | Platinum | 21.8 |
+| 1.19.4 | Vanilla | Platinum | 20.0 |
+| 1.20.1 | Vanilla | Platinum | 21.2 |
+| 1.20.4 | Vanilla | Bronze | 52.9 |
+| 1.20.6 | Vanilla | Silver | 44.1 |
+| 1.21.1 | Vanilla | Bronze | 55.4 |
+| 1.21.4 | Vanilla | Silver | 39.0 |
+| 1.21.11 | Vanilla | Bronze | 79.9 |
+| 26.1.2 | Vanilla | Gold | 32.0 |
 
-Measurements made on 24 December 2026 on two PS4 consoles (system software 11.00 and 14.00): a new game for each test, average time per frame while turning the camera, just after arriving in the world. Excellent: 40 frames per second or more. Good: 25 or more. Fair: below that. A version missing from the table has not been measured.
+Measurements made on 24 December 2026 on two PS4 consoles (system software 12.00 and 14.00): a new game for each test, average time per frame while turning the camera, just after arriving in the world. Ratings, as on ProtonDB. Platinum: 40 frames per second or more, nothing to change. Gold: 30 or more, or perfect after changing settings. Silver: minor flaws, 20 or more. Bronze: playable but annoying, 10 or more, or crashes. Borked: does not start or unplayable. "on shadPS4": tested in the emulator only, not on a real PS4. A version missing from the table has not been measured.
 
 ## Test hardware
 
 | Platform | Software | Disk |
 |---|---|---|
 | [ShadPS4](https://github.com/shadps4-emu/shadPS4) | Emulator, on PC | |
-| PS4 Fat | 11.00 with GoldHEN | Hard drive, 500 GB |
+| PS4 Fat (Aeolia A2, 0x10300) | 12.00 with GoldHEN | Hard drive, 500 GB |
 | PS4 Slim | 14.00 with GoldHEN | 5400 rpm hard drive, 250 GB |
 
 The PS4 Pro has never been tried.
 
 ## Known limits
 
-- Sign-in with a Microsoft account is written but not open yet: it is waiting for Mojang's authorization. So the game is single player only, with a local name.
+- Sign-in with a Microsoft account is written but not open yet: an application identifier accepted by Mojang is still missing. So the game is single player only, with a local name.
 - Split screen is limited to two players and to Minecraft 1.8.9.
 - No CurseForge.
 - Shaders: they require OptiFine, Iris or Oculus. None has been tried on PS4, and Iris and Oculus will probably not work.
@@ -233,7 +235,8 @@ The PS4 Pro has never been tried.
 - The very first launch with Forge can stop during installation. If so, launch the instance again.
 - Sodium and Embeddium require OpenGL 4.5 and are not supported.
 - Minecraft 26.2 and later versions have never been tried.
-- Large modpacks have not been tried yet.
+- Large modpacks have only been tried in the emulator: a few work, others crash.
+- The per-instance settings and the modpack fixes of version 01.01 have only been tried on a computer and in the emulator.
 - Some combinations of version and loader don't start.
 - The first launch requires the network.
 

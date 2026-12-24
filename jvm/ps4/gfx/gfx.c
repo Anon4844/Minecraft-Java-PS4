@@ -598,7 +598,8 @@ uint32_t *gfxCapture(int *w, int *h) {
     return c;
 }
 
-static int stats = -1;      /* où passe le temps, toutes les 60 images : si le fichier /data/mcps4/mesurer existe */
+/* où passe le temps, toutes les 60 images : si le fichier /data/mcps4/mesurer existe, relu à chaque fois (le partage peut l'avoir créé depuis) */
+#define MESURER() (access("/data/mcps4/mesurer", 0) == 0)
 uint64_t sceKernelGetProcessTime(void);
 static uint64_t t_gpu, t_flip, t_from;
 #define NOW() sceKernelGetProcessTime()
@@ -609,8 +610,7 @@ int gfxEnd(void) {
     int rc, i;
 
     if(autre != NULL) {
-        if(stats < 0) stats = access("/data/mcps4/mesurer", 0) == 0;
-        if(frame++ % 60 == 59) { t2 = NOW(); if(stats) printf("gfx: image %.1f ms, Mesa\n", (t2 - t_from) / 60e3); t_from = t2; }
+        if(frame++ % 60 == 59) { t2 = NOW(); if(MESURER()) printf("gfx: image %.1f ms, Mesa\n", (t2 - t_from) / 60e3); t_from = t2; }
         return 0;
     }
     gfxBegin();
@@ -635,10 +635,9 @@ int gfxEnd(void) {
     while(sceVideoOutIsFlipPending(video) > 0) sceKernelUsleep(200);
     if((rc = sceVideoOutSubmitFlip(video, back, 1, frame)) != 0) return rc;
     t2 = NOW();
-    if(stats < 0) stats = access("/data/mcps4/mesurer", 0) == 0;
     t_gpu += t1 - t0; t_flip += t2 - t1;
     if(frame % 60 == 59) {
-        if(stats) printf("gfx: image %.1f ms, dont attente GPU %.1f, attente ecran %.1f ; %d Ko de sommets, %d Ko de commandes\n",
+        if(MESURER()) printf("gfx: image %.1f ms, dont attente GPU %.1f, attente ecran %.1f ; %d Ko de sommets, %d Ko de commandes\n",
                (t2 - t_from) / 60e3, t_gpu / 60e3, t_flip / 60e3, (int)(dyn - dyn_base[back]) / 1024, dsize[0] / 1024);
         t_gpu = t_flip = 0; t_from = t2;
     }

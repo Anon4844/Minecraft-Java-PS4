@@ -75,10 +75,6 @@ Options
 Create
 View
 Not tested
-Doesn't work
-Fair
-Good
-Excellent
 %s, %d fps
 Copy its PKG to /data/pkg, or to a USB drive.
 Install it with GoldHEN's Package Installer.
@@ -106,7 +102,7 @@ Install automatically
 Nothing to show here.
 Released %s
 Compatibility measured on PS4, without added mods:
-Not tried on PS4 yet: it may not start.
+Not tried on PS4: it may work.
 The most common choice for mods on versions 1.7 to 1.20.1.
 Forge's successor, common from 1.20.2 onward.
 Lightweight loader, common from 1.14 onward.
@@ -131,8 +127,8 @@ Details
 Gallery (%d)
 Gallery
 PS4 compatibility
-Modpack not tested
-Mod not tested
+Modpack not tested, may work
+Mod not tested, may work
 Game alone: %s
 Offered version
 For your instance
@@ -350,9 +346,6 @@ No shader loader installed: you need OptiFine, Iris or Oculus.
 OptiFine has not been tried on PS4: no guarantee.
 Iris and Oculus rely on Sodium or Embeddium (OpenGL 4.5): they will probably not work on PS4.
 not enough memory
-Compatibility: excellent
-Compatibility: good
-Compatibility: fair
 Compatibility: not tested
 The report could not be shared.
 Report copied to the USB drive.
@@ -384,7 +377,6 @@ On a phone or computer, open this address and enter the code:
 %d min left
 Player 1 can join online servers under this name.
 Connecting...
-Sign in to your account to play online. Solo and split screen work without an account.
 Your password is never typed on the console.
 This account has no Xbox profile yet. Create one on xbox.com, then try again.
 Xbox is not available in this account's country.
@@ -414,3 +406,157 @@ View report
 Publish this report?
 Anyone with the link can read it. Account names, addresses and passwords are removed, but not mod and instance names.
 Publish
+Not tested, may work
+Minecraft %s needs libraries this launcher does not have yet: it cannot start.
+Compatibility sharing
+On
+Off
+After a session, a discreet line on the instance page offers to share its technical data, to feed the compatibility levels.
+Help other players?
+You need a GitHub account, and its name will be public next to the result.
+The QR code opens a public form on your phone with the line below, and nothing else.
+No nickname, Minecraft account, address, console or world name, and no log. Mods added by hand are not named.
+It says: launcher, Minecraft and known mod versions, graphics engine, plugin count (and GnmScale), PS4 model, smoothness, duration, crash and your rating.
+Nothing is sent until you confirm on your phone.
+To help: share the technical data of your session, it feeds the compatibility levels (GitHub account)
+Details
+Your rating
+not given
+Settings changed
+Yes
+No
+Thanks on behalf of the other players!
+This result will not be shared.
+Rating
+Don't share
+It's sent
+Measured on another version
+Measured by us on PS4
+Community
+High confidence
+Medium confidence
+Low confidence
+Borked
+Bronze
+Silver
+Gold
+Platinum
+Compatibility: Borked
+Compatibility: Bronze
+Compatibility: Silver
+Compatibility: Gold
+Compatibility: Platinum
+Sign in once with a Microsoft account that owns Minecraft Java to play.
+Name refused: 16 characters at most, letters, digits and _.
+This name is already taken.
+Eight profiles at most: remove one.
+Profile added
+Profile removed
+Add an offline profile
+Another player name, for single player without a network.
+Removes the account from the console.
+Offline profile: single player under this name, without a network.
+Games are played under this name.
+Offline profile name
+Capitals
+Profiles
+Sign out?
+Offline profiles will be erased from the console. Worlds are kept.
+The profile is removed; worlds are kept.
+This account is banned from Xbox.
+Too many attempts. Wait a few minutes, then try again.
+%d MB
+Softens the shadows in corners.
+Ambient
+Animals
+No GoldHEN plugin on this console.
+View Bobbing
+Blocks
+This plugin is in [default]: every application loads it, the launcher leaves it alone.
+This plugin is not installed.
+Field of view
+Loaded for all applications by GoldHEN: change it in GoldHEN.
+Comfort
+Render Distance
+Simulation Distance
+Fancy
+Fabulous
+Graphics
+Picture, sound and comfort, without starting the game.
+Frames per second
+Cannot save the settings of this instance.
+Cannot keep the general state of the plugins: plugins.ini was not touched.
+Invert up and down
+Players
+Jukebox and note blocks
+How far animals and machines keep moving. Shorter means a smoother game.
+How far you can see the world. Shorter means a smoother game.
+The picture moves with every step. Turn it off if it makes you feel sick.
+The general state of the plugins was damaged: check your plugins, then start again.
+The background music.
+Music from discs and note blocks.
+The size of the menus and the hotbar.
+How fast the view turns.
+The sound of the weather.
+The launcher chooses, and switches to Mesa if a shader is rejected.
+Your character climbs blocks on its own.
+The most pictures the game draws each second.
+The volume of the whole game.
+The sounds of dangerous creatures.
+The sounds of peaceful creatures.
+The sounds of caves and places.
+The sounds of breaking or placing blocks.
+The technical data of your session feeds the compatibility levels that all players see.
+The clouds in the sky.
+Speech and voices.
+Small effects: smoke, sparks, splashes.
+The plugins of this instance are ready: close the application, reopen it, then start the game.
+Texture smoothing
+Brightness
+Smooth Lighting
+Maximum
+Mesa accepts more mods and shaders, but often runs slower.
+Minimum
+Minimal
+Monsters
+Graphics engine
+Graphics engine, memory and plugins of this instance.
+Music
+Game memory
+Applies to this instance only.
+Our engine, the fastest. If the game refuses to start, go back to Automatic.
+Clouds
+Creature shadows
+Particles
+Custom
+GoldHEN plugin, for this instance only. It loads when the application opens.
+Plugins
+Rain and thunder
+More memory helps big modpacks. Too much can stop the game from starting: if unsure, leave Automatic.
+Higher shows more of what is around you.
+Pushing up makes you look down.
+Fast
+Fast: the game runs smoother. Fancy: it looks nicer.
+Makes distant blocks shimmer less.
+Decreased
+Advanced settings
+Recommended settings
+Recommended restored
+Game settings
+Unlimited
+Auto-Jump
+Sound
+Subtitles
+Vertical sync
+Menu size
+All automatic
+Everything is automatic again
+A small shadow under characters and animals.
+Applies next time you play. The game also keeps what you change in its own menus.
+Look speed
+Voice
+Master volume
+Your sounds and those of other players.
+Brightens dark places.
+Writes on screen the sounds you hear.
+Stops the picture from splitting in two when you turn.

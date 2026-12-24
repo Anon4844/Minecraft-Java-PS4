@@ -75,10 +75,6 @@ Opciones
 Crear
 Ver
 Sin probar
-No funciona
-Regular
-Buena
-Excelente
 %s, %d FPS
 Copia su PKG en /data/pkg o en una memoria USB.
 Instálalo con el Package Installer de GoldHEN.
@@ -106,7 +102,7 @@ Instalar automáticamente
 No hay nada que mostrar.
 Publicada el %s
 Compatibilidad medida en PS4, sin mods añadidos:
-Aún sin probar en PS4: puede que no arranque.
+Sin probar en PS4: puede que funcione.
 El más usado para mods de las versiones 1.7 a 1.20.1.
 El sucesor de Forge, habitual desde la 1.20.2.
 Cargador ligero, habitual desde la 1.14.
@@ -131,8 +127,8 @@ Detalles
 Galería (%d)
 Galería
 Compatibilidad PS4
-Modpack sin probar
-Mod sin probar
+Modpack sin probar, puede funcionar
+Mod sin probar, puede funcionar
 Juego solo: %s
 Versión propuesta
 Para tu instancia
@@ -350,9 +346,6 @@ No hay cargador de shaders instalado: hace falta OptiFine, Iris u Oculus.
 OptiFine no se ha probado en PS4: sin garantías.
 Iris y Oculus dependen de Sodium o Embeddium (OpenGL 4.5): seguramente no funcionen en PS4.
 memoria insuficiente
-Compatibilidad: excelente
-Compatibilidad: buena
-Compatibilidad: regular
 Compatibilidad: sin probar
 No se pudo compartir el informe.
 Informe copiado en la memoria USB.
@@ -384,7 +377,6 @@ En un teléfono u ordenador, abre esta dirección y escribe el código:
 Quedan %d min
 El jugador 1 puede entrar en servidores en línea con este nombre.
 Conectando...
-Inicia sesión con tu cuenta para jugar en línea. El modo solo y la pantalla dividida funcionan sin cuenta.
 Tu contraseña nunca se escribe en la consola.
 Esta cuenta aún no tiene perfil de Xbox. Créalo en xbox.com y vuelve a intentarlo.
 Xbox no está disponible en el país de esta cuenta.
@@ -414,3 +406,157 @@ Ver el informe
 ¿Publicar este informe?
 Cualquiera con el enlace podrá leerlo. Se quitan cuentas, direcciones y contraseñas, pero no los nombres de mods e instancias.
 Publicar
+Sin probar, puede funcionar
+Minecraft %s necesita bibliotecas que este launcher aún no tiene: no puede arrancar.
+Compartir compatibilidad
+Activado
+Desactivado
+Tras una partida, una línea discreta en la página de la instancia propone compartir sus datos técnicos, para los niveles de compatibilidad.
+¿Ayudar a otros jugadores?
+Hace falta una cuenta de GitHub, y su nombre será público junto al resultado.
+El código QR abre en tu teléfono un formulario público con la línea de abajo, y nada más.
+Sin apodo, cuenta de Minecraft, dirección, nombre de consola o de mundo, ni registro. Los mods añadidos a mano no se nombran.
+Indica: versión del launcher, de Minecraft y de los mods conocidos, motor gráfico, número de plugins (y GnmScale), modelo de PS4, fluidez, duración, cierre inesperado y tu valoración.
+No se envía nada hasta que lo confirmes en el teléfono.
+Para ayudar: comparte los datos técnicos de tu partida, mejoran los niveles de compatibilidad (cuenta de GitHub)
+Detalle
+Tu valoración
+sin dar
+Ajustes cambiados
+Sí
+No
+¡Gracias de parte de los demás jugadores!
+Este resultado no se compartirá.
+Valoración
+No compartir
+Ya está enviado
+Medido en otra versión
+Medido por nosotros en PS4
+Comunidad
+Confianza alta
+Confianza media
+Confianza baja
+Roto
+Bronce
+Plata
+Oro
+Platino
+Compatibilidad: Roto
+Compatibilidad: Bronce
+Compatibilidad: Plata
+Compatibilidad: Oro
+Compatibilidad: Platino
+Conecta una vez una cuenta de Microsoft que tenga Minecraft Java para jugar.
+Nombre rechazado: 16 signos como máximo, letras, cifras y _.
+Ese nombre ya está en uso.
+Ocho perfiles como máximo: quita uno.
+Perfil añadido
+Perfil quitado
+Añadir un perfil sin conexión
+Otro nombre de jugador, para jugar solo sin red.
+Quita la cuenta de la consola.
+Perfil sin conexión: un jugador con este nombre, sin red.
+Se juega con este nombre.
+Nombre del perfil sin conexión
+Mayúsculas
+Perfiles
+¿Cerrar sesión?
+Los perfiles sin conexión se borrarán de la consola. Los mundos se conservan.
+Se quita el perfil; los mundos se conservan.
+Esta cuenta está expulsada de Xbox.
+Demasiados intentos. Espera unos minutos y vuelve a intentarlo.
+%d MB
+Suaviza las sombras en los rincones.
+Ambiente
+Animales
+No hay ningún plugin de GoldHEN en esta consola.
+Balanceo
+Bloques
+Este plugin está en [default]: lo cargan todas las aplicaciones, el launcher no lo toca.
+Este plugin no está instalado.
+Campo de visión
+GoldHEN lo carga para todas las aplicaciones: ajústalo en GoldHEN.
+Comodidad
+Renderizado
+Simulación
+Detallados
+Fabulosos
+Gráficos
+Imagen, sonido y comodidad, sin iniciar el juego.
+Imágenes por segundo
+No se pueden guardar los ajustes de esta instancia.
+No se puede conservar el estado general de los plugins: no se ha tocado plugins.ini.
+Invertir arriba y abajo
+Jugadores
+Tocadiscos y notas
+Hasta dónde se mueven los animales y las máquinas. Menos distancia, juego más fluido.
+Hasta dónde se ve el mundo. Menos distancia, juego más fluido.
+La imagen se mueve a cada paso. Desactívalo si te marea.
+El estado general de los plugins estaba dañado: revisa tus plugins y vuelve a iniciar.
+La música de fondo.
+La música de los discos y de los bloques musicales.
+El tamaño de los menús y de la barra de objetos.
+La velocidad a la que gira la vista.
+El ruido del tiempo que hace.
+El launcher elige, y pasa a Mesa si se rechaza un shader.
+El personaje sube los bloques solo.
+El máximo de imágenes que el juego dibuja cada segundo.
+El volumen de todo el juego.
+Los sonidos de las criaturas peligrosas.
+Los sonidos de las criaturas pacíficas.
+Los sonidos de las cuevas y los lugares.
+Los sonidos al romper o colocar bloques.
+Los datos técnicos de tu partida alimentan los niveles de compatibilidad que ven todos los jugadores.
+Las nubes del cielo.
+Las palabras y las voces.
+Los pequeños efectos: humo, chispas, salpicaduras.
+Los plugins de esta instancia están listos: cierra la aplicación, vuelve a abrirla e inicia la partida.
+Suavizado de texturas
+Brillo
+Iluminación suave
+Máxima
+Mesa admite más mods y shaders, pero suele ir más lento.
+Mínima
+Mínimas
+Monstruos
+Motor gráfico
+Motor gráfico, memoria y plugins de esta instancia.
+Música
+Memoria del juego
+Solo vale para esta instancia.
+Nuestro motor, el más rápido. Si el juego no arranca, vuelve a Automática.
+Nubes
+Sombras de las criaturas
+Partículas
+Personalizados
+Plugin de GoldHEN, solo para esta instancia. Se carga al abrir la aplicación.
+Plugins
+Lluvia y tormenta
+Más memoria ayuda a los modpacks grandes. Demasiada puede impedir que arranque: si dudas, deja Automática.
+Cuanto más grande, más se ve alrededor.
+Empujar hacia arriba hace mirar hacia abajo.
+Rápidos
+Rápidos: el juego es más fluido. Detallados: se ve más bonito.
+Hace que los bloques lejanos centelleen menos.
+Reducidas
+Ajustes avanzados
+Ajustes recomendados
+Recomendados restaurados
+Ajustes del juego
+Sin límite
+Salto automático
+Sonido
+Subtítulos
+Sincronización vertical
+Tamaño de los menús
+Todo automático
+Todo vuelve a ser automático
+Una pequeña sombra bajo los personajes y los animales.
+Vale en la próxima partida. El juego también conserva lo que cambies en sus propios menús.
+Velocidad de la mirada
+Voz
+Volumen general
+Tus sonidos y los de otros jugadores.
+Aclara los sitios oscuros.
+Escribe en pantalla los sonidos que se oyen.
+Evita que la imagen se parta en dos al girar.

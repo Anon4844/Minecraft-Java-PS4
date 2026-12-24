@@ -123,9 +123,11 @@ void *ps4_dlsym(void *handle, const char *name) {
     const JniEntry *e = bsearch(name, jni_table, jni_table_count,
                                 sizeof(JniEntry), compareName);
     /* LWJGL 2 et 3 ont des classes de même nom : dès que le cœur du 3 est cherché, ses liens passent devant */
-    static int trois;
+    static int trois, deux;
     if(strncmp(name, "Java_org_lwjgl_", 15) == 0) {
-        if(strncmp(name + 15, "system_", 7) == 0) trois = 1;
+        /* sauf si le jeu est en LWJGL 2 : un mod peut apporter son LWJGL 3 à côté (OneConfig, pour NanoVG) */
+        if(strncmp(name + 15, "DefaultSysImplementation_", 25) == 0) deux = 1;
+        if(!deux && strncmp(name + 15, "system_", 7) == 0) trois = 1;
         else if(trois && strncmp(name + 15, "opengl_", 7) == 0) {
             char l3[600];
             snprintf(l3, sizeof(l3), "L3_%s", name);

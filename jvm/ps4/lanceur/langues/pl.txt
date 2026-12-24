@@ -75,10 +75,6 @@ Opcje
 Utwórz
 Zobacz
 Nietestowana
-Nie działa
-Średnia
-Dobra
-Świetna
 %s, %d kl./s
 Skopiuj jego PKG do /data/pkg lub na pendrive.
 Zainstaluj go przez Package Installer w GoldHEN.
@@ -106,7 +102,7 @@ Instaluj automatycznie
 Nie ma nic do pokazania.
 Wydana %s
 Zgodność sprawdzona na PS4, bez dodanych modów:
-Jeszcze nietestowana na PS4: może się nie uruchomić.
+Nietestowana na PS4: może działać.
 Najczęściej używany dla modów do wersji od 1.7 do 1.20.1.
 Następca Forge, popularny od 1.20.2.
 Lekki loader, popularny od 1.14.
@@ -131,8 +127,8 @@ Szczegóły
 Galeria (%d)
 Galeria
 Zgodność z PS4
-Paczka nietestowana
-Mod nietestowany
+Paczka nietestowana, może działać
+Mod nietestowany, może działać
 Sama gra: %s
 Proponowana wersja
 Dla twojej instancji
@@ -350,9 +346,6 @@ Brak loadera shaderów: potrzebny OptiFine, Iris lub Oculus.
 OptiFine nie był testowany na PS4: brak gwarancji.
 Iris i Oculus wymagają Sodium lub Embeddium (OpenGL 4.5): na PS4 raczej nie zadziałają.
 za mało pamięci
-Zgodność: świetna
-Zgodność: dobra
-Zgodność: średnia
 Zgodność: nietestowana
 Nie udało się udostępnić raportu.
 Raport skopiowany na pamięć USB.
@@ -384,7 +377,6 @@ Na telefonie lub komputerze otwórz ten adres i wpisz kod:
 Jeszcze %d min
 Gracz 1 może dołączać do serwerów online pod tą nazwą.
 Łączenie...
-Połącz konto, aby grać online. Gra solo i podzielony ekran działają bez konta.
 Twoje hasło nigdy nie jest wpisywane na konsoli.
 To konto nie ma jeszcze profilu Xbox. Utwórz go na xbox.com i spróbuj ponownie.
 Xbox nie jest dostępny w kraju tego konta.
@@ -414,3 +406,157 @@ Zobacz raport
 Opublikować ten raport?
 Każdy z linkiem będzie mógł go przeczytać. Konta, adresy i hasła są usuwane, ale nazwy modów i instancji nie.
 Opublikuj
+Nietestowana, może działać
+Minecraft %s wymaga bibliotek, których ten launcher jeszcze nie ma: nie może się uruchomić.
+Udostępnianie zgodności
+Włączone
+Wyłączone
+Po grze dyskretny wiersz na stronie instancji proponuje udostępnienie jej danych technicznych, aby uzupełniać poziomy zgodności.
+Pomóc innym graczom?
+Potrzebne jest konto GitHub, a jego nazwa będzie publiczna obok wyniku.
+Kod QR otwiera na telefonie publiczny formularz z wierszem poniżej i niczym więcej.
+Bez pseudonimu, konta Minecraft, adresu, nazwy konsoli ani świata i bez dziennika. Mody dodane ręcznie nie są wymieniane.
+Zawiera: wersję launchera, Minecrafta i znanych modów, silnik graficzny, liczbę wtyczek (i GnmScale), model PS4, płynność, czas gry, awarię i twoją ocenę.
+Nic nie zostanie wysłane, dopóki nie potwierdzisz na telefonie.
+Pomóż: udostępnij dane techniczne swojej gry, uzupełniają one informacje o zgodności (konto GitHub)
+Szczegóły
+Twoja ocena
+brak
+Zmienione ustawienia
+Tak
+Nie
+Dziękujemy w imieniu innych graczy!
+Ten wynik nie zostanie udostępniony.
+Ocena
+Nie udostępniaj
+Wysłane
+Zmierzone na innej wersji
+Zmierzone przez nas na PS4
+Społeczność
+Wysoka wiarygodność
+Średnia wiarygodność
+Niska wiarygodność
+Zepsute
+Brąz
+Srebro
+Złoto
+Platyna
+Zgodność: Zepsute
+Zgodność: Brąz
+Zgodność: Srebro
+Zgodność: Złoto
+Zgodność: Platyna
+Aby grać, połącz raz konto Microsoft z grą Minecraft Java.
+Nazwa odrzucona: najwyżej 16 znaków, litery, cyfry i _.
+Ta nazwa jest już zajęta.
+Najwyżej osiem profili: usuń jeden.
+Dodano profil
+Usunięto profil
+Dodaj profil offline
+Inna nazwa gracza do gry w pojedynkę bez sieci.
+Usuwa konto z konsoli.
+Profil offline: gra w pojedynkę pod tą nazwą, bez sieci.
+Gra toczy się pod tą nazwą.
+Nazwa profilu offline
+Wielkie litery
+Profile
+Wylogować się?
+Profile offline zostaną usunięte z konsoli. Światy zostają.
+Profil zostanie usunięty; światy zostają.
+To konto jest zbanowane w Xbox.
+Zbyt wiele prób. Odczekaj kilka minut i spróbuj ponownie.
+%d MB
+Zmiękcza cienie w rogach.
+Otoczenie
+Zwierzęta
+Na tej konsoli nie ma wtyczek GoldHEN.
+Animacja chodzenia
+Bloki
+Ta wtyczka jest w [default]: ładują ją wszystkie aplikacje, launcher jej nie zmienia.
+Ta wtyczka nie jest zainstalowana.
+Pole widzenia
+GoldHEN ładuje ją dla wszystkich aplikacji: ustaw to w GoldHEN.
+Wygoda
+Zasięg render.
+Zasięg symulacji
+Dokładna
+Bajeczna
+Grafika
+Obraz, dźwięk i wygoda, bez uruchamiania gry.
+Klatki na sekundę
+Nie można zapisać ustawień tej instancji.
+Nie można zachować ogólnego stanu wtyczek: plugins.ini nie został zmieniony.
+Odwróć górę i dół
+Gracze
+Szafy grające i noteboxy
+Jak daleko ruszają się zwierzęta i maszyny. Im bliżej, tym płynniejsza gra.
+Jak daleko widać świat. Im bliżej, tym płynniejsza gra.
+Obraz kołysze się przy każdym kroku. Wyłącz, jeśli robi ci się niedobrze.
+Ogólny stan wtyczek był uszkodzony: sprawdź wtyczki i uruchom ponownie.
+Muzyka w tle.
+Muzyka z płyt i bloków dźwiękowych.
+Rozmiar menu i paska przedmiotów.
+Szybkość obracania widoku.
+Odgłosy pogody.
+Launcher sam wybiera i przechodzi na Mesa, jeśli shader zostanie odrzucony.
+Postać sama wchodzi na bloki.
+Najwięcej klatek, jakie gra rysuje w każdej sekundzie.
+Głośność całej gry.
+Odgłosy groźnych stworzeń.
+Odgłosy spokojnych stworzeń.
+Odgłosy jaskiń i miejsc.
+Odgłosy niszczenia i stawiania bloków.
+Dane techniczne twojej gry uzupełniają poziomy zgodności widoczne dla wszystkich graczy.
+Chmury na niebie.
+Mowa i głosy.
+Drobne efekty: dym, iskry, pluski.
+Wtyczki tej instancji są gotowe: zamknij aplikację, otwórz ją ponownie i uruchom grę.
+Wygładzanie tekstur
+Jasność
+Gładkie oświetlenie
+Maksymalna
+Mesa obsługuje więcej modów i shaderów, ale często działa wolniej.
+Minimalna
+Minimalne
+Potwory
+Silnik graficzny
+Silnik graficzny, pamięć i wtyczki tej instancji.
+Muzyka
+Pamięć gry
+Dotyczy tylko tej instancji.
+Nasz silnik, najszybszy. Jeśli gra nie chce się uruchomić, wróć do „Automat”.
+Chmury
+Cienie stworzeń
+Cząstki
+Własne
+Wtyczka GoldHEN tylko dla tej instancji. Ładuje się przy otwieraniu aplikacji.
+Wtyczki
+Deszcz i burza
+Więcej pamięci pomaga dużym modpackom. Za dużo może uniemożliwić start gry: w razie wątpliwości zostaw „Automat”.
+Im więcej, tym szerzej widać wokół siebie.
+Ruch w górę kieruje wzrok w dół.
+Szybka
+Szybka: gra jest płynniejsza. Dokładna: jest ładniejsza.
+Dalekie bloki mniej migoczą.
+Zmniejszone
+Ustawienia zaawansowane
+Zalecane ustawienia
+Przywrócono zalecane
+Ustawienia gry
+Bez limitu
+Automatyczne skakanie
+Dźwięk
+Napisy
+Synchronizacja pionowa
+Rozmiar menu
+Wszystko automatycznie
+Wszystko znów automatyczne
+Mały cień pod postaciami i zwierzętami.
+Działa od następnej gry. Gra zachowuje też to, co zmienisz w jej własnych menu.
+Szybkość rozglądania
+Głosy
+Głośność ogólna
+Twoje odgłosy i odgłosy innych graczy.
+Rozjaśnia ciemne miejsca.
+Wypisuje na ekranie, jakie dźwięki słychać.
+Zapobiega rozrywaniu obrazu podczas obracania się.

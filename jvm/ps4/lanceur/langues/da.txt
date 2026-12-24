@@ -75,10 +75,6 @@ Valg
 Opret
 Vis
 Ikke testet
-Virker ikke
-Middel
-God
-Fremragende
 %s, %d billeder/s
 Kopiér PKG-filen til /data/pkg eller til et USB-drev.
 Installér den med Package Installer i GoldHEN.
@@ -106,7 +102,7 @@ Installér automatisk
 Intet at vise her.
 Udgivet %s
 Kompatibilitet målt på PS4, uden ekstra mods:
-Endnu ikke prøvet på PS4: starter måske ikke.
+Ikke prøvet på PS4: virker måske.
 Mest brugt til mods i version 1.7 til 1.20.1.
 Efterfølgeren til Forge, udbredt fra 1.20.2.
 Let loader, udbredt fra 1.14.
@@ -131,8 +127,8 @@ Detaljer
 Galleri (%d)
 Galleri
 PS4-kompatibilitet
-Modpack ikke testet
-Mod ikke testet
+Modpack ikke testet, virker måske
+Mod ikke testet, virker måske
 Kun spillet: %s
 Tilbudt version
 Til din instans
@@ -350,9 +346,6 @@ Ingen shaderloader installeret: der kræves OptiFine, Iris eller Oculus.
 OptiFine er ikke afprøvet på PS4: ingen garanti.
 Iris og Oculus bygger på Sodium eller Embeddium (OpenGL 4.5): de virker næppe på PS4.
 ikke nok hukommelse
-Kompatibilitet: fremragende
-Kompatibilitet: god
-Kompatibilitet: middel
 Kompatibilitet: ikke testet
 Rapporten kunne ikke deles.
 Rapporten er kopieret til USB-nøglen.
@@ -384,7 +377,6 @@ Alt ligger på konsollens disk. Oprydningen rører hverken verdener eller mods.
 %d min tilbage
 Spiller 1 kan deltage på onlineservere under dette navn.
 Opretter forbindelse...
-Log ind på din konto for at spille online. Solo og delt skærm virker uden konto.
 Din adgangskode tastes aldrig på konsollen.
 Kontoen har endnu ingen Xbox-profil. Opret den på xbox.com, og prøv igen.
 Xbox er ikke tilgængelig i kontoens land.
@@ -414,3 +406,157 @@ Se rapporten
 Udgiv denne rapport?
 Alle med linket kan læse den. Konti, adresser og adgangskoder fjernes, men ikke navne på mods og instanser.
 Udgiv
+Ikke testet, virker måske
+Minecraft %s kræver biblioteker, som denne launcher ikke har endnu: den kan ikke starte.
+Deling af kompatibilitet
+Til
+Fra
+Efter en spilsession tilbyder en diskret linje på instanssiden at dele dens tekniske data, som bidrag til kompatibilitetsniveauerne.
+Hjælpe andre spillere?
+Du skal have en GitHub-konto, og dens navn bliver offentligt ved siden af resultatet.
+QR-koden åbner en offentlig formular på telefonen med linjen herunder og intet andet.
+Intet kaldenavn, ingen Minecraft-konto, adresse, konsol- eller verdensnavn og ingen log. Mods tilføjet i hånden nævnes ikke.
+Den angiver: version af launcher, Minecraft og kendte mods, grafikmotor, antal plugins (og GnmScale), PS4-model, flydende billede, varighed, nedbrud og din vurdering.
+Intet sendes, før du bekræfter på telefonen.
+Hjælp til: del tekniske data fra din session, de bidrager til viden om kompatibilitet (GitHub-konto)
+Detaljer
+Din vurdering
+ikke givet
+Indstillinger ændret
+Ja
+Nej
+Tak fra de andre spillere!
+Dette resultat deles ikke.
+Vurdering
+Del ikke
+Sendt
+Målt på en anden version
+Målt af os på PS4
+Fællesskabet
+Høj pålidelighed
+Middel pålidelighed
+Lav pålidelighed
+Ødelagt
+Bronze
+Sølv
+Guld
+Platin
+Kompatibilitet: Ødelagt
+Kompatibilitet: Bronze
+Kompatibilitet: Sølv
+Kompatibilitet: Guld
+Kompatibilitet: Platin
+Tilslut én gang en Microsoft-konto, der ejer Minecraft Java, for at spille.
+Navnet blev afvist: højst 16 tegn, bogstaver, tal og _.
+Navnet er allerede i brug.
+Højst otte profiler: fjern en.
+Profil tilføjet
+Profil fjernet
+Tilføj en offlineprofil
+Et andet spillernavn til alenespil uden netværk.
+Fjerner kontoen fra konsollen.
+Offlineprofil: alenespil under dette navn, uden netværk.
+Der spilles under dette navn.
+Navn på offlineprofil
+Store bogstaver
+Profiler
+Log ud?
+Offlineprofilerne slettes fra konsollen. Verdenerne bevares.
+Profilen fjernes; verdenerne bevares.
+Denne konto er udelukket fra Xbox.
+For mange forsøg. Vent nogle minutter, og prøv igen.
+%d MB
+Blødgør skyggerne i hjørnerne.
+Omgivelser
+Dyr
+Ingen GoldHEN-plugins på denne konsol.
+Vis gangbevægelse
+Blokke
+Pluginnet står i [default]: alle apps indlæser det, launcheren rører det ikke.
+Dette plugin er ikke installeret.
+Synsfelt
+Indlæses for alle apps af GoldHEN: indstil det i GoldHEN.
+Komfort
+Synslængde
+Simuleringsafstand
+Flot
+Fabelagtig
+Grafik
+Billede, lyd og komfort uden at starte spillet.
+Billeder pr. sekund
+Instansens indstillinger kunne ikke gemmes.
+Kan ikke bevare den samlede plugin-tilstand: plugins.ini er ikke rørt.
+Byt om på op og ned
+Spillere
+Jukeboks og nodeblokke
+Hvor langt væk dyr og maskiner bevæger sig. Kortere giver et mere flydende spil.
+Hvor langt man kan se verden. Kortere giver et mere flydende spil.
+Billedet gynger ved hvert skridt. Slå det fra, hvis du får kvalme.
+Den samlede plugin-tilstand var beskadiget: tjek dine plugins, og start igen.
+Baggrundsmusikken.
+Musikken fra plader og nodeblokke.
+Størrelsen på menuer og genstandslinjen.
+Hvor hurtigt synet drejer.
+Lyden af vejret.
+Launcheren vælger og skifter til Mesa, hvis en shader afvises.
+Figuren går selv op på blokke.
+Det højeste antal billeder, spillet tegner hvert sekund.
+Lydstyrken for hele spillet.
+Lyde fra farlige væsner.
+Lyde fra fredelige væsner.
+Lyde fra huler og steder.
+Lyde, når blokke ødelægges eller placeres.
+Tekniske data fra din session bidrager til de kompatibilitetsniveauer, alle spillere ser.
+Skyerne på himlen.
+Tale og stemmer.
+Små effekter: røg, gnister, sprøjt.
+Instansens plugins er klar: luk appen, åbn den igen, og start derefter spillet.
+Udjævning af teksturer
+Lysstyrke
+Jævn belysning
+Maksimal
+Mesa klarer flere mods og shaders, men kører ofte langsommere.
+Minimal
+Minimale
+Monstre
+Grafikmotor
+Instansens grafikmotor, hukommelse og plugins.
+Musik
+Spillets hukommelse
+Gælder kun denne instans.
+Vores egen motor, den hurtigste. Hvis spillet ikke vil starte, så vælg Automatisk igen.
+Skyer
+Væsners skygger
+Partikler
+Tilpasset
+GoldHEN-plugin kun til denne instans. Det indlæses, når appen åbnes.
+Plugins
+Regn og torden
+Mere hukommelse hjælper store modpacks. For meget kan forhindre spillet i at starte: er du i tvivl, så behold Automatisk.
+Højere værdi viser mere omkring dig.
+Skub op for at kigge ned.
+Hurtig
+Hurtig: spillet kører mere flydende. Flot: det er pænere.
+Får fjerne blokke til at flimre mindre.
+Færre
+Avancerede indstillinger
+Anbefalede indstillinger
+Anbefalede indstillinger gendannet
+Spilindstillinger
+Ubegrænset
+Auto-hop
+Lyd
+Undertekster
+Lodret synkronisering
+Menustørrelse
+Alt automatisk
+Alt er automatisk igen
+En lille skygge under figurer og dyr.
+Gælder fra næste session. Spillet beholder også det, du ændrer i dets egne menuer.
+Synets hastighed
+Stemmer
+Hovedlydstyrke
+Dine og andre spilleres lyde.
+Gør mørke steder lysere.
+Skriver på skærmen, hvilke lyde der høres.
+Forhindrer, at billedet deles i to, når du drejer.

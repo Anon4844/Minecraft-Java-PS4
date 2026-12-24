@@ -109,6 +109,8 @@ void gl_GetTexEnvfv(int t, int p, int64_t v);
 void gl_GetTexEnviv(int t, int p, int64_t v);
 void gl_Color3ub(int r, int g, int b);
 const char *gl_GetString(int p);
+void gl_GetBufferSubData(int target, int64_t pos, int64_t size, int64_t data);
+int gl_CreateProgramObject(void); int gl_CreateShaderObject(int type); void gl_GetObjectParameteriv(int objet, int p, int64_t out);
 void gl_Scissor(int x, int y, int w, int h);
 void gl_BufferSubData(int target, int64_t pos, int64_t size, int64_t data);
 int64_t glMapper(int target, int acces);

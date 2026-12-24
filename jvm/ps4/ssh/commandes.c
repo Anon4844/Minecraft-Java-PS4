@@ -534,6 +534,14 @@ static int marqueMesa(char *m, size_t n) {       /* ce fichier dans le dossier d
     fclose(f);
     return ok;
 }
+/* « -Dps4.gl=atelier » : le joueur veut notre OpenGL pour cette instance, ni marque ni secours. */
+static int atelierImpose(void) {
+    char l[4096]; FILE *f = fopen(java_args, "r"); int oui = 0;
+    if(f == NULL) return 0;
+    while(!oui && fgets(l, sizeof(l), f) != NULL && l[0] == '-') oui = strncmp(l, "-Dps4.gl=atelier", 16) == 0;
+    fclose(f);
+    return oui;
+}
 /* Moteur Java v (m : avec le pilote Mesa) : celui de la version Debug si elle tourne, sinon la mise à jour, sinon le PKG. */
 static int trouverMoteur(char *o, size_t max, int v, int mesa) {
     const char *m = mesa ? "m" : "";
@@ -547,7 +555,7 @@ extern int gl_refus;
 void secoursMesa(void) {
 #ifndef PS4_MESA
     char m[64], q[512];
-    if(!gl_refus) return;
+    if(!gl_refus || atelierImpose()) return;
     if(!trouverMoteur(m, sizeof(m), PS4_JAVA, 1)) { printf("atelier: shaders refuses, et Mesa absent\n"); return; }
     if(marqueMesa(q, sizeof(q))) poser(q);
     printf("atelier: shaders refuses, on repart avec Mesa\n");
@@ -561,7 +569,7 @@ static void choisirMoteur(void) {
     if(f == NULL) return;
     while(fgets(l, sizeof(l), f) != NULL && l[0] == '-') { sscanf(l, "-Dps4.java=%d", &v); if(strncmp(l, "-Dps4.gl=mesa", 13) == 0) mesa = 1; }
     fclose(f);
-    if(v != 8 && marqueMesa(m, sizeof(m)) && existe(m)) mesa = 1;
+    if(v != 8 && !atelierImpose() && marqueMesa(m, sizeof(m)) && existe(m)) mesa = 1;
 #ifdef PS4_MESA
     if(v == PS4_JAVA && mesa) return;
 #else

@@ -75,10 +75,6 @@ Alternativ
 Skapa
 Visa
 Ej testad
-Fungerar inte
-Medel
-Bra
-Utmärkt
 %s, %d bilder/s
 Kopiera dess PKG till /data/pkg eller till en USB-sticka.
 Installera den med Package Installer i GoldHEN.
@@ -106,7 +102,7 @@ Installera automatiskt
 Inget att visa här.
 Släppt %s
 Kompatibilitet uppmätt på PS4, utan extra moddar:
-Inte testad på PS4 än: den kanske inte startar.
+Inte testad på PS4: kan fungera.
 Vanligast för moddar till version 1.7 till 1.20.1.
 Efterföljaren till Forge, vanlig från 1.20.2.
 Lätt laddare, vanlig från 1.14.
@@ -131,8 +127,8 @@ Detaljer
 Galleri (%d)
 Galleri
 PS4-kompatibilitet
-Modpaketet ej testat
-Modden ej testad
+Modpaketet ej testat, kan fungera
+Modden ej testad, kan fungera
 Bara spelet: %s
 Erbjuden version
 För din instans
@@ -350,9 +346,6 @@ Ingen shaderladdare installerad: OptiFine, Iris eller Oculus krävs.
 OptiFine har inte testats på PS4: inga garantier.
 Iris och Oculus bygger på Sodium eller Embeddium (OpenGL 4.5): de fungerar troligen inte på PS4.
 för lite minne
-Kompatibilitet: utmärkt
-Kompatibilitet: bra
-Kompatibilitet: medel
 Kompatibilitet: ej testad
 Rapporten kunde inte delas.
 Rapporten kopierad till USB-minnet.
@@ -384,7 +377,6 @@ Allt finns på konsolens disk. Städningen rör varken världar eller moddar.
 %d min kvar
 Spelare 1 kan gå med på onlineservrar under det här namnet.
 Ansluter...
-Logga in på ditt konto för att spela online. Solo och delad skärm fungerar utan konto.
 Ditt lösenord skrivs aldrig in på konsolen.
 Kontot har ingen Xbox-profil än. Skapa en på xbox.com och försök igen.
 Xbox finns inte i det här kontots land.
@@ -414,3 +406,157 @@ Visa rapporten
 Publicera rapporten?
 Alla med länken kan läsa den. Konton, adresser och lösenord tas bort, men inte namn på moddar och instanser.
 Publicera
+Ej testad, kan fungera
+Minecraft %s behöver bibliotek som den här launchern inte har än: den kan inte starta.
+Delning av kompatibilitet
+På
+Av
+Efter en spelomgång föreslår en diskret rad på instanssidan att dela dess tekniska data, som underlag för kompatibilitetsnivåerna.
+Hjälpa andra spelare?
+Du behöver ett GitHub-konto, och dess namn visas offentligt bredvid resultatet.
+QR-koden öppnar ett offentligt formulär i telefonen med raden nedan, och inget annat.
+Inget smeknamn, Minecraft-konto, ingen adress, inget konsol- eller världsnamn och ingen logg. Handtillagda moddar namnges inte.
+Den anger: versioner av launcher, Minecraft och kända moddar, grafikmotor, antal tillägg (och GnmScale), PS4-modell, flyt, speltid, krasch och ditt betyg.
+Inget skickas förrän du bekräftar i telefonen.
+Hjälp till: dela tekniska data från din spelomgång, de ger underlag om kompatibilitet (GitHub-konto)
+Detaljer
+Ditt betyg
+inget
+Inställningar ändrade
+Ja
+Nej
+Tack från de andra spelarna!
+Det här resultatet delas inte.
+Betyg
+Dela inte
+Skickat
+Uppmätt på en annan version
+Uppmätt av oss på PS4
+Gemenskapen
+Hög tillförlitlighet
+Medelhög tillförlitlighet
+Låg tillförlitlighet
+Trasig
+Brons
+Silver
+Guld
+Platina
+Kompatibilitet: Trasig
+Kompatibilitet: Brons
+Kompatibilitet: Silver
+Kompatibilitet: Guld
+Kompatibilitet: Platina
+Anslut en gång ett Microsoft-konto som äger Minecraft Java för att spela.
+Namnet nekades: högst 16 tecken, bokstäver, siffror och _.
+Namnet är upptaget.
+Högst åtta profiler: ta bort en.
+Profil tillagd
+Profil borttagen
+Lägg till en offlineprofil
+Ett annat spelarnamn, för ensamspel utan nätverk.
+Tar bort kontot från konsolen.
+Offlineprofil: ensamspel under det här namnet, utan nätverk.
+Spelen spelas under det här namnet.
+Offlineprofilens namn
+Versaler
+Profiler
+Logga ut?
+Offlineprofilerna raderas från konsolen. Världarna finns kvar.
+Profilen tas bort; världarna finns kvar.
+Kontot är avstängt från Xbox.
+För många försök. Vänta några minuter och försök igen.
+%d MB
+Mjukar upp skuggorna i hörnen.
+Omgivning
+Djur
+Inga GoldHEN-tillägg på den här konsolen.
+Vygungning
+Block
+Tillägget ligger i [default]: alla appar laddar det, launchern rör det inte.
+Tillägget är inte installerat.
+Synfält
+Laddas för alla appar av GoldHEN: ställ in det i GoldHEN.
+Komfort
+Synligt avstånd
+Simulerat avst.
+Snygg
+Fabulös
+Grafik
+Bild, ljud och komfort, utan att starta spelet.
+Bilder per sekund
+Det går inte att spara instansens inställningar.
+Kan inte behålla tilläggens allmänna läge: plugins.ini rördes inte.
+Invertera upp och ner
+Spelare
+Jukebox och notblock
+Hur långt bort djur och maskiner rör sig. Kortare ger ett jämnare spel.
+Hur långt du ser världen. Kortare ger ett jämnare spel.
+Bilden gungar för varje steg. Stäng av om du mår illa.
+Tilläggens allmänna läge var skadat: kontrollera dina tillägg och starta om.
+Bakgrundsmusiken.
+Musiken från skivor och notblock.
+Storleken på menyer och föremålsfältet.
+Hur snabbt vyn vrids.
+Vädrets ljud.
+Launchern väljer och byter till Mesa om en shader nekas.
+Figuren går upp på block av sig själv.
+Det högsta antalet bilder spelet ritar varje sekund.
+Volymen för hela spelet.
+Ljud från farliga varelser.
+Ljud från fredliga varelser.
+Ljud från grottor och platser.
+Ljud när block bryts eller placeras.
+Tekniska data från din spelomgång ger underlag till kompatibilitetsnivåerna som alla spelare ser.
+Molnen på himlen.
+Tal och röster.
+Små effekter: rök, gnistor, stänk.
+Instansens tillägg är klara: stäng appen, öppna den igen och starta sedan spelet.
+Utjämning av texturer
+Ljusstyrka
+Ljusutjämning
+Maximal
+Mesa klarar fler moddar och shaders, men går ofta långsammare.
+Minimal
+Minimala
+Monster
+Grafikmotor
+Instansens grafikmotor, minne och tillägg.
+Musik
+Spelets minne
+Gäller bara den här instansen.
+Vår egen motor, den snabbaste. Om spelet inte startar, gå tillbaka till Automatiskt.
+Moln
+Varelsers skuggor
+Partiklar
+Anpassade
+GoldHEN-tillägg, bara för den här instansen. Det laddas när appen öppnas.
+Tillägg
+Regn och åska
+Mer minne hjälper stora modpaket. För mycket kan hindra spelet från att starta: är du osäker, låt det stå på Automatiskt.
+Större värde visar mer runt omkring dig.
+Tryck uppåt för att titta nedåt.
+Snabb
+Snabb: spelet flyter bättre. Snygg: det ser finare ut.
+Gör att avlägsna block flimrar mindre.
+Färre
+Avancerade inställningar
+Rekommenderade inställningar
+Rekommenderade inställningar återställda
+Spelinställningar
+Obegränsat
+Hoppa automatiskt
+Ljud
+Undertexter
+Vertikal synk
+Menystorlek
+Allt automatiskt
+Allt är automatiskt igen
+En liten skugga under figurer och djur.
+Gäller nästa spelomgång. Spelet sparar även det du ändrar i dess egna menyer.
+Blickens hastighet
+Röster
+Huvudvolym
+Dina och andra spelares ljud.
+Ljusar upp mörka platser.
+Skriver ut på skärmen vilka ljud som hörs.
+Hindrar att bilden delas i två när du vrider dig.

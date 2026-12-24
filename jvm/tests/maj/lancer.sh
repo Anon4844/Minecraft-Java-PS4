@@ -11,7 +11,7 @@ for k in cle autre; do openssl genpkey -algorithm ed25519 -out "$O/$k.pem"; done
 { echo "static const unsigned char maj_cle[32] = {"; openssl pkey -in "$O/cle.pem" -pubout -outform DER | tail -c 32 | od -An -v -tu1 | sed 's/  */ /g; s/^ //; s/ /, /g; s/$/,/'; echo "};"; } > "$O/inc/cle_essai.h"
 # le vrai code de démarrage du chargeur, /app0 remplacé par un dossier local
 sed -n '/^static int copierVers/,$p' ps4/ssh/chargeur.c | sed '/^\/\* options : fichier/,$d' | sed 's|"/app0/|"app/|g' > "$O/inc/demarrage.h"
-cc -g -Wall -Wno-unused-result -Wno-format-truncation -D_GNU_SOURCE "${C[@]}" -DATELIER='"data"' -DMAJ_CLE='"cle_essai.h"' -DMAJ_PLACE=placeEssai \
+cc -g -Wall -Wno-unused-result -Wno-format-truncation -D_GNU_SOURCE "${C[@]}" -DVERSION_LANCEUR='"01.00"' -DATELIER='"data"' -DMAJ_CLE='"cle_essai.h"' -DMAJ_PLACE=placeEssai \
     "-DBASCULE_COUPURE()=coupure()" -include tests/maj/coupure.h -Ips4/lanceur -I"$O/inc" -I"$Z" \
     tests/maj/essai.c ps4/lanceur/{maj,json,langues}.c "$Z"/{zadler32,zcrc32,inflate,inffast,inftrees,zutil}.c "${S[@]}" "$LIB" -lpthread -lm -o "$O/essai" || exit 1
 fautes=0; ok() { if eval "$2"; then echo "ok    $1"; else echo "FAUTE $1"; fautes=$((fautes + 1)); sed 's/^/      /' "$O/sortie" | tail -12; fi; }
@@ -31,7 +31,7 @@ publier() {
 }
 index() {   # la réponse de l'API, d'après les fichiers
     local s="$1" f v=""; { printf '{"tag_name":"%s","body":"## Nouveautés\\n* manette\\n* **écran** partagé","assets":[' "$2"
-      for f in "$s"/maj.txt "$s"/maj.sig "$s"/*.gz; do printf '%s{"name":"%s","size":%s,"browser_download_url":"https://github.com/Anon4844/Minecraft-Java-PS4/releases/download/%s/%s"}' "$v" "${f##*/}" "$(stat -c %s "$f")" "$2" "${f##*/}"; v=,; done
+      for f in "$s"/maj.txt "$s"/maj.sig "$s"/*.gz; do printf '%s{"url":"https://api.github.com/repos/Anon4844/Minecraft-Java-PS4/releases/assets/%s","name":"%s","size":%s,"browser_download_url":"https://github.com/Anon4844/Minecraft-Java-PS4/releases/download/%s/%s"}' "$v" "${f##*/}" "${f##*/}" "$(stat -c %s "$f")" "$2" "${f##*/}"; v=,; done
       echo ']}'; } > "$s/latest.json"
 }
 signer_a_la_main() { openssl pkeyutl -sign -rawin -inkey "$O/cle.pem" -in "$1/maj.txt" -out "$1/maj.sig"; index "$1" v01.01; }
@@ -68,6 +68,15 @@ e chercher; ok "version ratée : signalée, pas installée d'office" 'a_ "ratee 
 e installer; ok "installation demandée à la main possible" 'a_ "^etat 3 "'
 console; e auto; ok "installation d'office" 'a_ "^occupe 0" && a_ "^etat 3 version 01.01"'
 rm -rf "$O/c"; cp -a "$O/pret" "$O/c"; echo "moteur x" > "$O/c/data/suite.txt"; e demarrer; ok "relance d'un moteur : la mise à jour attend" 'a_ "^charge PKG" && etat | grep -vq nouveau.elf && grep -q "^pret" "$O/c/data/maj/etat"'
+
+# dépôt encore privé : jeton de lecture dans maj_jeton.txt
+J=github_pat_ESSAI0123456789abcdef
+console; PRIVE=$J e chercher; ok "dépôt privé sans jeton : rien" 'a_ "^etat 0 .*erreur $"'
+console; echo "$J" > "$O/c/data/maj_jeton.txt"; PRIVE=$J e installer; ok "dépôt privé avec jeton : installée" 'a_ "^etat 3 version 01.01"'
+ok "  le jeton n'est écrit nulle part" '! a_ "$J" && [ "$(grep -rl "$J" "$O/c" | wc -l)" = 1 ]'
+console; echo "${J}x" > "$O/c/data/maj_jeton.txt"; PRIVE=$J e chercher; ok "mauvais jeton : rien, sans erreur" 'a_ "^etat 0 .*erreur $"'
+e installer; ok "jeton périmé, dépôt devenu public : installée quand même" 'a_ "^etat 3 version 01.01"'
+console; printf "a b\r\nHost: x" > "$O/c/data/maj_jeton.txt"; e chercher; ok "jeton illisible ignoré" 'a_ "^etat 1 version 01.01"'
 
 # refus
 console; mkdir -p "$O/s"

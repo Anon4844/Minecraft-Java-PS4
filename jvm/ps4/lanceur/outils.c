@@ -99,7 +99,7 @@ static int agirOutil(const char *id, int b) {
     } else if(b & CROIX) {
         Compte c;
         compteLire(&c);
-        if(c.etat == COMPTE_PRET) compteOublier(); else outilLancer(O_COMPTE);
+        if(!compteManque()) { message[0] = 0; choix[COMPTES] = 0; ouvrir(COMPTES); } else outilLancer(O_COMPTE);
     }
     return 0;
 }
@@ -118,7 +118,7 @@ static float boutonsOutil(float x, const char *id) {
     } else {
         Compte c;
         compteLire(&c);
-        x = bouton(x, y, CROIX, c.etat == COMPTE_PRET ? _T("Se déconnecter") : _T("Se connecter"));
+        x = bouton(x, y, CROIX, !compteManque() ? _T("Profils") : _T("Se connecter"));
     }
     return bouton(x, y, ROND, _T("Retour"));
 }
@@ -207,13 +207,13 @@ static void panneauCompte(float x, float w) {
         texte(x, 414, 24, GRIS, 330, s);
         return;
     }
-    if(c.etat == COMPTE_PRET) {
+    if(c.etat == COMPTE_PRET || (!compteManque() && c.etat == COMPTE_ECHEC)) {
         rect(x, 184, 8, 48, VERT); texte(x + 24, 190, 34, CLAIR, w - 24, c.nom);
         paragraphe(x, 260, 26, GRIS, w, 3, _T("Le joueur 1 peut rejoindre les serveurs en ligne sous ce nom."));
         return;
     }
     if(c.etat == COMPTE_DEMANDE || c.etat == COMPTE_VERIFIE) { paragraphe(x, 184, 28, CLAIR, w, 2, _T("Connexion...")); return; }
-    paragraphe(x, 184, 28, CLAIR, w, 3, _T("Connectez votre compte pour jouer en ligne. Le solo et l'écran partagé marchent sans compte."));
+    paragraphe(x, 184, 28, CLAIR, w, 3, _T("Connectez une fois un compte Microsoft qui possède Minecraft Java pour jouer."));
     paragraphe(x, 310, 24, GRIS, w, 2, _T("Votre mot de passe n'est jamais tapé sur la console."));
     if(c.etat == COMPTE_ECHEC) paragraphe(x, 400, 26, ROUGE, w, 3, c.erreur);
 }

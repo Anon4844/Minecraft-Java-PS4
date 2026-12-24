@@ -21,6 +21,9 @@ P="$ENTREE/pkg_maj/nouveau.elf"
 grep -aqF "MCPS4-VERSION:$V;" "$P" || non "le programme construit n'est pas en version $V : relancer le moteur puis build_pkg.sh"
 # variante d'essai (wolfSSL, wolfSSH) : non distribuable ; la publication se fait avec ENTREE=build/public
 ! grep -aqF "Atelier pret : " "$P" || echo "ATTENTION : $P contient l'atelier SSH, ne pas le publier (build_pkg.sh avec PUBLIC=1, puis ENTREE=build/public)" >&2
+# Une fonction que le paquet installé n'a pas doit être facultative (weak), sinon la mise à jour peut être refusée au chargement.
+m="$("$ROOT/tools/llvm/bin/llvm-nm" -D --undefined-only "$P" 2>/dev/null | awk '$1=="U"{print $2}' | sort -u | grep -vxFf "$ROOT/ps4/lanceur/imports_0100.txt" | tr '\n' ' ' || true)"
+[ -z "$m" ] || non "fonctions absentes du paquet 01.00 : $m"
 rm -rf "$SORTIE"; mkdir -p "$SORTIE"
 M="$SORTIE/maj.txt"; printf 'mcps4-maj 1\nversion %s\n' "$V" > "$M"
 ajouter() {     # fichier, destination

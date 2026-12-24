@@ -20,4 +20,4 @@ if [ ! -e "$LIB" ] || [ "$TEMOIN" -nt "$LIB" ]; then
         gcc "${F[@]}" -w -c "$f" -o "$O/o/$(basename "$f" .c).o" &
     done; wait; ar rcs "$LIB" "$O"/o/*.o
 fi
-gcc "${F[@]}" -Wall ps4/lanceur/{json,https,coeur,compte,texte,langues,pc}.c "$Z"/{zadler32,zcrc32,inflate,inffast,inftrees,zutil}.c "$LIB" -lpthread -lm -o "$O/lanceur.neuf"; mv "$O/lanceur.neuf" "$O/lanceur"; echo "OK : $O/lanceur"
+gcc "${F[@]}" -Wall ps4/lanceur/{json,https,coeur,compte,texte,langues,partage,greffon,reglages,pc}.c "$Z"/{zadler32,zcrc32,inflate,inffast,inftrees,zutil}.c "$LIB" -lpthread -lm -o "$O/lanceur.neuf"; mv "$O/lanceur.neuf" "$O/lanceur"; echo "OK : $O/lanceur"

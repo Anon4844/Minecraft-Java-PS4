@@ -75,10 +75,6 @@ Opțiuni
 Creează
 Vezi
 Netestată
-Nu merge
-Medie
-Bună
-Excelentă
 %s, %d FPS
 Copiază PKG-ul în /data/pkg sau pe un stick USB.
 Instalează-l cu Package Installer din GoldHEN.
@@ -106,7 +102,7 @@ Instalează automat
 Nimic de afișat.
 Lansată la %s
 Compatibilitate măsurată pe PS4, fără moduri adăugate:
-Neîncercată pe PS4: poate să nu pornească.
+Neîncercată pe PS4: poate să meargă.
 Cel mai folosit pentru moduri de la 1.7 la 1.20.1.
 Succesorul Forge, des întâlnit din 1.20.2.
 Încărcător ușor, des întâlnit din 1.14.
@@ -131,8 +127,8 @@ Detalii
 Galerie (%d)
 Galerie
 Compatibilitate PS4
-Modpack netestat
-Mod netestat
+Modpack netestat, poate merge
+Mod netestat, poate merge
 Doar jocul: %s
 Versiune propusă
 Pentru instanța ta
@@ -350,9 +346,6 @@ Niciun încărcător de shadere: e nevoie de OptiFine, Iris sau Oculus.
 OptiFine nu a fost testat pe PS4: fără garanții.
 Iris și Oculus depind de Sodium sau Embeddium (OpenGL 4.5): probabil nu vor merge pe PS4.
 memorie insuficientă
-Compatibilitate: excelentă
-Compatibilitate: bună
-Compatibilitate: medie
 Compatibilitate: netestată
 Raportul nu a putut fi partajat.
 Raport copiat pe stickul USB.
@@ -384,7 +377,6 @@ Pe un telefon sau calculator, deschide această adresă și scrie codul:
 Încă %d min
 Jucătorul 1 poate intra pe servere online cu acest nume.
 Se conectează...
-Conectează-ți contul pentru a juca online. Jocul solo și ecranul împărțit merg fără cont.
 Parola ta nu se tastează niciodată pe consolă.
 Contul nu are încă profil Xbox. Creează-l pe xbox.com, apoi încearcă din nou.
 Xbox nu este disponibil în țara acestui cont.
@@ -414,3 +406,157 @@ Vezi raportul
 Publici acest raport?
 Oricine are linkul îl poate citi. Conturile, adresele și parolele sunt eliminate, dar nu numele modurilor și instanțelor.
 Publică
+Netestată, poate merge
+Minecraft %s cere biblioteci pe care acest launcher nu le are încă: nu poate porni.
+Partajarea compatibilității
+Activată
+Dezactivată
+După un joc, un rând discret pe pagina instanței propune partajarea datelor tehnice, pentru nivelurile de compatibilitate.
+Ajutați ceilalți jucători?
+Aveți nevoie de un cont GitHub, iar numele lui va fi public lângă rezultat.
+Codul QR deschide pe telefon un formular public cu rândul de mai jos și nimic altceva.
+Fără poreclă, cont Minecraft, adresă, nume de consolă sau de lume și fără jurnal. Modurile adăugate manual nu sunt numite.
+Conține: versiunea launcherului, a Minecraft și a modurilor cunoscute, motorul grafic, numărul de pluginuri (și GnmScale), modelul PS4, fluiditatea, durata, blocarea și nota dumneavoastră.
+Nu se trimite nimic până nu confirmați pe telefon.
+Pentru a ajuta: partajați datele tehnice ale jocului, ele îmbogățesc compatibilitățile (cont GitHub)
+Detalii
+Nota dumneavoastră
+neacordată
+Setări schimbate
+Da
+Nu
+Mulțumim din partea celorlalți jucători!
+Acest rezultat nu va fi partajat.
+Notă
+Nu partaja
+Trimis
+Măsurat pe altă versiune
+Măsurat de noi pe PS4
+Comunitate
+Încredere mare
+Încredere medie
+Încredere mică
+Stricat
+Bronz
+Argint
+Aur
+Platină
+Compatibilitate: Stricat
+Compatibilitate: Bronz
+Compatibilitate: Argint
+Compatibilitate: Aur
+Compatibilitate: Platină
+Conectați o dată un cont Microsoft care deține Minecraft Java pentru a juca.
+Nume respins: cel mult 16 semne, litere, cifre și _.
+Numele este deja folosit.
+Cel mult opt profiluri: eliminați unul.
+Profil adăugat
+Profil eliminat
+Adaugă un profil offline
+Alt nume de jucător, pentru jocul solo fără rețea.
+Elimină contul de pe consolă.
+Profil offline: joc solo cu acest nume, fără rețea.
+Se joacă sub acest nume.
+Numele profilului offline
+Majuscule
+Profiluri
+Vă deconectați?
+Profilurile offline vor fi șterse de pe consolă. Lumile rămân.
+Profilul este eliminat; lumile rămân.
+Acest cont este interzis pe Xbox.
+Prea multe încercări. Așteptați câteva minute, apoi reîncercați.
+%d MB
+Îndulcește umbrele din colțuri.
+Ambient
+Animale
+Niciun plugin GoldHEN pe această consolă.
+Clătinarea privirii
+Blocuri
+Acest plugin este în [default]: toate aplicațiile îl încarcă, launcherul nu îl atinge.
+Acest plugin nu este instalat.
+Câmp vizual
+Încărcat de GoldHEN pentru toate aplicațiile: se reglează în GoldHEN.
+Confort
+Distanță vizuală
+Distanță de simulare
+Detaliată
+Fabuloasă
+Grafică
+Imagine, sunet și confort, fără a porni jocul.
+Imagini pe secundă
+Setările acestei instanțe nu pot fi salvate.
+Starea generală a pluginurilor nu poate fi păstrată: plugins.ini nu a fost atins.
+Inversează sus și jos
+Jucători
+Tonomat și blocuri muzicale
+Până unde se mișcă animalele și mașinăriile. Mai aproape, jocul e mai fluid.
+Până unde se vede lumea. Mai aproape, jocul e mai fluid.
+Imaginea se mișcă la fiecare pas. Opriți-o dacă vă face rău.
+Starea generală a pluginurilor era deteriorată: verificați pluginurile, apoi reporniți.
+Muzica de fundal.
+Muzica discurilor și a blocurilor muzicale.
+Mărimea meniurilor și a barei de obiecte.
+Viteza cu care se rotește privirea.
+Zgomotul vremii.
+Launcherul alege și trece la Mesa dacă un shader este refuzat.
+Personajul urcă singur pe blocuri.
+Numărul maxim de imagini pe care jocul le desenează în fiecare secundă.
+Volumul întregului joc.
+Sunetele creaturilor periculoase.
+Sunetele creaturilor pașnice.
+Sunetele peșterilor și ale locurilor.
+Sunetele la spargerea sau așezarea blocurilor.
+Datele tehnice ale jocului dumneavoastră alimentează nivelurile de compatibilitate pe care le văd toți jucătorii.
+Norii de pe cer.
+Cuvintele și vocile.
+Micile efecte: fum, scântei, stropi.
+Pluginurile acestei instanțe sunt gata: închideți aplicația, redeschideți-o, apoi porniți jocul.
+Netezirea texturilor
+Luminozitate
+Lumină fină
+Maximă
+Mesa acceptă mai multe moduri și shadere, dar merge adesea mai încet.
+Minimă
+Minime
+Monștri
+Motor grafic
+Motorul grafic, memoria și pluginurile acestei instanțe.
+Muzică
+Memoria jocului
+Este valabil doar pentru această instanță.
+Motorul nostru, cel mai rapid. Dacă jocul refuză să pornească, reveniți la Automat.
+Nori
+Umbrele creaturilor
+Particule
+Personalizate
+Plugin GoldHEN, doar pentru această instanță. Se încarcă la deschiderea aplicației.
+Pluginuri
+Ploaie și furtună
+Mai multă memorie ajută modpack-urile mari. Prea multă poate împiedica pornirea: dacă nu știți, lăsați Automat.
+Mai mare înseamnă că vedeți mai mult în jur.
+Împingerea în sus vă face să priviți în jos.
+Rapidă
+Rapidă: jocul e mai fluid. Detaliată: e mai frumos.
+Face blocurile îndepărtate să sclipească mai puțin.
+Reduse
+Setări avansate
+Setări recomandate
+Recomandate refăcute
+Setările jocului
+Nelimitat
+Salt automat
+Sunet
+Subtitrări
+Sincronizare verticală
+Mărimea meniurilor
+Totul automat
+Totul este din nou automat
+O mică umbră sub personaje și animale.
+Se aplică la următorul joc. Jocul păstrează și ce schimbați în propriile meniuri.
+Viteza privirii
+Voce
+Volum general
+Sunetele dumneavoastră și ale celorlalți jucători.
+Luminează locurile întunecate.
+Scrie pe ecran sunetele care se aud.
+Evită ruperea imaginii în două când vă rotiți.

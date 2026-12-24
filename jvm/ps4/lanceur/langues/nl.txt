@@ -75,10 +75,6 @@ Opties
 Maken
 Bekijken
 Niet getest
-Werkt niet
-Matig
-Goed
-Uitstekend
 %s, %d fps
 Kopieer de PKG naar /data/pkg of naar een USB-stick.
 Installeer hem met de Package Installer van GoldHEN.
@@ -106,7 +102,7 @@ Automatisch installeren
 Niets te tonen.
 Uitgebracht op %s
 Op PS4 gemeten compatibiliteit, zonder extra mods:
-Nog niet op PS4 geprobeerd: start misschien niet.
+Niet op PS4 geprobeerd: werkt misschien.
 Het meest gebruikt voor mods van versie 1.7 tot 1.20.1.
 De opvolger van Forge, gangbaar vanaf 1.20.2.
 Lichte loader, gangbaar vanaf 1.14.
@@ -131,8 +127,8 @@ Details
 Galerij (%d)
 Galerij
 PS4-compatibiliteit
-Modpack niet getest
-Mod niet getest
+Modpack niet getest, werkt misschien
+Mod niet getest, werkt misschien
 Alleen het spel: %s
 Aangeboden versie
 Voor je instantie
@@ -350,9 +346,6 @@ Geen shaderloader geïnstalleerd: je hebt OptiFine, Iris of Oculus nodig.
 OptiFine is niet getest op PS4: geen garantie.
 Iris en Oculus steunen op Sodium of Embeddium (OpenGL 4.5): ze werken wellicht niet op PS4.
 onvoldoende geheugen
-Compatibiliteit: uitstekend
-Compatibiliteit: goed
-Compatibiliteit: matig
 Compatibiliteit: niet getest
 Het rapport kon niet worden gedeeld.
 Rapport gekopieerd naar de USB-stick.
@@ -384,7 +377,6 @@ Open dit adres op een telefoon of computer en typ de code:
 Nog %d min
 Speler 1 kan onder deze naam online servers joinen.
 Verbinden...
-Koppel je account om online te spelen. Alleen spelen en split screen werken zonder account.
 Je wachtwoord wordt nooit op de console getypt.
 Dit account heeft nog geen Xbox-profiel. Maak het aan op xbox.com en probeer opnieuw.
 Xbox is niet beschikbaar in het land van dit account.
@@ -414,3 +406,157 @@ Rapport bekijken
 Dit rapport publiceren?
 Iedereen met de link kan het lezen. Accounts, adressen en wachtwoorden worden verwijderd, namen van mods en instanties niet.
 Publiceren
+Niet getest, werkt misschien
+Minecraft %s heeft bibliotheken nodig die deze launcher nog niet heeft: het kan niet starten.
+Compatibiliteit delen
+Aan
+Uit
+Na het spelen biedt een bescheiden regel op de instantiepagina aan de technische gegevens te delen, voor de compatibiliteitsniveaus.
+Andere spelers helpen?
+Je hebt een GitHub-account nodig, en de naam ervan staat openbaar naast het resultaat.
+De QR-code opent op je telefoon een openbaar formulier met de regel hieronder, en niets anders.
+Geen bijnaam, Minecraft-account, adres, console- of wereldnaam en geen logboek. Met de hand toegevoegde mods worden niet genoemd.
+Erin staat: versie van launcher, Minecraft en bekende mods, grafische engine, aantal plugins (en GnmScale), PS4-model, vloeiendheid, duur, crash en je beoordeling.
+Er wordt niets verzonden tot je het op je telefoon bevestigt.
+Help mee: deel de technische gegevens van je sessie, ze voeden de compatibiliteitsniveaus (GitHub-account)
+Details
+Je beoordeling
+niet gegeven
+Instellingen gewijzigd
+Ja
+Nee
+Bedankt namens de andere spelers!
+Dit resultaat wordt niet gedeeld.
+Beoordeling
+Niet delen
+Verzonden
+Gemeten op een andere versie
+Door ons gemeten op PS4
+Gemeenschap
+Hoge betrouwbaarheid
+Gemiddelde betrouwbaarheid
+Lage betrouwbaarheid
+Kapot
+Brons
+Zilver
+Goud
+Platina
+Compatibiliteit: Kapot
+Compatibiliteit: Brons
+Compatibiliteit: Zilver
+Compatibiliteit: Goud
+Compatibiliteit: Platina
+Koppel één keer een Microsoft-account met Minecraft Java om te spelen.
+Naam geweigerd: hoogstens 16 tekens, letters, cijfers en _.
+Deze naam is al in gebruik.
+Hoogstens acht profielen: verwijder er een.
+Profiel toegevoegd
+Profiel verwijderd
+Offlineprofiel toevoegen
+Een andere spelersnaam, om alleen te spelen zonder netwerk.
+Verwijdert het account van de console.
+Offlineprofiel: alleen spelen onder deze naam, zonder netwerk.
+Er wordt onder deze naam gespeeld.
+Naam van het offlineprofiel
+Hoofdletters
+Profielen
+Afmelden?
+De offlineprofielen worden van de console gewist. De werelden blijven.
+Het profiel wordt verwijderd; de werelden blijven.
+Dit account is verbannen van Xbox.
+Te veel pogingen. Wacht een paar minuten en probeer het opnieuw.
+%d MB
+Maakt de schaduwen in hoeken zachter.
+Omgeving
+Dieren
+Geen GoldHEN-plugin op deze console.
+Loopbeweging
+Blokken
+Deze plugin staat in [default]: alle applicaties laden hem, de launcher blijft ervan af.
+Deze plugin is niet geïnstalleerd.
+Gezichtsveld
+Door GoldHEN geladen voor alle applicaties: stel het in GoldHEN in.
+Comfort
+Weergavebereik
+Simulatieafstand
+fraai
+fantastisch
+Graphics
+Beeld, geluid en comfort, zonder het spel te starten.
+Beelden per seconde
+De instellingen van deze instantie kunnen niet worden opgeslagen.
+De algemene staat van de plugins kan niet worden bewaard: plugins.ini niet aangeraakt.
+Boven en onder omkeren
+Spelers
+Jukebox en nootblokken
+Tot hoever dieren en machines bewegen. Minder ver loopt het spel soepeler.
+Tot hoever je de wereld ziet. Minder ver loopt het spel soepeler.
+Het beeld beweegt bij elke stap. Zet het uit als je er misselijk van wordt.
+De algemene staat van de plugins was beschadigd: controleer je plugins en start opnieuw.
+De achtergrondmuziek.
+De muziek van platen en nootblokken.
+De grootte van de menu's en de werkbalk.
+Hoe snel het beeld draait.
+Het geluid van het weer.
+De launcher kiest, en schakelt over op Mesa als een shader wordt geweigerd.
+Het personage klimt vanzelf op blokken.
+Het hoogste aantal beelden dat het spel per seconde tekent.
+Het volume van het hele spel.
+De geluiden van gevaarlijke wezens.
+De geluiden van vreedzame wezens.
+De geluiden van grotten en plekken.
+De geluiden bij het breken of plaatsen van blokken.
+De technische gegevens van je sessie voeden de compatibiliteitsniveaus die alle spelers zien.
+De wolken in de lucht.
+Gesproken woorden en stemmen.
+De kleine effecten: rook, vonken, spatten.
+De plugins van deze instantie staan klaar: sluit de applicatie, open ze opnieuw en start dan het spel.
+Texturen gladstrijken
+Helderheid
+Zachte belichting
+Maximaal
+Mesa accepteert meer mods en shaders, maar draait vaak minder snel.
+Minimaal
+Minimaal
+Monsters
+Grafische engine
+Grafische engine, geheugen en plugins van deze instantie.
+Muziek
+Geheugen van het spel
+Geldt alleen voor deze instantie.
+Onze engine, de snelste. Start het spel niet, ga dan terug naar Automatisch.
+Wolken
+Schaduwen van wezens
+Deeltjes
+Aangepast
+GoldHEN-plugin, alleen voor deze instantie. Hij laadt bij het openen van de applicatie.
+Plugins
+Regen en onweer
+Meer geheugen helpt grote modpacks. Te veel kan het starten verhinderen: laat bij twijfel Automatisch staan.
+Hoe groter, hoe meer je om je heen ziet.
+Omhoog duwen laat je omlaag kijken.
+snel
+snel: het spel loopt soepeler. fraai: het ziet er beter uit.
+Laat verre blokken minder flikkeren.
+Verminderd
+Geavanceerde instellingen
+Aanbevolen instellingen
+Aanbevolen waarden terug
+Spelinstellingen
+Onbeperkt
+Automatisch springen
+Geluid
+Ondertiteling
+Verticale synchronisatie
+Menugrootte
+Alles automatisch
+Alles is weer automatisch
+Een kleine schaduw onder personages en dieren.
+Geldt bij de volgende keer spelen. Het spel bewaart ook wat je in zijn eigen menu's wijzigt.
+Kijksnelheid
+Stemmen
+Hoofdvolume
+Jouw geluiden en die van andere spelers.
+Maakt donkere plekken lichter.
+Schrijft op het scherm welke geluiden je hoort.
+Voorkomt dat het beeld in tweeën breekt als je draait.

@@ -4,7 +4,7 @@
 # Usage : gen_jni.sh lwjgl.jar SORTIE.c
 set -eu
 D="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-C=""; for k in GL11 GL12 GL13 GL14 GL15 GL20 ARBMultitexture EXTBlendFuncSeparate; do C="$C org.lwjgl.opengl.$k"; done
+C=""; for k in GL11 GL12 GL13 GL14 GL15 GL20 ARBMultitexture EXTBlendFuncSeparate ARBShaderObjects ARBVertexShader; do C="$C org.lwjgl.opengl.$k"; done
 {
     echo '#include "jni.h"'; echo '#include "gl.h"'
     "$D/../../tools/jdk8/bin/javap" -p -cp "$1" $C | perl -e '

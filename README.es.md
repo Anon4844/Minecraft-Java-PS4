@@ -28,10 +28,13 @@ El paquete (PKG) no contiene ningún archivo de Minecraft. El launcher los desca
 - Buscar e instalar mods, shaders, paquetes de recursos y modpacks desde Modrinth.
 - Actualizar, desactivar o quitar un mod.
 - Comprobar los mods de una instancia (dependencias que faltan, duplicados, versión equivocada) y reparar lo que se pueda.
+- Cambiar los ajustes del juego (imagen, sonido, comodidad) sin iniciar Minecraft.
+- Elegir para cada instancia el motor gráfico, la memoria y los plugins de GoldHEN.
 - Jugar con el mando, con sonido.
 - Reanudar una descarga interrumpida donde se había quedado.
 - Ver el espacio ocupado en el disco y hacer limpieza, sin tocar los mundos ni los mods.
 - Tras un fallo, preparar un informe para compartir: un enlace y un código QR, o una copia en una memoria USB. No se envía nada sin tu consentimiento.
+- Compartir, si quieres, los datos técnicos de una partida para alimentar los niveles de compatibilidad. Hace falta una cuenta de GitHub, y no se envía nada sin tu consentimiento.
 - Activar el plugin GnmScale para el juego, si lo has instalado tú. La compatibilidad con este launcher no se ha verificado.
 
 ## Pantalla dividida para dos (Minecraft 1.8.9, con o sin Forge)
@@ -58,7 +61,6 @@ No necesitas ningún teclado. El teclado de la PS4 se abre solo cuando haces cli
 
 En un menú, un clic en el panel táctil abre el teclado en cualquier momento, por ejemplo para escribir en un libro. Si la consola rechaza el suyo, lo sustituye un teclado dibujado por el juego.
 
-<!-- A CONFIRMER -->
 ## Actualizaciones del launcher
 
 El launcher busca las versiones nuevas en las «Releases» de este repositorio. Mira cada vez que se abre. Con el ajuste «Instalar automáticamente», activado por defecto, descarga la actualización y luego se reinicia solo cuando nadie toca el mando. Sin este ajuste, pregunta antes. Si una versión no arranca, vuelve la anterior. Cada actualización está firmada, y el launcher comprueba la firma.
@@ -90,7 +92,7 @@ Necesitas:
 - una PS4 con GoldHEN;
 - una conexión de red en la consola.
 
-Las consolas probadas usan el software de sistema 11.00 y 14.00.
+Las consolas probadas usan el software de sistema 12.00 y 14.00.
 
 1. Descarga el PKG desde la página «Releases» de este repositorio.
 2. Cópialo en una memoria USB, o en `/data/pkg` en la consola.
@@ -173,58 +175,58 @@ Que una versión esté «jugada» no quiere decir que funcionen todos sus cargad
 
 | Versión | Cargador | Resultado | ms por imagen |
 |---|---|---|---|
-| 1.21.1 | fabric | Buena | 37.3 |
-| 1.21.1 | neoforge | Regular | 50.6 |
-| 1.21.1 | forge | Regular | 41.5 |
-| 1.21.11 | fabric | Buena | 37.4 |
-| 1.21.11 | neoforge | Regular | 50.9 |
-| 1.20.1 | quilt | Buena | 25.4 |
-| 1.20.1 | fabric | Excelente | 24.1 |
-| 1.20.1 | forge | Buena | 31.7 |
-| 1.20.1 | neoforge | Regular | 55.2 |
-| 1.20.4 | neoforge | Excelente | 22.8 |
-| 1.20.6 | fabric | Regular | 60.9 |
-| 1.8.9 | forge | Excelente | 16.8 |
-| 1.12.2 | forge | Excelente | 17.6 |
-| 1.12.2 | Vanilla | Excelente | 16.9 |
-| 1.7.10 | forge | Regular | 51.2 |
-| 1.7.10 | Vanilla | Excelente | 20.5 |
-| 1.8.9 | Vanilla | Buena | 33.4 |
-| 1.8.9 | fabric | Excelente | 17.3 |
-| 1.16.5 | Vanilla | Buena | 31.5 |
-| 1.16.5 | forge | Buena | 26.7 |
-| 1.16.5 | fabric | Excelente | 21.5 |
-| 1.16.5 | quilt | Excelente | 18.1 |
-| 1.14.4 | Vanilla | Excelente | 20.5 |
-| 1.14.4 | forge | Excelente | 22.3 |
-| 1.15.2 | Vanilla | Excelente | 19.6 |
-| 1.15.2 | forge | Excelente | 23.4 |
-| 1.17.1 | Vanilla | Excelente | 24.1 |
-| 1.18.2 | Vanilla | Excelente | 21.8 |
-| 1.19.4 | Vanilla | Excelente | 20.0 |
-| 1.20.1 | Vanilla | Excelente | 21.2 |
-| 1.20.4 | Vanilla | Regular | 52.9 |
-| 1.20.6 | Vanilla | Regular | 44.1 |
-| 1.21.1 | Vanilla | Regular | 55.4 |
-| 1.21.4 | Vanilla | Buena | 39.0 |
-| 1.21.11 | Vanilla | Regular | 79.9 |
-| 26.1.2 | Vanilla | Buena | 32.0 |
+| 1.21.1 | fabric | Plata | 37.3 |
+| 1.21.1 | neoforge | Plata | 50.6 |
+| 1.21.1 | forge | Plata | 41.5 |
+| 1.21.11 | fabric | Plata | 37.4 |
+| 1.21.11 | neoforge | Plata | 50.9 |
+| 1.20.1 | quilt | Oro | 25.4 |
+| 1.20.1 | fabric | Platino | 24.1 |
+| 1.20.1 | forge | Oro | 31.7 |
+| 1.20.1 | neoforge | Bronce | 55.2 |
+| 1.20.4 | neoforge | Platino | 22.8 |
+| 1.20.6 | fabric | Bronce | 60.9 |
+| 1.8.9 | forge | Platino | 16.8 |
+| 1.12.2 | forge | Platino | 17.6 |
+| 1.12.2 | Vanilla | Platino | 16.9 |
+| 1.7.10 | forge | Plata | 51.2 |
+| 1.7.10 | Vanilla | Platino | 20.5 |
+| 1.8.9 | Vanilla | Oro | 33.4 |
+| 1.8.9 | fabric | Platino | 17.3 |
+| 1.16.5 | Vanilla | Oro | 31.5 |
+| 1.16.5 | forge | Oro | 26.7 |
+| 1.16.5 | fabric | Platino | 21.5 |
+| 1.16.5 | quilt | Platino | 18.1 |
+| 1.14.4 | Vanilla | Plata | 20.5 |
+| 1.14.4 | forge | Plata | 22.3 |
+| 1.15.2 | Vanilla | Plata | 19.6 |
+| 1.15.2 | forge | Plata | 23.4 |
+| 1.17.1 | Vanilla | Platino | 24.1 |
+| 1.18.2 | Vanilla | Platino | 21.8 |
+| 1.19.4 | Vanilla | Platino | 20.0 |
+| 1.20.1 | Vanilla | Platino | 21.2 |
+| 1.20.4 | Vanilla | Bronce | 52.9 |
+| 1.20.6 | Vanilla | Plata | 44.1 |
+| 1.21.1 | Vanilla | Bronce | 55.4 |
+| 1.21.4 | Vanilla | Plata | 39.0 |
+| 1.21.11 | Vanilla | Bronce | 79.9 |
+| 26.1.2 | Vanilla | Oro | 32.0 |
 
-Mediciones hechas el 24 de diciembre de 2026 en dos PS4 (software de sistema 11.00 y 14.00): una partida nueva por prueba, tiempo medio por imagen girando la cámara, justo después de llegar al mundo. Excelente: 40 imágenes por segundo o más. Buena: 25 o más. Regular: por debajo. Una versión que no aparece en la tabla no se ha medido.
+Mediciones hechas el 24 de diciembre de 2026 en dos PS4 (software de sistema 12.00 y 14.00): una partida nueva por prueba, tiempo medio por imagen girando la cámara, justo después de llegar al mundo. Niveles como en ProtonDB. Platino: 40 imágenes por segundo o más, sin cambiar nada. Oro: 30 o más, o perfecto tras cambiar ajustes. Plata: defectos menores, 20 o más. Bronce: jugable pero molesto, 10 o más, o cierres inesperados. Roto: no arranca o es injugable. «on shadPS4»: probado solo en el emulador, no en una PS4 real. Una versión que no aparece en la tabla no se ha medido.
 
 ## Equipo de pruebas
 
 | Soporte | Software | Disco |
 |---|---|---|
 | [ShadPS4](https://github.com/shadps4-emu/shadPS4) | Emulador, en PC | |
-| PS4 Fat | 11.00 con GoldHEN | Disco duro, 500 GB |
+| PS4 Fat (Aeolia A2, 0x10300) | 12.00 con GoldHEN | Disco duro, 500 GB |
 | PS4 Slim | 14.00 con GoldHEN | Disco duro de 5400 rpm, 250 GB |
 
 La PS4 Pro nunca se ha probado.
 
 ## Límites conocidos
 
-- El inicio de sesión con una cuenta de Microsoft está escrito pero todavía no está abierto: espera la autorización de Mojang. Por eso el juego es de un jugador, con un nombre local.
+- El inicio de sesión con una cuenta de Microsoft está escrito pero todavía no está abierto: falta un identificador de aplicación aceptado por Mojang. Por eso el juego es de un jugador, con un nombre local.
 - La pantalla dividida está limitada a dos jugadores y a Minecraft 1.8.9.
 - No hay CurseForge.
 - Shaders: necesitan OptiFine, Iris u Oculus. Ninguno se ha probado en PS4, e Iris y Oculus probablemente no funcionarán.
@@ -233,7 +235,8 @@ La PS4 Pro nunca se ha probado.
 - El primerísimo inicio con Forge puede detenerse durante la instalación. Si pasa, vuelve a iniciar la instancia.
 - Sodium y Embeddium necesitan OpenGL 4.5 y no son compatibles.
 - Minecraft 26.2 y las versiones siguientes nunca se han probado.
-- Los modpacks grandes todavía no se han probado.
+- Los modpacks grandes solo se han probado en el emulador: algunos funcionan, otros fallan.
+- Los ajustes por instancia y las correcciones de modpacks de la versión 01.01 solo se han probado en un ordenador y en el emulador.
 - Algunas combinaciones de versión y cargador no arrancan.
 - El primer inicio necesita la red.
 

@@ -14,6 +14,8 @@ JNIEXPORT jlong JNICALL Java_org_lwjgl_opengl_GLContext_ngetFunctionAddress(JNIE
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GLContext_nLoadOpenGLLibrary(JNIEnv *e, jclass c) {}
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GLContext_nUnloadOpenGLLibrary(JNIEnv *e, jclass c) {}
 JNIEXPORT void JNICALL Java_org_lwjgl_opengl_GLContext_resetNativeStubs(JNIEnv *e, jclass c, jclass k) {}
+extern int gl_sans_shaders;
+JNIEXPORT void JNICALL Java_org_lwjgl_opengl_Shaders_nSansShaders(JNIEnv *e, jclass c) { gl_sans_shaders = 1; }
 JNIEXPORT jstring JNICALL Java_org_lwjgl_opengl_GL11_nglGetString(JNIEnv *e, jclass c, jint name, jlong fp) {
     return (*e)->NewStringUTF(e, gl_GetString(name));
 }

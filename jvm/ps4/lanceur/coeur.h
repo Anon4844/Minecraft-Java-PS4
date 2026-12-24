@@ -1,6 +1,8 @@
 /* Coeur du launcher : catalogue de Prism, instances au format de Prism, téléchargements, Modrinth. Sans affichage. */
 #ifndef COEUR_H
 #define COEUR_H
+#include <stdlib.h>
+#include <string.h>
 #include "json.h"
 #define META "https://meta.prismlauncher.org/v1"
 
@@ -19,10 +21,14 @@ typedef struct {
     Vue vues[VUES_MAX]; int nvues;
     int compatible;                     /* 1 : une version convient à l'instance (au launcher, pour un modpack) ; -1 : pas pu le savoir */
     char version[96], fichier[160], date[11]; long taille;
+    char vid[24], vmc[16], vch[24];     /* la version proposée : identifiant Modrinth, Minecraft et chargeur */
     int ndeps; char deps[DEPS_MAX][64], depsProjet[DEPS_MAX][24]; int depsInstalle[DEPS_MAX];
     int installe; char installeFichier[200];
     char alerte[320];                   /* problème connu sur PS4 ; vide : pas testé */
 } Fiche;
+/* 26.2 charge FreeType au démarrage, et 26.3 remplace GLFW par SDL : notre LWJGL n'a ni l'un ni l'autre, la version ne peut pas
+ * démarrer. À retirer quand ils y seront. */
+static inline int mcImpossible(const char *mc) { const char *p = strchr(mc, '.'); int a = atoi(mc); return a > 26 || (a == 26 && p != NULL && atoi(p + 1) >= 2); }
 typedef struct { volatile long octets, attendus; volatile int faits, total, echecs; volatile int arret; char etape[192], erreur[400]; } Avance;
 extern Avance avance;
 
@@ -69,6 +75,9 @@ int contenuPresents(const char *id, int quoi, Ligne *l, int max);
 int contenuBasculer(const char *id, int quoi, const char *fichier);
 int contenuRetirer(const char *id, int quoi, const char *fichier);
 int ficheContenu(const char *id, int quoi, const char *projet, const char *auteur, Fiche *f);
+/* Projet et version Modrinth des fichiers actifs d'une sorte, pour le rapport de compatibilité ; *hors : d'autres ne sont pas
+ * reconnus. Renvoie le nombre. Sans réseau, sûre depuis un fil de fond. */
+int contenuReferences(const char *id, int quoi, char (*projet)[24], char (*version)[24], int max, int *hors);
 /* Mises à jour pour le même Minecraft et le même chargeur. -1 : pas pu le savoir. */
 typedef struct { char fichier[128], nom[100], projet[24], ancienne[48], nouvelle[48]; long taille; } MiseAJour;
 int contenuMisesAJour(const char *id, int quoi, MiseAJour *m, int max);

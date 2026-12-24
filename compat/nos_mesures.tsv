@@ -1,0 +1,2 @@
+# Nos propres mesures hors versions seules (celles-là sont dans compat_table.h). Séparateur : tabulation.
+# sorte	id	version	mc	chargeur	source(console|emulateur)	niveau(1-5)	ips	date	launcher

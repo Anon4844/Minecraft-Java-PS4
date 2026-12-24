@@ -75,10 +75,6 @@ Seçenekler
 Oluştur
 Görüntüle
 Denenmedi
-Çalışmıyor
-Orta
-İyi
-Çok iyi
 %s, %d FPS
 PKG dosyasını /data/pkg'ye veya USB belleğe kopyalayın.
 GoldHEN'in Package Installer'ı ile yükleyin.
@@ -106,7 +102,7 @@ Otomatik yükle
 Gösterilecek bir şey yok.
 Çıkış tarihi: %s
 PS4'te ölçülen uyumluluk, ek mod olmadan:
-PS4'te henüz denenmedi: açılmayabilir.
+PS4'te denenmedi: çalışabilir.
 1.7 – 1.20.1 sürümlerinin modları için en yaygını.
 Forge'un devamı, 1.20.2'den itibaren yaygın.
 Hafif yükleyici, 1.14'ten itibaren yaygın.
@@ -131,8 +127,8 @@ Ayrıntılar
 Galeri (%d)
 Galeri
 PS4 uyumluluğu
-Paket denenmedi
-Mod denenmedi
+Paket denenmedi, çalışabilir
+Mod denenmedi, çalışabilir
 Yalnız oyun: %s
 Sunulan sürüm
 Kurulumunuz için
@@ -350,9 +346,6 @@ Shader yükleyicisi kurulu değil: OptiFine, Iris veya Oculus gerekir.
 OptiFine PS4'te denenmedi: garanti yok.
 Iris ve Oculus, Sodium veya Embeddium'a (OpenGL 4.5) dayanır: PS4'te büyük olasılıkla çalışmaz.
 yetersiz bellek
-Uyumluluk: çok iyi
-Uyumluluk: iyi
-Uyumluluk: orta
 Uyumluluk: denenmedi
 Rapor paylaşılamadı.
 Rapor USB belleğe kopyalandı.
@@ -384,7 +377,6 @@ Telefon veya bilgisayarda bu adresi açın ve kodu yazın:
 %d dk kaldı
 1. oyuncu bu adla çevrimiçi sunuculara katılabilir.
 Bağlanıyor...
-Çevrimiçi oynamak için hesabınızı bağlayın. Tek oyuncu ve bölünmüş ekran hesapsız çalışır.
 Parolanız konsolda asla yazılmaz.
 Bu hesabın henüz Xbox profili yok. xbox.com üzerinde oluşturup yeniden deneyin.
 Xbox bu hesabın ülkesinde kullanılamıyor.
@@ -414,3 +406,157 @@ Raporu gör
 Bu rapor yayımlansın mı?
 Bağlantıya sahip herkes okuyabilir. Hesap adları, adresler ve parolalar çıkarılır, mod ve kurulum adları çıkarılmaz.
 Yayımla
+Denenmedi, çalışabilir
+Minecraft %s bu başlatıcıda henüz bulunmayan kütüphaneler istiyor: açılamaz.
+Uyumluluk paylaşımı
+Açık
+Kapalı
+Bir oyundan sonra kurulum sayfasındaki sade bir satır, uyumluluk düzeylerine katkı için teknik verileri paylaşmayı önerir.
+Diğer oyunculara yardım edilsin mi?
+Bir GitHub hesabı gerekir ve hesabın adı sonucun yanında herkese açık olur.
+QR kodu telefonunuzda aşağıdaki satırı içeren herkese açık bir form açar, başka bir şey yok.
+Takma ad, Minecraft hesabı, adres, konsol veya dünya adı ve günlük yoktur. Elle eklenen modlar adlandırılmaz.
+İçeriği: launcher, Minecraft ve bilinen mod sürümleri, grafik motoru, eklenti sayısı (ve GnmScale), PS4 modeli, akıcılık, süre, çökme ve puanınız.
+Telefonda onaylamadan hiçbir şey gönderilmez.
+Yardım için oyununuzun teknik verilerini paylaşın: uyumluluk bilgilerine katkı sağlar (GitHub hesabı)
+Ayrıntı
+Puanınız
+verilmedi
+Ayarlar değiştirildi
+Evet
+Hayır
+Diğer oyuncular adına teşekkürler!
+Bu sonuç paylaşılmayacak.
+Puan
+Paylaşma
+Gönderildi
+Başka bir sürümde ölçüldü
+PS4'te tarafımızca ölçüldü
+Topluluk
+Yüksek güven
+Orta güven
+Düşük güven
+Bozuk
+Bronz
+Gümüş
+Altın
+Platin
+Uyumluluk: Bozuk
+Uyumluluk: Bronz
+Uyumluluk: Gümüş
+Uyumluluk: Altın
+Uyumluluk: Platin
+Oynamak için Minecraft Java'ya sahip bir Microsoft hesabını bir kez bağlayın.
+Ad reddedildi: en fazla 16 karakter; harf, rakam ve _.
+Bu ad zaten kullanılıyor.
+En fazla sekiz profil: birini kaldırın.
+Profil eklendi
+Profil kaldırıldı
+Çevrimdışı profil ekle
+Ağ olmadan tek oyunculu için başka bir oyuncu adı.
+Hesabı konsoldan kaldırır.
+Çevrimdışı profil: ağ olmadan bu adla tek oyunculu.
+Oyunlar bu adla oynanır.
+Çevrimdışı profilin adı
+Büyük harf
+Profiller
+Çıkış yapılsın mı?
+Çevrimdışı profiller konsoldan silinecek. Dünyalar kalır.
+Profil kaldırılır; dünyalar kalır.
+Bu hesap Xbox'tan yasaklanmış.
+Çok fazla deneme. Birkaç dakika bekleyip yeniden deneyin.
+%d MB
+Köşelerdeki gölgeleri yumuşatır.
+Ortam
+Hayvanlar
+Bu konsolda hiç GoldHEN eklentisi yok.
+Sarsılmayı Göster
+Bloklar
+Bu eklenti [default] içinde: tüm uygulamalar onu yükler, launcher ona dokunmaz.
+Bu eklenti yüklü değil.
+Görüş alanı
+GoldHEN bunu tüm uygulamalar için yükler: GoldHEN'den ayarlanır.
+Konfor
+Görüş Mesafesi
+Simülasyon Mesafesi
+Hoş
+Şahane
+Grafikler
+Oyunu başlatmadan görüntü, ses ve konfor.
+Saniyedeki kare
+Bu kurulumun ayarları kaydedilemedi.
+Eklentilerin genel durumu saklanamadı: plugins.ini'ye dokunulmadı.
+Yukarı-aşağıyı çevir
+Oyuncular
+Müzik kutusu ve notalar
+Hayvanlar ve makineler ne kadar uzağa dek hareket eder. Yakınsa oyun daha akıcı olur.
+Dünya ne kadar uzağa dek görünür. Yakınsa oyun daha akıcı olur.
+Görüntü her adımda oynar. Midenizi bulandırıyorsa kapatın.
+Eklentilerin genel durumu bozulmuştu: eklentilerinizi kontrol edip yeniden başlatın.
+Arka plan müziği.
+Plakların ve nota bloklarının müziği.
+Menülerin ve eşya çubuğunun boyutu.
+Bakışın dönme hızı.
+Hava durumunun sesi.
+Launcher seçer; bir shader reddedilirse Mesa'ya geçer.
+Karakter blokların üstüne kendiliğinden çıkar.
+Oyunun her saniye çizdiği en fazla kare sayısı.
+Tüm oyunun ses düzeyi.
+Tehlikeli yaratıkların sesleri.
+Barışçıl yaratıkların sesleri.
+Mağaraların ve yerlerin sesleri.
+Blok kırma ve koyma sesleri.
+Oyununuzun teknik verileri, tüm oyuncuların gördüğü uyumluluk düzeylerine katkı sağlar.
+Gökyüzündeki bulutlar.
+Konuşmalar ve sesler.
+Küçük efektler: duman, kıvılcım, sıçramalar.
+Bu kurulumun eklentileri hazır: uygulamayı kapatıp yeniden açın, sonra oyunu başlatın.
+Doku yumuşatma
+Parlaklık
+Yumuşak Işıklandırma
+En yüksek
+Mesa daha çok mod ve shader kabul eder ama çoğu zaman daha yavaş çalışır.
+En düşük
+En az
+Canavarlar
+Grafik motoru
+Bu kurulumun grafik motoru, belleği ve eklentileri.
+Müzik
+Oyun belleği
+Yalnızca bu kurulum için geçerli.
+Bizim motorumuz, en hızlısı. Oyun açılmazsa Otomatik'e dönün.
+Bulutlar
+Yaratık gölgeleri
+Parçacıklar
+Özel
+Yalnızca bu kurulum için GoldHEN eklentisi. Uygulama açılırken yüklenir.
+Eklentiler
+Yağmur ve fırtına
+Daha fazla bellek büyük mod paketlerine yardımcı olur. Fazlası oyunun açılmasını engelleyebilir: emin değilseniz Otomatik bırakın.
+Büyüdükçe çevrenizi daha geniş görürsünüz.
+Yukarı itmek aşağı baktırır.
+Hızlı
+Hızlı: oyun daha akıcıdır. Hoş: daha güzel görünür.
+Uzaktaki bloklar daha az titreşir.
+Azaltılmış
+Gelişmiş ayarlar
+Önerilen ayarlar
+Önerilen ayarlar geldi
+Oyun ayarları
+Sınırsız
+Otomatik Zıplama
+Ses
+Altyazılar
+Dikey eşitleme
+Menü boyutu
+Her şey otomatik
+Her şey yeniden otomatik
+Karakterlerin ve hayvanların altında küçük bir gölge.
+Sonraki oyundan itibaren geçerli. Oyun, kendi menülerinde değiştirdiklerinizi de saklar.
+Bakış hızı
+Konuşmalar
+Ana ses
+Sizin ve diğer oyuncuların sesleri.
+Karanlık yerleri aydınlatır.
+Duyulan sesleri ekrana yazar.
+Dönerken görüntünün ikiye bölünmesini önler.

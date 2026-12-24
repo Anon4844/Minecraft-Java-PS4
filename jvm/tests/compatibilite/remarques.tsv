@@ -1,5 +1,5 @@
-1.15.2	-	Contour lumineux des entités absent (shader entity_outline refusé), comme sur 1.14.4 et 1.15.2 Forge
-1.14.4	-	Contour lumineux des entités absent (shader entity_outline refusé)
-1.14.4	forge	Le tout premier lancement (installation de Forge) s'est arrêté une fois ; le suivant a réussi. Contour lumineux absent
-1.15.2	forge	Le tout premier lancement (installation de Forge) s'est arrêté une fois ; le suivant a réussi. Contour lumineux absent
+1.15.2	-	Contour lumineux des entités absent (shader entity_outline refusé), comme sur 1.14.4 et 1.15.2 Forge	3
+1.14.4	-	Contour lumineux des entités absent (shader entity_outline refusé)	3
+1.14.4	forge	Le tout premier lancement (installation de Forge) s'est arrêté une fois ; le suivant a réussi. Contour lumineux absent	3
+1.15.2	forge	Le tout premier lancement (installation de Forge) s'est arrêté une fois ; le suivant a réussi. Contour lumineux absent	3
 1.18.2	-	Première création de monde longue (environ 4 min après le lancement)

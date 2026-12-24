@@ -282,18 +282,33 @@ static void lireMcmod(Manifeste *m, char *texte, int fond) {
     jsonLiberer(j);
 }
 /* Les jars rangés dans META-INF (jar-in-jar) ne comptent que pour ce qu'ils apportent. */
-static void lireJar(Manifeste *m, char *data, long taille, int fond) {
+/* Le chargeur de l'instance (posé par modsVerifier) : un jar fait pour plusieurs n'est lu que pour celui-là. 0 : tous. */
+static int genresVoulus;
+static int genreDe(const char *nom) {
     static const struct { const char *nom; int genre; } fichiers[] = { { "fabric.mod.json", M_FABRIC }, { "quilt.mod.json", M_QUILT }, { "META-INF/mods.toml", M_FORGE }, { "META-INF/neoforge.mods.toml", M_NEO }, { "mcmod.info", M_MCMOD } };
+    int i;
+    for(i = 0; i < 5; i++) if(strcmp(nom, fichiers[i].nom) == 0) return fichiers[i].genre;
+    return 0;
+}
+static void lireJar(Manifeste *m, char *data, long taille, int fond) {
     char nom[400], *c;
     long t;
     Zip z, avant;
-    int i;
+    int presents = 0, garder;
     if(zipOuvrir(&z, data, taille) != 0) return;
+    avant = z;
+    while(zipSuivante(&z, nom, sizeof(nom), &c, &t, "") > 0) { presents |= genreDe(nom); free(c); }
+    z = avant;
+    /* NeoForge lit encore mods.toml quand le jar n'a pas le sien */
+    garder = genresVoulus;
+    if(garder == M_NEO && !(presents & M_NEO)) garder = M_FORGE;
+    if(!(presents & garder)) garder = presents;      /* rien pour ce chargeur : on lit tout, pour le dire */
+    if(fond == 0) m->genres |= presents;
     for(;;) {
-        int genre = 0, emboite;
+        int genre, emboite;
         avant = z;
         if(zipSuivante(&z, nom, sizeof(nom), &c, &t, "") <= 0) break;
-        for(i = 0; i < 5; i++) if(strcmp(nom, fichiers[i].nom) == 0) genre = fichiers[i].genre;
+        genre = genreDe(nom) & garder;
         emboite = fond < 2 && strncmp(nom, "META-INF/", 9) == 0 && finit(nom, ".jar");
         if(!genre && !emboite) continue;
         z = avant;
@@ -301,7 +316,6 @@ static void lireJar(Manifeste *m, char *data, long taille, int fond) {
         if(c == NULL) continue;
         if(emboite) lireJar(m, c, t, fond + 1);
         else {
-            if(fond == 0) m->genres |= genre;
             if(genre == M_FABRIC || genre == M_QUILT) lireFabric(m, c, genre == M_QUILT, fond);
             else if(genre == M_MCMOD) lireMcmod(m, c, fond);
             else lireToml(m, c, fond);
@@ -574,6 +588,7 @@ int modsVerifier(const char *id, Probleme *o, int max, int *horsLigne) {
     avance.erreur[0] = 0; etape("Vérification des mods");
     k.genres = strcmp(k.c, "forge") == 0 ? (comparer(k.mc, "1.13") < 0 ? M_MCMOD : M_FORGE) : strcmp(k.c, "neoforge") == 0 ? (comparer(k.mc, "1.20.5") < 0 ? M_FORGE : M_NEO)
              : strcmp(k.c, "quilt") == 0 ? M_FABRIC | M_QUILT : strcmp(k.c, "liteloader") == 0 ? 0 : M_FABRIC;
+    genresVoulus = k.genres;
     nb = presentsLire(id, CONTENU_MODS, &p, 1);
     d = versionsRelever(p, nb) != 0;
     if(horsLigne) *horsLigne = d;
@@ -712,4 +727,40 @@ const char *shadersAvis(int chargeur) {
     return chargeur == SHADERS_AUCUN ? _T("Aucun chargeur de shaders installé : il faut OptiFine, Iris ou Oculus.")
          : chargeur == SHADERS_OPTIFINE ? _T("OptiFine n'a pas été essayé sur PS4 : rien n'est garanti.")
          : _T("Iris et Oculus reposent sur Sodium ou Embeddium (OpenGL 4.5) : ils ne marcheront sans doute pas sur PS4.");
+}
+
+/* ---- ce que le rapport de compatibilité peut dire des fichiers actifs ----
+ * Appelée d'un fil de fond : elle ne touche à rien de partagé (ni le réseau, ni les listes gardées en mémoire). */
+int contenuReferences(const char *id, int quoi, char (*projet)[24], char (*version)[24], int max, int *hors) {
+    char d[600], f[900], *t, *l;
+    struct dirent *e;
+    DIR *dir;
+    int n = 0;
+    *hors = 0;
+    if(quoi < 0 || quoi >= CONTENU_NB || !nomSur(id)) return -1;
+    snprintf(d, sizeof(d), "%s/instances/%s/.minecraft/%s", racine, id, dossierDe[quoi]);
+    if((dir = opendir(d)) == NULL) return 0;
+    snprintf(f, sizeof(f), "%s/meta/versions.txt", racine);
+    t = lire(f);
+    while((e = readdir(dir)) != NULL) {
+        unsigned char h[20], b[16384];
+        char sha[41], p[24] = "", v[24] = "";
+        Sha1 s;
+        FILE *x;
+        int k;
+        if(!estContenu(quoi, e->d_name) || finit(e->d_name, ".disabled")) continue;
+        snprintf(f, sizeof(f), "%s/%s", d, e->d_name);
+        if((x = fopen(f, "rb")) == NULL) { *hors = 1; continue; }
+        sha1Debut(&s);
+        while((k = fread(b, 1, sizeof(b), x)) > 0) sha1Ajouter(&s, b, k);
+        fclose(x);
+        sha1Fin(&s, h); enHexa(h, sha);
+        /* une ligne de versions.txt : empreinte|projet|version|... */
+        for(l = t; l != NULL && strncmp(l, sha, 40) != 0; l = (l = strchr(l, '\n')) != NULL ? l + 1 : NULL) ;
+        if(l != NULL && sscanf(l + 40, "|%23[^|\n]|%23[^|\n]", p, v) == 2 && n < max) { strcpy(projet[n], p); strcpy(version[n++], v); }
+        else *hors = 1;
+    }
+    closedir(dir);
+    free(t);
+    return n;
 }

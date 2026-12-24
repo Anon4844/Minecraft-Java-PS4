@@ -16,6 +16,8 @@
 #include "compte.h"
 #include "https.h"
 #include "langues.h"
+#include "reglages.h"
+#include "partage.h"
 #include "texte.h"
 
 #define FILS 6
@@ -68,8 +70,13 @@ static int copier(const char *de, const char *vers) {
     fclose(a); ok &= fclose(d) == 0;
     return ok && rename(p, vers) == 0 ? 0 : erreur("ecriture impossible : %s", vers);
 }
-/* Un nom venu du réseau ne doit pas sortir de son dossier. */
-static int nomSur(const char *n) { return *n && *n != '/' && *n != '.' && strstr(n, "..") == NULL && strpbrk(n, "\\\r\n") == NULL; }
+/* Un nom venu du réseau ne doit pas sortir de son dossier. Un « .. » n'est refusé que s'il remonte d'un dossier : « AllMobHeads_V10.19hf..zip » est un nom normal. */
+static int nomSur(const char *n) {
+    const char *p;
+    if(!*n || *n == '/' || *n == '.' || strpbrk(n, "\\\r\n") != NULL) return 0;
+    for(p = n; (p = strstr(p, "/..")) != NULL; p += 3) if(p[3] == 0 || p[3] == '/') return 0;
+    return 1;
+}
 
 /* ---- téléchargements en parallèle ---- */
 typedef struct { char *url, *vers; char sha1[41]; long taille; } Tache;
@@ -236,7 +243,7 @@ int versionsMinecraft(Ligne *l, int max) {
     Json *j = meta("net.minecraft/index", 1), *v = jsonCle(j, "versions");
     int n = 0;
     for(v = v ? v->fils : NULL; v != NULL && n < max; v = v->suiv) {
-        if(strcmp(jsonTexte(v, "type"), "release") != 0 || (exige(v, "org.lwjgl", NULL) == NULL && comparer(jsonTexte(v, "version"), "26.1.2") > 0)) continue;     /* 26.2 et plus : pas encore essayées */
+        if(strcmp(jsonTexte(v, "type"), "release") != 0) continue;
         memset(&l[n], 0, sizeof(*l));
         snprintf(l[n].nom, sizeof(l[n].nom), "%s", jsonTexte(v, "version")); snprintf(l[n].id, sizeof(l[n].id), "%s", l[n].nom);
         l[n].extra = essayee(l[n].nom);
@@ -274,7 +281,6 @@ int versionsChargeur(const char *uid, const char *mc, Ligne *l, int max) {
     Json *j, *v;
     int n = 0;
     if(strcmp(uid, "org.quiltmc.quilt-loader") == 0 && !moderne(mc)) return 0;
-    if(strcmp(uid, "net.minecraftforge") == 0 && comparer(mc, "1.13") >= 0 && !moderne(mc)) return 0;       /* 1.13 : LWJGL 3.1, non pris en charge */
     if(strcmp(uid, FABRIC) == 0 && !moderne(mc)) {
         j = metaFabric(mc, NULL);
         for(v = j ? j->fils : NULL; v != NULL && n < max; v = v->suiv) {
@@ -485,20 +491,27 @@ static int bibliotheque(Json *j, Lib *l) {
     else snprintf(l->url, sizeof(l->url), "%s%s%s", *base ? base : "https://libraries.minecraft.net/", *base && base[strlen(base) - 1] != '/' ? "/" : "", l->chemin);
     return 0;
 }
-/* LWJGL, la manette et Twitch sont remplacés ou absents sur PS4 ; oshi et jna ont besoin de code natif. */
+/* LWJGL, la manette et Twitch sont remplacés ou absents sur PS4 ; oshi a besoin de code natif. JNA aussi : voir sansJna. */
 static int inutile(const char *cle) {
-    static const char *const non[] = { "org.lwjgl.lwjgl:lwjgl:", "org.lwjgl.lwjgl:lwjgl-platform:", "net.java.jinput:", "net.java.jutils:", "tv.twitch:", "oshi-project:", "net.java.dev.jna:", "jline:", NULL };
+    static const char *const non[] = { "org.lwjgl.lwjgl:lwjgl:", "org.lwjgl.lwjgl:lwjgl-platform:", "net.java.jinput:", "net.java.jutils:", "tv.twitch:", "oshi-project:", "jline:", NULL };
     int i;
     if(strstr(cle, ":natives-") != NULL) return 1;
     for(i = 0; non[i]; i++) if(strncmp(cle, non[i], strlen(non[i])) == 0) return 1;
     return 0;
+}
+/* Avec Java 8, les classes de JNA restent : des mods les emploient sans appel natif (com.sun.jna.Platform), et un appel
+ * natif échoue proprement (UnsatisfiedLinkError). Avec les autres Java, elles sont retirées, comme avant. */
+static void sansJna(Pack *p) {
+    int i, n = 0;
+    for(i = 0; i < p->nlib; i++) if(strncmp(p->lib[i].cle, "net.java.dev.jna:", 17) != 0) p->lib[n++] = p->lib[i];
+    p->nlib = n;
 }
 static int composant(Pack *p, const char *uid, const char *version) {
     char q[200], v2[64];
     Json *j, *r, *i;
     int k;
     for(k = 0; k < p->ncomp; k++) if(strcmp(p->uid[k], uid) == 0) return 0;
-    if(strcmp(uid, "org.lwjgl3") == 0 && (strncmp(version, "3.3.", 4) == 0 || strncmp(version, "3.4.", 4) == 0)) version = "3.2.2";      /* celle que nos liens natifs connaissent ; complétée par lwjgl3-glfw.jar */
+    if(strcmp(uid, "org.lwjgl3") == 0 && (strncmp(version, "3.1.", 4) == 0 || strncmp(version, "3.3.", 4) == 0 || strncmp(version, "3.4.", 4) == 0)) version = "3.2.2";      /* la seule pour laquelle nos liens natifs sont construits (3.1, Minecraft 1.13 : autres signatures) ; complétée par lwjgl3-glfw.jar */
     if(p->ncomp == 12) return erreur("trop de composants");
     if(!nomSur(uid) || !nomSur(version) || strchr(version, '/')) return erreur("composant refuse : %s", uid);
     for(k = 0; k < p->ncomp && strcmp(p->uid[k], "net.minecraft") != 0; k++) ;
@@ -615,11 +628,14 @@ int instancePreparer(const char *id, const char *joueur, char *args, int max) {
     int rc = -1, i, n, trois, forge13 = 0, coeur3, deux = 0;                        /* trois : LWJGL 3, Minecraft 1.13 et plus */
     if(p == NULL || j == NULL || !nomSur(id)) { free(p); jsonLiberer(j); return erreur("instance illisible : %s", id); }
     avance.arret = 0; avance.erreur[0] = 0; avance.faits = avance.total = 0; etape("Catalogue");
+    if(compteManque()) { erreur("Connectez une fois un compte Microsoft qui possède Minecraft Java pour jouer."); goto fin; }
     decrire(j, mc, uid, ver);
+    if(mcImpossible(mc)) { erreur("Minecraft %s demande des bibliothèques que ce launcher n'a pas encore : elle ne peut pas démarrer.", mc); goto fin; }
     p->java = 8;
     for(c = jsonCle(j, "components"), c = c ? c->fils : NULL; c != NULL; c = c->suiv)
         if(composant(p, jsonTexte(c, "uid"), jsonTexte(c, "version")) != 0) goto fin;
     for(i = 0; i < p->ncomp; i++) fondre(p, p->comp[i]);
+    if(p->java != 8) sansJna(p);
     if(!p->java) { erreur("Minecraft %s demande un Java plus recent que celui de la console", mc); goto fin; }
     if(p->client.url[0] == 0 || p->classe[0] == 0) { erreur("composants incomplets"); goto fin; }
     for(i = 0; i < p->nlib; i++) { snprintf(f, sizeof(f), "%s/libraries/%s", racine, p->lib[i].chemin); tache(p->lib[i].url, f, p->lib[i].sha1, p->lib[i].taille); }
@@ -656,8 +672,9 @@ int instancePreparer(const char *id, const char *joueur, char *args, int max) {
     for(i = 0; i < p->ncomp && strcmp(p->uid[i], "org.lwjgl3") != 0; i++) ;
     trois = i < p->ncomp;
     deux = duoPossible(mc, uid) && duoActif(id, uid);
-    /* depuis 1.21.2 la lumière est dessinée hors écran, ce que notre OpenGL ne fait pas encore : Mesa */
-    n = snprintf(o, sizeof(o), "-Dps4.java=%d\n%s-Duser.dir=%s\n-Xms64m\n-Xmx%dm\n-Dsun.nio.MaxDirectMemorySize=268435456\n", p->java, comparer(mc, "1.21.2") >= 0 ? "-Dps4.gl=mesa\n" : "", g, (p->java >= 17 && uid[0]) || deux ? 1536 : 1024);
+    char moteur[40];
+    int memoire = reglagesLignes(racine, id, mc, (p->java >= 17 && uid[0]) || deux ? 1536 : 1024, moteur, sizeof(moteur));      /* les choix du joueur, voir reglages.h */
+    n = snprintf(o, sizeof(o), "-Dps4.java=%d\n%s-Duser.dir=%s\n-Xms64m\n-Xmx%dm\n-Dsun.nio.MaxDirectMemorySize=268435456\n", p->java, moteur, g, memoire);
     { char code[8]; langueMinecraft("1.20", code, sizeof(code)); n += snprintf(o + n, sizeof(o) - n, "-Dps4.langue=%s\n", code); }    /* les annonces du côté Java (écran partagé) */
     for(i = 0; i < p->njvm; i++) n += snprintf(o + n, sizeof(o) - n, "%s\n", p->jvm[i]);
     for(i = 0; i < p->nannexe; i++) if(strcmp(p->annexe[i].cle, "net.minecraftforge:forge:installer") == 0 || strcmp(p->annexe[i].cle, "net.neoforged:forge:installer") == 0
@@ -675,7 +692,8 @@ int instancePreparer(const char *id, const char *joueur, char *args, int max) {
     n += snprintf(o + n, sizeof(o) - n, ":%s/libraries/%s\n%s%s\n", racine, p->client.chemin,
                   deux ? "ps4.Duo\n" : strcmp(mc, "1.8.9") == 0 && uid[0] == 0 ? "ps4.Depart\n" : "", p->classe);
     identifiant(joueur, joueurId); snprintf(jeton, sizeof(jeton), "0");
-    if((enligne = comptePourJeu(compte, joueurId, jeton, sizeof(jeton))) >= 0) joueur = compte; else identifiant(joueur, joueurId);
+    if(profilActif(compte)) { joueur = compte; identifiant(joueur, joueurId); enligne = -1; }      /* profil hors ligne : aucun réseau */
+    else if((enligne = comptePourJeu(compte, joueurId, jeton, sizeof(jeton))) >= 0) joueur = compte; else identifiant(joueur, joueurId);
     remplacer(p->jeu, sizeof(p->jeu), "${auth_player_name}", joueur); remplacer(p->jeu, sizeof(p->jeu), "${version_name}", mc);
     remplacer(p->jeu, sizeof(p->jeu), "${assets_index_name}", jsonTexte(p->index, "id"));
     remplacer(p->jeu, sizeof(p->jeu), "${auth_uuid}", joueurId);
@@ -1053,34 +1071,41 @@ static int hotePermis(const char *u) {      /* liste du format mrpack */
     for(i = 0; i < 4; i++) if(strncmp(u, h[i], strlen(h[i])) == 0) return 1;
     return 0;
 }
-/* Versions des modpacks proposés ; les plus proches de celles jouées sur console comprises (1.19.2, 1.21 à 1.21.11...). */
+/* Versions préférées quand un modpack en a plusieurs, les plus proches de celles jouées sur console ; sinon la dernière qu'il propose,
+ * jamais testée peut-être : rien n'est refusé d'avance (packPermis). */
 static const char *const versionsPacks[] = { "1.7.10", "1.8.9", "1.12.2", "1.16.5", "1.17.1", "1.18.2", "1.19.2", "1.19.4", "1.20.1", "1.20.4", "1.20.6", "1.21.1", "1.21.4", "1.21.5", "1.21.8", "1.21.10", "1.21.11" };
 #define NB_PACKS ((int)(sizeof(versionsPacks) / sizeof(*versionsPacks)))
-static int packPermis(const char *mc) { int i; for(i = 0; i < NB_PACKS; i++) if(strcmp(versionsPacks[i], mc) == 0) return 1; return 0; }
-static void listePacks(char *o, int max, const char *avant) {      /* "a","b"... pour les filtres de Modrinth */
-    int i, n = 0;
-    for(i = 0; i < NB_PACKS; i++) n += snprintf(o + n, max - n, "%s\"%s%s\"", i ? "," : "", avant, versionsPacks[i]);
+static int packPermis(const char *mc) { return *mc >= '1' && *mc <= '9' && strspn(mc, "0123456789.") == strlen(mc) && comparer(mc, "1.7") >= 0; }      /* pas les préversions */
+static Json *choisirPack(Json *j);
+/* Les versions d'un modpack chez Modrinth : d'abord parmi les préférées, sinon toutes. */
+static Json *packVersions(const char *projet) {
+    char l[400] = "[", e[1200], u[1500];
+    int i, n = 1;
+    Json *j;
+    for(i = 0; i < NB_PACKS; i++) n += snprintf(l + n, sizeof(l) - n, "%s\"%s\"", i ? "," : "", versionsPacks[i]);
+    snprintf(l + n, sizeof(l) - n, "]"); encoder(l, e, sizeof(e));
+    snprintf(u, sizeof(u), "https://api.modrinth.com/v2/project/%s/version?include_changelog=false&game_versions=%s", projet, e);
+    if((j = jsonLire(texteWeb(u))) == NULL || j->type != '[' || j->fils != NULL) return j;
+    jsonLiberer(j); snprintf(u, sizeof(u), "https://api.modrinth.com/v2/project/%s/version?include_changelog=false", projet);
+    return jsonLire(texteWeb(u));
 }
 int packsChercher(const char *texte, int tri, const char *categorie, int debut, Ligne *l, int max) {
-    char v[700], k[80], facettes[1100];
-    listePacks(v, sizeof(v), "versions:");
+    char k[80], facettes[500];
     facetteCategorie(k, sizeof(k), categorie);
-    snprintf(facettes, sizeof(facettes), "[[%s],[\"project_type:modpack\"],[\"categories:forge\",\"categories:legacy-fabric\",\"categories:fabric\",\"categories:neoforge\",\"categories:quilt\"]%s]", v, k);
+    snprintf(facettes, sizeof(facettes), "[[\"project_type:modpack\"],[\"categories:forge\",\"categories:legacy-fabric\",\"categories:fabric\",\"categories:neoforge\",\"categories:quilt\"]%s]", k);
     return resultats(texte, facettes, tri, debut, l, max);
 }
 int packInstaller(const char *projet, const char *titre, char *id, int max) {
-    char u[2000], f[1600], nom[400], mc[32], uid[64] = "", ver[64] = "", *t = NULL, *c;
+    char f[1600], nom[400], mc[32], uid[64] = "", ver[64] = "", vid[24], *t = NULL, *c;
     Json *j = NULL, *k, *v, *x = NULL;
     Zip z;
     long n;
-    int rc = -1, r;
+    int rc = -1, r, creee = 0;
     avance.arret = 0; avance.erreur[0] = 0; etape("Recherche du modpack");
     if(strlen(projet) > 31 || !nomSur(projet) || strchr(projet, '/')) return erreur("modpack refuse");
-    nom[0] = '['; listePacks(nom + 1, sizeof(nom) - 2, ""); strcat(nom, "]"); encoder(nom, f, sizeof(f));
-    snprintf(u, sizeof(u), "https://api.modrinth.com/v2/project/%s/version?game_versions=%s", projet, f);
-    if((j = jsonLire(texteWeb(u))) == NULL) return -1;
-    for(v = j->fils; v != NULL && v->suiv != NULL && strcmp(jsonTexte(v, "version_type"), "release") != 0; v = v->suiv) ;
-    if(v == NULL || strcmp(jsonTexte(v, "version_type"), "release") != 0) v = j->fils;
+    if((j = packVersions(projet)) == NULL) return -1;
+    v = choisirPack(j);
+    snprintf(vid, sizeof(vid), "%s", jsonTexte(v, "id"));
     for(k = jsonCle(v, "files"), k = k ? k->fils : NULL; k != NULL && strstr(jsonTexte(k, "filename"), ".mrpack") == NULL; k = k->suiv) ;
     if(k == NULL) { erreur("ce modpack n'a pas de fichier pour nos versions"); goto fin; }
     snprintf(f, sizeof(f), "%s/meta/modpack.mrpack", racine); unlink(f);
@@ -1098,6 +1123,7 @@ int packInstaller(const char *projet, const char *titre, char *id, int max) {
     else if(k != NULL) for(v = k->fils; v != NULL; v = v->suiv) if(v->cle && strcmp(v->cle, "minecraft") != 0) { erreur("chargeur non pris en charge : %s", v->cle); goto fin; }
     if(!packPermis(mc)) { erreur("ce modpack demande Minecraft %s", mc); goto fin; }
     if(instanceCreer(titre, mc, uid, ver, id, max) != 0) goto fin;
+    creee = 1;
     for(k = jsonCle(x, "files"), k = k ? k->fils : NULL; k != NULL; k = k->suiv) {
         const char *chemin = jsonTexte(k, "path");
         Json *d = jsonCle(k, "downloads");
@@ -1111,15 +1137,19 @@ int packInstaller(const char *projet, const char *titre, char *id, int max) {
     etape("Reglages du modpack"); zipOuvrir(&z, t, z.n);
     while((r = zipSuivante(&z, nom, sizeof(nom), &c, &n, NULL)) > 0) {
         const char *p = strncmp(nom, "overrides/", 10) == 0 ? nom + 10 : strncmp(nom, "client-overrides/", 17) == 0 ? nom + 17 : NULL;
-        if(c != NULL && p != NULL && *p && strstr(p, "..") == NULL && *p != '/' && strpbrk(p, "\\\r\n") == NULL) { snprintf(f, sizeof(f), "%s/instances/%s/.minecraft/%s", racine, id, p); if(ecrireBrut(f, c, n) != 0) r = -2; }
+        if(c != NULL && p != NULL && (nomSur(p) || (*p == '.' && p[1] != '.' && nomSur(p + 1)))) { snprintf(f, sizeof(f), "%s/instances/%s/.minecraft/%s", racine, id, p); if(ecrireBrut(f, c, n) != 0) r = -2; }
         free(c);
         if(r < 0) break;
     }
     if(r == -1) erreur("modpack abime");
-    else if(r == 0) langueJeu(id, mc);
+    else if(r == 0) { langueJeu(id, mc); partageNoterPack(racine, id, projet, vid); }
     rc = r;
 fin:
     while(ntaches > 0) { ntaches--; free(taches[ntaches].url); free(taches[ntaches].vers); }
+    if(rc != 0 && creee) {      /* sans tous ses mods elle ne marcherait pas, et un nouvel essai en crée une autre */
+        char e[sizeof(avance.erreur)];
+        memcpy(e, avance.erreur, sizeof(e)); instanceSupprimer(id); memcpy(avance.erreur, e, sizeof(e)); id[0] = 0;
+    }
     free(t); jsonLiberer(j); jsonLiberer(x);
     return rc;
 }
@@ -1181,6 +1211,17 @@ static void alerte(Fiche *f, Json *deps) {
     else snprintf(f->alerte, sizeof(f->alerte), _T("%s %s, qui demande OpenGL 4.5 : problème connu sur PS4."), f->pack ? _T("Contient") : _T("Demande"), qui);
 }
 /* La version la plus récente, stable si possible. */
+/* Modpack : la dernière version stable dont un Minecraft peut démarrer ici ; à défaut, la dernière tout court. */
+static Json *choisirPack(Json *j) {
+    Json *v, *g, *repli = NULL;
+    for(v = j && j->type == '[' ? j->fils : NULL; v != NULL; v = v->suiv) {
+        for(g = jsonCle(v, "game_versions"), g = g ? g->fils : NULL; g != NULL && (g->txt == NULL || mcImpossible(g->txt)); g = g->suiv) ;
+        if(g == NULL) continue;
+        if(strcmp(jsonTexte(v, "version_type"), "release") == 0) return v;
+        if(repli == NULL) repli = v;
+    }
+    return repli != NULL ? repli : j && j->type == '[' ? j->fils : NULL;
+}
 static Json *choisirVersion(Json *j) {
     Json *v;
     for(v = j && j->type == '[' ? j->fils : NULL; v != NULL && strcmp(jsonTexte(v, "version_type"), "release") != 0; v = v->suiv) ;
@@ -1238,17 +1279,19 @@ static int ficheDe(const char *instance, int quoi, const char *projet, const cha
     if(instance != NULL) {
         snprintf(a, sizeof(a), "[%s]", chargeursDe(quoi, c)); encoder(a, e, sizeof(e));
         snprintf(u, sizeof(u), "https://api.modrinth.com/v2/project/%s/version?include_changelog=false&game_versions=%%5B%%22%s%%22%%5D&loaders=%s", f->projet, mc, e);
-    } else {
-        a[0] = '['; listePacks(a + 1, sizeof(a) - 2, ""); strcat(a, "]"); encoder(a, e, sizeof(e));
-        snprintf(u, sizeof(u), "https://api.modrinth.com/v2/project/%s/version?include_changelog=false&game_versions=%s", f->projet, e);
     }
-    if((vs = jsonLire(texteWeb(u))) == NULL) f->compatible = -1;
-    if((v = choisirVersion(vs)) != NULL) {
+    if((vs = instance != NULL ? jsonLire(texteWeb(u)) : packVersions(f->projet)) == NULL) f->compatible = -1;
+    if((v = f->pack ? choisirPack(vs) : choisirVersion(vs)) != NULL) {
         f->compatible = 1;
         snprintf(f->version, sizeof(f->version), "%s", jsonTexte(v, "version_number")); dateDe(f->date, jsonTexte(v, "date_published"));
         for(k = jsonCle(v, "files"), k = k ? k->fils : NULL, d = k; k != NULL; k = k->suiv) if(jsonTexte(k, "primary")[0] == 't') { d = k; break; }
         if(d != NULL) { snprintf(f->fichier, sizeof(f->fichier), "%s", jsonTexte(d, "filename")); f->taille = atol(jsonTexte(d, "size")); }
         texteNettoyer(f->version); texteNettoyer(f->fichier);
+        snprintf(f->vid, sizeof(f->vid), "%s", jsonTexte(v, "id"));
+        for(k = jsonCle(v, "game_versions"), k = k ? k->fils : NULL; k != NULL && (k->txt == NULL || (f->pack && mcImpossible(k->txt))); k = k->suiv) ;
+        if(k != NULL) snprintf(f->vmc, sizeof(f->vmc), "%s", k->txt);
+        for(k = jsonCle(v, "loaders"), k = k ? k->fils : NULL; k != NULL && (k->txt == NULL || !nomChargeur(k->txt)); k = k->suiv) ;
+        if(k != NULL) snprintf(f->vch, sizeof(f->vch), "%s", k->txt);
         if(!f->pack && quoi == CONTENU_MODS) for(d = jsonCle(v, "dependencies"), d = d ? d->fils : NULL; d != NULL && f->ndeps < DEPS_MAX; d = d->suiv)
             if(strcmp(jsonTexte(d, "dependency_type"), "required") == 0 && identifiantSur(jsonTexte(d, "project_id"))) snprintf(ids[f->ndeps++], 24, "%s", jsonTexte(d, "project_id"));
         if(quoi == CONTENU_MODS) alerte(f, jsonCle(v, "dependencies"));

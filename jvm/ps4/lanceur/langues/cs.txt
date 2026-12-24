@@ -75,10 +75,6 @@ Možnosti
 Vytvořit
 Zobrazit
 Netestováno
-Nefunguje
-Průměrná
-Dobrá
-Výborná
 %s, %d FPS
 Zkopírujte jeho PKG do /data/pkg nebo na USB disk.
 Nainstalujte ho přes Package Installer v GoldHEN.
@@ -106,7 +102,7 @@ Instalovat automaticky
 Není co zobrazit.
 Vydáno %s
 Kompatibilita změřená na PS4, bez přidaných modů:
-Na PS4 zatím nezkoušeno: nemusí se spustit.
+Na PS4 nezkoušeno: může fungovat.
 Nejčastější pro mody verzí 1.7 až 1.20.1.
 Nástupce Forge, běžný od 1.20.2.
 Lehký loader, běžný od 1.14.
@@ -131,8 +127,8 @@ Podrobnosti
 Galerie (%d)
 Galerie
 Kompatibilita s PS4
-Modpack netestován
-Mod netestován
+Modpack netestován, může fungovat
+Mod netestován, může fungovat
 Jen hra: %s
 Nabízená verze
 Pro vaši instanci
@@ -350,9 +346,6 @@ Duplicita s %s: nechte jen jeden.
 OptiFine nebyl na PS4 vyzkoušen: bez záruky.
 Iris a Oculus vyžadují Sodium nebo Embeddium (OpenGL 4.5): na PS4 asi nepoběží.
 nedostatek paměti
-Kompatibilita: výborná
-Kompatibilita: dobrá
-Kompatibilita: průměrná
 Kompatibilita: neotestováno
 Hlášení se nepodařilo sdílet.
 Hlášení zkopírováno na USB disk.
@@ -384,7 +377,6 @@ Na telefonu nebo počítači otevřete tuto adresu a zadejte kód:
 Ještě %d min
 Hráč 1 se může pod tímto jménem připojit na online servery.
 Připojování...
-Pro hraní online připojte svůj účet. Sólo hra a dělená obrazovka fungují bez účtu.
 Heslo se na konzoli nikdy nezadává.
 Tento účet ještě nemá profil Xbox. Vytvořte ho na xbox.com a zkuste to znovu.
 Xbox není v zemi tohoto účtu dostupný.
@@ -414,3 +406,157 @@ Zobrazit hlášení
 Zveřejnit toto hlášení?
 Přečte si ho každý, kdo má odkaz. Účty, adresy a hesla se odstraní, názvy modů a instancí ne.
 Zveřejnit
+Netestováno, může fungovat
+Minecraft %s vyžaduje knihovny, které tento launcher zatím nemá: nelze ho spustit.
+Sdílení kompatibility
+Zapnuto
+Vypnuto
+Po hraní nabídne nenápadný řádek na stránce instance sdílení technických údajů, které doplňují úrovně kompatibility.
+Pomoci ostatním hráčům?
+Je potřeba účet GitHub a jeho jméno bude veřejné vedle výsledku.
+QR kód otevře v telefonu veřejný formulář s řádkem níže a s ničím jiným.
+Žádná přezdívka, účet Minecraft, adresa, název konzole ani světa, žádný protokol. Ručně přidané mody se nejmenují.
+Uvádí: verzi launcheru, Minecraftu a známých modů, grafický engine, počet pluginů (a GnmScale), model PS4, plynulost, dobu hraní, pád a vaše hodnocení.
+Nic se neodešle, dokud to nepotvrdíte v telefonu.
+Pomozte: sdílejte technické údaje o své hře, doplňují informace o kompatibilitě (účet GitHub)
+Podrobnosti
+Vaše hodnocení
+neuvedeno
+Změněná nastavení
+Ano
+Ne
+Děkujeme za ostatní hráče!
+Tento výsledek se nebude sdílet.
+Hodnocení
+Nesdílet
+Odesláno
+Změřeno na jiné verzi
+Změřeno námi na PS4
+Komunita
+Vysoká důvěryhodnost
+Střední důvěryhodnost
+Nízká důvěryhodnost
+Rozbité
+Bronz
+Stříbro
+Zlato
+Platina
+Kompatibilita: Rozbité
+Kompatibilita: Bronz
+Kompatibilita: Stříbro
+Kompatibilita: Zlato
+Kompatibilita: Platina
+Chcete-li hrát, jednou připojte účet Microsoft, který vlastní Minecraft Java.
+Jméno odmítnuto: nejvýše 16 znaků, písmena, číslice a _.
+Toto jméno už je obsazené.
+Nejvýše osm profilů: jeden odeberte.
+Profil přidán
+Profil odebrán
+Přidat offline profil
+Jiné jméno hráče pro hru jednoho hráče bez sítě.
+Odebere účet z konzole.
+Offline profil: hra jednoho hráče pod tímto jménem, bez sítě.
+Hraje se pod tímto jménem.
+Jméno offline profilu
+Velká písmena
+Profily
+Odhlásit se?
+Offline profily budou z konzole smazány. Světy zůstanou.
+Profil bude odebrán; světy zůstanou.
+Tento účet má na Xboxu zákaz.
+Příliš mnoho pokusů. Počkejte několik minut a zkuste to znovu.
+%d MB
+Změkčuje stíny v rozích.
+Okolí
+Zvířata
+Na této konzoli není žádný plugin GoldHEN.
+Houpání při chůzi
+Bloky
+Tento plugin je v [default]: načítají ho všechny aplikace, launcher na něj nesahá.
+Tento plugin není nainstalován.
+Zorné pole
+GoldHEN ho načítá pro všechny aplikace: nastavte to v GoldHEN.
+Pohodlí
+Dohlednost
+Dosah simulace
+Pěkná
+Skvostná
+Grafika
+Obraz, zvuk a pohodlí bez spouštění hry.
+Snímky za sekundu
+Nastavení této instance se nepodařilo uložit.
+Celkový stav pluginů se nepodařilo uchovat: plugins.ini nezměněn.
+Obrátit nahoru a dolů
+Hráči
+Jukeboxy a hudební bloky
+Jak daleko se hýbou zvířata a stroje. Čím blíž, tím je hra plynulejší.
+Jak daleko je vidět svět. Čím blíž, tím je hra plynulejší.
+Obraz se pohupuje při každém kroku. Vypněte, pokud je vám z toho špatně.
+Celkový stav pluginů byl poškozený: zkontrolujte pluginy a spusťte znovu.
+Hudba na pozadí.
+Hudba z desek a hudebních bloků.
+Velikost nabídek a lišty předmětů.
+Rychlost otáčení pohledu.
+Zvuky počasí.
+Launcher vybere sám a přejde na Mesa, když je shader odmítnut.
+Postava vystupuje na bloky sama.
+Nejvyšší počet snímků, které hra vykreslí za sekundu.
+Hlasitost celé hry.
+Zvuky nebezpečných tvorů.
+Zvuky mírumilovných tvorů.
+Zvuky jeskyní a míst.
+Zvuky při ničení a pokládání bloků.
+Technické údaje o vaší hře doplňují úrovně kompatibility, které vidí všichni hráči.
+Mraky na obloze.
+Řeč a hlasy.
+Drobné efekty: kouř, jiskry, šplouchání.
+Pluginy této instance jsou připraveny: zavřete aplikaci, znovu ji otevřete a spusťte hru.
+Vyhlazování textur
+Jas
+Vyhlazené stíny
+Maximální
+Mesa zvládá víc modů a shaderů, ale často běží pomaleji.
+Minimální
+Minimální
+Příšery
+Grafický engine
+Grafický engine, paměť a pluginy této instance.
+Hudba
+Paměť pro hru
+Platí jen pro tuto instanci.
+Náš engine, nejrychlejší. Když se hra nechce spustit, vraťte se na Automaticky.
+Mraky
+Stíny tvorů
+Částice
+Vlastní
+Plugin GoldHEN jen pro tuto instanci. Načte se při otevření aplikace.
+Pluginy
+Déšť a bouřka
+Více paměti pomáhá velkým modpackům. Příliš mnoho může zabránit spuštění hry: když si nejste jistí, nechte Automaticky.
+Čím víc, tím šíře vidíte kolem sebe.
+Pohyb nahoru namíří pohled dolů.
+Rychlá
+Rychlá: hra je plynulejší. Pěkná: je hezčí.
+Vzdálené bloky méně blikají.
+Snížené
+Pokročilá nastavení
+Doporučená nastavení
+Doporučená obnovena
+Nastavení hry
+Bez omezení
+Automatické skákání
+Zvuk
+Titulky
+Vertikální synchronizace
+Velikost nabídek
+Vše automaticky
+Vše je opět automaticky
+Malý stín pod postavami a zvířaty.
+Platí od příští hry. Hra si pamatuje i to, co změníte v jejích nabídkách.
+Rychlost rozhlížení
+Hlasy
+Celková hlasitost
+Vaše zvuky a zvuky ostatních hráčů.
+Zesvětluje tmavá místa.
+Vypisuje na obrazovku, jaké zvuky jsou slyšet.
+Brání trhání obrazu při otáčení.

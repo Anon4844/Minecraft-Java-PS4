@@ -75,10 +75,6 @@ Optionen
 Erstellen
 Ansehen
 Ungetestet
-Läuft nicht
-Mäßig
-Gut
-Sehr gut
 %s, %d FPS
 Kopiere das PKG nach /data/pkg oder auf einen USB-Stick.
 Installiere es mit dem Package Installer von GoldHEN.
@@ -106,7 +102,7 @@ Automatisch installieren
 Hier gibt es nichts.
 Erschienen am %s
 Auf PS4 gemessene Kompatibilität, ohne Mods:
-Noch nicht auf PS4 getestet: startet vielleicht nicht.
+Nicht auf PS4 getestet: läuft vielleicht.
 Am weitesten verbreitet für Mods der Versionen 1.7 bis 1.20.1.
 Nachfolger von Forge, üblich ab 1.20.2.
 Schlanker Loader, üblich ab 1.14.
@@ -131,8 +127,8 @@ Details
 Galerie (%d)
 Galerie
 PS4-Kompatibilität
-Modpack ungetestet
-Mod ungetestet
+Modpack ungetestet, läuft vielleicht
+Mod ungetestet, läuft vielleicht
 Spiel allein: %s
 Angebotene Version
 Für deine Instanz
@@ -350,9 +346,6 @@ Kein Shader-Loader installiert: Du brauchst OptiFine, Iris oder Oculus.
 OptiFine wurde auf der PS4 nicht getestet: keine Garantie.
 Iris und Oculus brauchen Sodium oder Embeddium (OpenGL 4.5): Auf der PS4 laufen sie wohl nicht.
 nicht genug Speicher
-Kompatibilität: sehr gut
-Kompatibilität: gut
-Kompatibilität: mäßig
 Kompatibilität: ungetestet
 Der Bericht konnte nicht geteilt werden.
 Bericht auf den USB-Stick kopiert.
@@ -384,7 +377,6 @@ Alles liegt auf der Festplatte der Konsole. Aufräumen rührt weder Welten noch 
 Noch %d Min.
 Spieler 1 kann unter diesem Namen Online-Servern beitreten.
 Verbinden...
-Melde dein Konto an, um online zu spielen. Einzelspieler und geteilter Bildschirm gehen ohne Konto.
 Dein Passwort wird nie auf der Konsole eingegeben.
 Dieses Konto hat noch kein Xbox-Profil. Erstelle es auf xbox.com und versuche es erneut.
 Xbox ist im Land dieses Kontos nicht verfügbar.
@@ -414,3 +406,157 @@ Bericht ansehen
 Diesen Bericht veröffentlichen?
 Jeder mit dem Link kann ihn lesen. Konten, Adressen und Passwörter werden entfernt, Namen von Mods und Instanzen nicht.
 Veröffentlichen
+Ungetestet, läuft vielleicht
+Minecraft %s braucht Bibliotheken, die dieser Launcher noch nicht hat: Es kann nicht starten.
+Kompatibilität teilen
+Ein
+Aus
+Nach dem Spielen bietet eine dezente Zeile auf der Instanzseite an, die technischen Daten für die Kompatibilitätsstufen zu teilen.
+Anderen Spielern helfen?
+Du brauchst ein GitHub-Konto, und sein Name steht öffentlich neben dem Ergebnis.
+Der QR-Code öffnet auf deinem Handy ein öffentliches Formular mit der Zeile unten, sonst nichts.
+Kein Spitzname, Minecraft-Konto, keine Adresse, kein Konsolen- oder Weltname, kein Protokoll. Von Hand hinzugefügte Mods werden nicht genannt.
+Sie enthält: Version von Launcher, Minecraft und bekannten Mods, Grafik-Engine, Anzahl Plugins (und GnmScale), PS4-Modell, Flüssigkeit, Dauer, Absturz und deine Bewertung.
+Nichts wird gesendet, bevor du es auf dem Handy bestätigst.
+Hilf mit: Teile die technischen Daten deiner Sitzung, sie fließen in die Kompatibilität ein (GitHub-Konto)
+Details
+Deine Bewertung
+keine
+Einstellungen geändert
+Ja
+Nein
+Danke im Namen der anderen Spieler!
+Dieses Ergebnis wird nicht geteilt.
+Bewertung
+Nicht teilen
+Gesendet
+Auf einer anderen Version gemessen
+Von uns auf PS4 gemessen
+Community
+Hohes Vertrauen
+Mittleres Vertrauen
+Geringes Vertrauen
+Kaputt
+Bronze
+Silber
+Gold
+Platin
+Kompatibilität: Kaputt
+Kompatibilität: Bronze
+Kompatibilität: Silber
+Kompatibilität: Gold
+Kompatibilität: Platin
+Melde dich einmal mit einem Microsoft-Konto an, das Minecraft Java besitzt, um zu spielen.
+Name abgelehnt: höchstens 16 Zeichen, Buchstaben, Ziffern und _.
+Dieser Name ist schon vergeben.
+Höchstens acht Profile: entferne eines.
+Profil hinzugefügt
+Profil entfernt
+Offline-Profil hinzufügen
+Ein weiterer Spielername für den Einzelspieler ohne Netz.
+Entfernt das Konto von der Konsole.
+Offline-Profil: Einzelspieler unter diesem Namen, ohne Netz.
+Gespielt wird unter diesem Namen.
+Name des Offline-Profils
+Großbuchstaben
+Profile
+Abmelden?
+Die Offline-Profile werden von der Konsole gelöscht. Die Welten bleiben.
+Das Profil wird entfernt; die Welten bleiben.
+Dieses Konto ist bei Xbox gesperrt.
+Zu viele Versuche. Warte ein paar Minuten und versuche es erneut.
+%d MB
+Macht die Schatten in den Ecken weicher.
+Umgebung
+Tiere
+Kein GoldHEN-Plugin auf dieser Konsole.
+Gehbewegung
+Blöcke
+Dieses Plugin steht in [default]: Alle Anwendungen laden es, der Launcher lässt es unberührt.
+Dieses Plugin ist nicht installiert.
+Sichtfeld
+Von GoldHEN für alle Anwendungen geladen: in GoldHEN einstellen.
+Komfort
+Sichtweite
+Simulationsweite
+Schön
+Fabelhaft
+Grafik
+Bild, Ton und Komfort, ohne das Spiel zu starten.
+Bilder pro Sekunde
+Die Einstellungen dieser Instanz können nicht gespeichert werden.
+Der allgemeine Stand der Plugins kann nicht gesichert werden: plugins.ini nicht angerührt.
+Oben und unten umkehren
+Spieler
+Plattenspieler und Notenblöcke
+Wie weit sich Tiere und Maschinen noch bewegen. Weniger weit läuft flüssiger.
+Wie weit man die Welt sieht. Weniger weit läuft flüssiger.
+Das Bild wackelt bei jedem Schritt. Schalte das aus, wenn dir davon übel wird.
+Der allgemeine Stand der Plugins war beschädigt: Prüfe deine Plugins und starte dann neu.
+Die Hintergrundmusik.
+Die Musik von Schallplatten und Notenblöcken.
+Die Größe der Menüs und der Schnellleiste.
+Wie schnell sich die Ansicht dreht.
+Die Geräusche des Wetters.
+Der Launcher wählt und wechselt zu Mesa, wenn ein Shader abgelehnt wird.
+Die Figur steigt von selbst auf Blöcke.
+So viele Bilder zeichnet das Spiel höchstens pro Sekunde.
+Die Lautstärke des ganzen Spiels.
+Die Geräusche gefährlicher Kreaturen.
+Die Geräusche friedlicher Kreaturen.
+Die Geräusche von Höhlen und Orten.
+Die Geräusche beim Abbauen oder Setzen von Blöcken.
+Die technischen Daten deiner Sitzung fließen in die Kompatibilitätsstufen ein, die alle Spieler sehen.
+Die Wolken am Himmel.
+Gesprochenes und Stimmen.
+Die kleinen Effekte: Rauch, Funken, Spritzer.
+Die Plugins dieser Instanz sind bereit: Schließe die Anwendung, öffne sie erneut und starte dann das Spiel.
+Texturglättung
+Helligkeit
+Weiche Beleuchtung
+Maximal
+Mesa verträgt mehr Mods und Shader, läuft aber oft langsamer.
+Minimal
+Minimal
+Monster
+Grafik-Engine
+Grafik-Engine, Speicher und Plugins dieser Instanz.
+Musik
+Speicher für das Spiel
+Gilt nur für diese Instanz.
+Unsere Engine, die schnellste. Startet das Spiel nicht, wechsle zurück zu Automatik.
+Wolken
+Schatten der Kreaturen
+Partikel
+Benutzerdefiniert
+GoldHEN-Plugin, nur für diese Instanz. Es wird beim Öffnen der Anwendung geladen.
+Plugins
+Regen und Gewitter
+Mehr Speicher hilft großen Modpacks. Zu viel kann den Spielstart verhindern: Im Zweifel lass Automatik.
+Größer zeigt mehr von deiner Umgebung.
+Nach oben drücken lässt dich nach unten schauen.
+Schnell
+Schnell: Das Spiel läuft flüssiger. Schön: Es sieht besser aus.
+Ferne Blöcke flimmern weniger.
+Weniger
+Erweiterte Einstellungen
+Empfohlene Einstellungen
+Empfohlenes übernommen
+Spieleinstellungen
+Unbegrenzt
+Automatisch springen
+Ton
+Untertitel
+Vertikale Synchronisation
+Menügröße
+Alles automatisch
+Alles ist wieder automatisch
+Ein kleiner Schatten unter Figuren und Tieren.
+Gilt beim nächsten Spielen. Das Spiel behält auch, was du in seinen eigenen Menüs änderst.
+Blickgeschwindigkeit
+Stimmen
+Gesamtlautstärke
+Deine Geräusche und die anderer Spieler.
+Hellt dunkle Stellen auf.
+Schreibt die hörbaren Geräusche auf den Bildschirm.
+Verhindert, dass das Bild beim Drehen zerreißt.
