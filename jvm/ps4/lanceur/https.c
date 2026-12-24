@@ -21,7 +21,7 @@
 #else
 typedef WOLFSSL Tls;
 #endif
-struct Connexion { int (*permis)(const char *url); char hote[128]; int fd; Tls *ssl; char buf[16384]; int n, p; };
+struct Connexion { int (*permis)(const char *url); char hote[128]; int fd; Tls *ssl; char buf[16384]; int n, p; long depuis; int code; char ehote[128], *entete; };
 #ifndef PUBLIC
 static WOLFSSL_CTX *ctx;
 #endif
@@ -53,7 +53,16 @@ static void raccrocher(Connexion *c) {
     c->hote[0] = 0; c->n = c->p = 0;
 }
 Connexion *httpsOuvrir(void) { Connexion *c = calloc(1, sizeof(*c)); if(c != NULL) c->fd = -1; return c; }
-void httpsFermer(Connexion *c) { if(c != NULL) { raccrocher(c); free(c); } }
+void httpsFermer(Connexion *c) { if(c != NULL) { raccrocher(c); free(c->entete); free(c); } }
+void httpsDepuis(Connexion *c, long octet) { c->depuis = octet; }
+int httpsCode(Connexion *c) { return c->code; }
+int httpsEntete(Connexion *c, const char *hote, const char *ligne) {
+    free(c->entete); c->entete = NULL;
+    if(ligne == NULL) return 0;
+    if(strpbrk(ligne, "\r\n") != NULL || (c->entete = strdup(ligne)) == NULL) return -1;       /* une seule ligne : rien à glisser derrière */
+    snprintf(c->ehote, sizeof(c->ehote), "%s", hote);
+    return 0;
+}
 void httpsFiltre(Connexion *c, int (*permis)(const char *url)) { c->permis = permis; }
 
 static int appeler(Connexion *c, const char *hote) {
@@ -130,7 +139,8 @@ static int corpsRecu(Connexion *c, long n, Recevoir f, void *qui) {        /* n 
     return 0;
 }
 static int unTour(Connexion *c, const char *url, const char *type, const char *corps, Recevoir f, void *qui, char *ailleurs, int max) {
-    char hote[128], l[4096], *req;
+    char hote[128], l[4096], *req, portee[64] = "";
+    const char *plus;
     const char *ch = url + 8;
     int n = strcspn(ch, "/"), code, neuve = c->ssl == NULL, morceaux = 0, garder = 1, rc;
     long taille = -1;
@@ -139,10 +149,12 @@ static int unTour(Connexion *c, const char *url, const char *type, const char *c
 reprise:
     if(strcmp(c->hote, hote) != 0) neuve = 1;
     if(appeler(c, hote) != 0) return -1;
-    n = strlen(ch) + strlen(hote) + (corps ? strlen(corps) : 0) + 400;
+    plus = c->entete != NULL && strcmp(c->ehote, hote) == 0 ? c->entete : NULL;
+    if(c->depuis > 0) snprintf(portee, sizeof(portee), "Range: bytes=%ld-\r\n", c->depuis);
+    n = strlen(ch) + strlen(hote) + (corps ? strlen(corps) : 0) + (plus ? strlen(plus) : 0) + 500;
     if((req = malloc(n)) == NULL) return -1;
-    if(corps) n = snprintf(req, n, "POST %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: lanceur-ps4/0.1\r\nAccept: */*\r\nContent-Type: %s\r\nContent-Length: %zu\r\n\r\n%s", *ch ? ch : "/", hote, type, strlen(corps), corps);
-    else n = snprintf(req, n, "GET %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: lanceur-ps4/0.1\r\nAccept: */*\r\n\r\n", *ch ? ch : "/", hote);
+    if(corps) n = snprintf(req, n, "POST %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: lanceur-ps4/0.1\r\nAccept: */*\r\n%s%sContent-Type: %s\r\nContent-Length: %zu\r\n\r\n%s", *ch ? ch : "/", hote, plus ? plus : "", plus ? "\r\n" : "", type, strlen(corps), corps);
+    else n = snprintf(req, n, "GET %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: lanceur-ps4/0.1\r\nAccept: */*\r\n%s%s%s\r\n", *ch ? ch : "/", hote, plus ? plus : "", plus ? "\r\n" : "", portee);
 #ifdef PUBLIC
     rc = tlsEcrire(c->ssl, req, n); free(req);
 #else
@@ -154,7 +166,7 @@ reprise:
         snprintf(https_erreur, sizeof(https_erreur), _T("%s : reponse interrompue"), hote); return -1;
     }
     code = strncmp(l, "HTTP/1.", 7) == 0 ? atoi(l + 9) : -1;
-    ailleurs[0] = 0;
+    ailleurs[0] = 0; c->code = code;
     while((n = ligne(c, l, sizeof(l))) > 0) {
         char *v = strchr(l, ':');
         if(v == NULL) continue;
@@ -184,12 +196,13 @@ int httpsDemander(Connexion *c, const char *url, const char *type, const char *c
     int i, code = -1;
     snprintf(ici, sizeof(ici), "%s", url);
     for(i = 0; i < 6; i++) {
-        if(c->permis != NULL && !c->permis(ici)) { snprintf(https_erreur, sizeof(https_erreur), _T("adresse refusee")); return -1; }
+        if(c->permis != NULL && !c->permis(ici)) { c->depuis = 0; snprintf(https_erreur, sizeof(https_erreur), _T("adresse refusee")); return -1; }
         code = unTour(c, ici, type, corps, f, qui, la, sizeof(la));
-        if(code < 0 || la[0] == 0) return code;
+        if(code < 0 || la[0] == 0) break;
         if(la[0] == '/') { char *f2 = strchr(ici + 8, '/'); snprintf(f2 ? f2 : ici + strlen(ici), sizeof(ici) - (f2 ? f2 - ici : (long)strlen(ici)), "%s", la); }
         else snprintf(ici, sizeof(ici), "%s", la);
     }
+    c->depuis = 0;
     return code;
 }
 typedef struct { char *p; size_t n, cap; } Texte;
@@ -209,4 +222,10 @@ char *httpsTexte(Connexion *c, const char *url, int *code) {
     if(code != NULL) *code = rc;
     if(rc != 200) { if(rc > 0) snprintf(https_erreur, sizeof(https_erreur), _T("reponse %d de %.120s"), rc, url); free(t.p); return NULL; }
     return t.p;
+}
+char *httpsPoster(Connexion *c, const char *url, const char *type, const char *corps, int *code) {
+    Texte t = { 0 };
+    *code = httpsDemander(c, url, type, corps, ajouter, &t);
+    if(*code < 0) { free(t.p); return NULL; }
+    return t.p != NULL ? t.p : strdup("");
 }

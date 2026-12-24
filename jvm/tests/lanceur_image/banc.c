@@ -10,6 +10,7 @@
 #include "ecran.h"
 #include "gfx.h"
 #include "https.h"
+#include "compte.h"
 #include "images.h"
 #include "langues.h"
 #include "maj.h"
@@ -95,6 +96,19 @@ static const char *fixtures = "build/lanceur_essais/fixtures";
 static int hors_ligne;
 char https_erreur[320];
 struct Connexion { int (*permis)(const char *); };
+static int envois, compteEtape, fautesReseau;
+static void verifierCorps(const char *c) { if(c == NULL || strstr(c, "Zorglub") || strstr(c, "192.168.7.7")) fautesReseau++; }
+int httpsEntete(Connexion *c, const char *h, const char *l) { (void)c; (void)h; (void)l; return 0; }
+char *httpsTexte(Connexion *c, const char *u, int *code) { (void)c; *code = 200; return strdup(strstr(u, "/profile") ? "{\"id\":\"0123456789abcdef0123456789abcdef\",\"name\":\"Famille_1\"}" : "{}"); }
+int httpsInit(void) { return 0; }
+char *httpsPoster(Connexion *c, const char *u, const char *type, const char *corps, int *code) {
+    (void)c; (void)type; (void)corps; *code = 200;
+    if(strstr(u, "devicecode")) return strdup("{\"user_code\":\"ABCD1234\",\"device_code\":\"X\",\"verification_uri\":\"https://www.microsoft.com/link\",\"expires_in\":900,\"interval\":5}");
+    if(strstr(u, "/token") && !compteEtape) { *code = 400; return strdup("{\"error\":\"authorization_pending\"}"); }
+    if(strstr(u, "/token")) return strdup("{\"access_token\":\"MS\",\"refresh_token\":\"R\"}");
+    if(strstr(u, "login_with_xbox")) return strdup("{\"access_token\":\"MC\",\"expires_in\":86400}");
+    return strdup("{\"Token\":\"T\",\"DisplayClaims\":{\"xui\":[{\"uhs\":\"4\"}]}}");
+}
 Connexion *httpsOuvrir(void) { return calloc(1, sizeof(Connexion)); }
 void httpsFermer(Connexion *c) { free(c); }
 void httpsFiltre(Connexion *c, int (*permis)(const char *)) { c->permis = permis; }
@@ -106,6 +120,7 @@ int httpsDemander(Connexion *c, const char *url, const char *type, const char *c
     (void)type; (void)corps;
     if(c->permis && !c->permis(url)) { printf("FAUTE : adresse refusée demandée %s\n", url); return -1; }
     if(hors_ligne) return -1;
+    if(strstr(url, "api.mclo.gs")) { static const char r[] = "{\"success\":true,\"id\":\"AbCd123\",\"url\":\"https://mclo.gs/AbCd123\"}"; envois++; verifierCorps(corps); return f(qui, r, sizeof(r) - 1) ? -2 : 200; }
     snprintf(p, sizeof(p), "%s/%s", fixtures, n + 1);
     if((d = fopen(p, "rb")) == NULL) return 404;
     while((k = fread(b, 1, sizeof(b), d)) > 0) if(f(qui, b, k)) { fclose(d); return -2; }
@@ -402,6 +417,31 @@ static void choixDeLangue(void) {
     appuyer("options"); appuyer("bas"); appuyer("bas"); appuyer("croix"); appuyer("gauche"); appuyer("gauche"); appuyer("croix");
     verifier(langue() == L_FR && langueChoisie() == -1, "retour à la langue de la console");
 }
+/* Paramètres : rapport après un plantage, stockage, compte Microsoft (réseau et disque d'essai) */
+static int aller(const char *id) { int i; for(i = 0; i < 10 && !strstr(ecranOu(), id); i++) appuyer("bas"); return strstr(ecranOu(), id) != NULL; }
+static void patienter(const char *signe) { int i; for(i = 0; i < 400 && !strstr(ecranOu(), signe); i++) { dessiner(); usleep(5000); } attendre(100); }
+static void outils(void) {
+    if(system("mkdir -p " MAJ_RACINE "/launcher/instances/F/.minecraft/saves/Monde " MAJ_RACINE "/launcher/libraries " MAJ_RACINE "/launcher/assets; cd " MAJ_RACINE "; head -c 3000000 /dev/zero > launcher/libraries/a.jar; head -c 5000000 /dev/zero > launcher/instances/F/.minecraft/saves/Monde/r.mca; head -c 2000000 /dev/zero > journal.2.txt;"
+              " printf -- '--username\\nZorglub\\n--gameDir\\n/data/mcps4/launcher/instances/F/.minecraft\\n' > launcher/lancement.args;"
+              " printf 'atelier: java x\\nSetting user: Zorglub\\nadresse 192.168.7.7\\njava.lang.OutOfMemoryError: Java heap space\\natelier: exit(-1), redemarrage\\n' > journal.1.txt")) verifier(0, "racine des outils");
+    accueilAvec(2); appuyer("droite"); attendre(300); photo("plantage_question"); verifier(strstr(ecranOu(), "arrêt brutal, voir le rapport ?, choix « oui »") != NULL, "plantage signalé");
+    appuyer("croix"); patienter("rapport, tache 0"); photo("rapport_pret"); verifier(strstr(ecranOu(), "message «  »") != NULL && !envois, "rapport prêt, rien envoyé");
+    appuyer("croix"); photo("rapport_publier"); verifier(strstr(ecranOu(), "publier ?, choix « non »") != NULL && !envois, "confirmation avant l'envoi");
+    appuyer("croix"); verifier(!envois, "Annuler n'envoie rien");
+    appuyer("croix"); appuyer("droite"); appuyer("croix"); patienter("rapport, tache 0"); photo("rapport_lien"); unlink(MAJ_RACINE "/journal.1.txt"); verifier(envois == 1 && !fautesReseau, "envoyé une fois, sans nom ni adresse");
+    verifier(aller("stockage"), "page stockage"); patienter("stockage, tache 0"); photo("stockage");
+    appuyer("croix"); patienter("tache 0"); attendre(200); photo("stockage_menage"); verifier(access(MAJ_RACINE "/journal.2.txt", F_OK) != 0 && access(MAJ_RACINE "/launcher/instances/F/.minecraft/saves/Monde/r.mca", F_OK) == 0, "ménage : journaux partis, monde gardé");
+    appuyer("rond"); accueilAvec(2); verifier(!strncmp(ecranOu(), "instances", 9), "sans plantage : aucune question");
+    appuyer("options"); verifier(!aller("compte"), "compte caché sans identifiant"); appuyer("rond");
+    { FILE *d = fopen(LANCEUR "/client_microsoft.txt", "w"); if(d) { fputs("00000000-1111-2222-3333-444444444444\n", d); fclose(d); } }
+    compteInit(LANCEUR); accueilAvec(2); appuyer("options"); verifier(aller("compte"), "compte proposé"); photo("compte");
+    ecranTouche("croix"); attendre(100); usleep(100000); attendre(100); photo("compte_code");
+    compteEtape = 1; patienter("compte, tache 0"); photo("compte_pret"); { Compte c; compteLire(&c); verifier(c.etat == COMPTE_PRET && !strcmp(c.nom, "Famille_1"), "connecté"); }
+    appuyer("croix"); { Compte c; compteLire(&c); verifier(c.etat == COMPTE_AUCUN, "déconnecté"); } appuyer("rond");
+    unlink(LANCEUR "/client_microsoft.txt"); compteInit(LANCEUR);
+    if(system("rm -r " MAJ_RACINE "/launcher " MAJ_RACINE "/rapports " MAJ_RACINE "/journal.1.txt 2> /dev/null")) {}
+}
+
 int main(int c, char **a) {
     int i;
     if(c > 2) { dossier = a[1]; setvbuf(stdout, NULL, _IOLBF, 0); accueilAvec(0); for(i = 0; i < L_NB; i++) { int k, ici = c < 4; for(k = 3; k < c; k++) if(atoi(a[k]) == i) ici = 1; if(ici) tournee(i); } langueChoisir(-1); printf("%d faute(s)\n", fautes); return fautes != 0; }
@@ -416,7 +456,7 @@ int main(int c, char **a) {
     accueilAvec(1); photo("accueil_1");
     /* version Debug : invisible sans ses fichiers, puis le réglage */
     { int avant = redemarrages;
-      accueilAvec(1); appuyer("options"); appuyer("haut"); verifier(strstr(ecranOu(), "Présentation") != NULL, "pas de version Debug : pas de réglage"); appuyer("rond");
+      accueilAvec(1); appuyer("options"); appuyer("haut"); verifier(strstr(ecranOu(), "stockage") != NULL, "pas de version Debug : pas de réglage"); appuyer("rond");
       if(system("mkdir -p " MAJ_RACINE "/debug && echo x > " MAJ_RACINE "/debug/nouveau.elf")) verifier(0, "dossier debug");
       accueilAvec(1); appuyer("options"); appuyer("haut"); photo("debug_coupee"); verifier(strstr(ecranOu(), "Version Debug coupée") != NULL, "réglage Debug");
       appuyer("croix"); photo("debug_active"); verifier(strstr(ecranOu(), "Version Debug active") != NULL && redemarrages == avant + 1, "Debug lancée");
@@ -502,6 +542,7 @@ int main(int c, char **a) {
         appuyer("croix"); verifier(strstr(ecranOu(), "installé, coupé") != NULL, "recoupé");
         appuyer("rond"); verifier(!strncmp(ecranOu(), "instances", 9), "retour des paramètres"); unsetenv("ATELIER_RACINE");
     }
+    outils();
     /* mise à jour : bandeau, paramètres, installation, puis la question de redémarrage */
     accueilAvec(2); appuyer("options"); appuyer("bas"); photo("maj_aucune"); verifier(strstr(ecranOu(), "Mise à jour , état 0") != NULL, "entrée toujours là"); appuyer("rond");
     fausse.etat = MAJ_NOUVELLE; fausse.taille = 38L << 20; snprintf(fausse.version, sizeof(fausse.version), "01.01");

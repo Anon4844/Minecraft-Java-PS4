@@ -1,3 +1,5 @@
+<img src="images/logo.png" alt="" width="120">
+
 # Atelier Minecraft PS4
 
 [English](README.md) · [Français](README.fr.md) · **简体中文** · [Русский](README.ru.md) · [العربية](README.ar.md) · [Deutsch](README.de.md) · [Español](README.es.md)
@@ -27,6 +29,9 @@
 - 更新、停用或移除模组。
 - 检查实例中的模组（缺少前置、重复、版本不对），并修复可以修复的问题。
 - 用手柄游玩，有声音。
+- 从中断处继续未完成的下载。
+- 查看占用的磁盘空间并进行清理，世界和模组不会被动到。
+- 游戏崩溃后，生成一份可分享的报告：链接和二维码，或复制到 U 盘。未经您同意，不会发送任何内容。
 - 为游戏启用 GnmScale 插件（需要您自己安装）。它与本启动器的兼容性尚未验证。
 
 ## 双人分屏（Minecraft 1.8.9，可带或不带 Forge）
@@ -68,6 +73,10 @@
 |---|---|
 | ![已安装的模组](images/launcher-mods.png) | ![检查](images/launcher-verification.png) |
 
+| 崩溃报告 | 存储空间 |
+|---|---|
+| ![崩溃报告](images/launcher-rapport.png) | ![存储空间](images/launcher-stockage.png) |
+
 | Minecraft 1.8.9 | Minecraft 1.21.1（Fabric） |
 |---|---|
 | ![游戏 1.8.9](images/jeu-1.8.9.png) | ![游戏 1.21.1](images/jeu-1.21.1-fabric.png) |
@@ -81,7 +90,7 @@
 - 一台装有 GoldHEN 的 PS4；
 - 主机已连接网络。
 
-测试过的主机使用系统软件 12.00 和 14.00。
+测试过的主机使用系统软件 11.00 和 14.00。
 
 1. 从本仓库的“Releases”页面下载 PKG。
 2. 把它复制到 U 盘，或复制到主机的 `/data/pkg`。
@@ -201,11 +210,21 @@
 | 1.21.11 | Vanilla | 一般 | 79.9 |
 | 26.1.2 | Vanilla | 良好 | 32.0 |
 
-测量于 2026 年 12 月 24 日在两台 PS4 上进行（系统软件 12.00 和 14.00）：每次测试新开一局，进入世界后立即转动镜头，记录每帧的平均时间。优秀：每秒 40 帧或以上。良好：25 帧或以上。一般：低于 25 帧。表中没有的版本未做测量。
+测量于 2026 年 12 月 24 日在两台 PS4 上进行（系统软件 11.00 和 14.00）：每次测试新开一局，进入世界后立即转动镜头，记录每帧的平均时间。优秀：每秒 40 帧或以上。良好：25 帧或以上。一般：低于 25 帧。表中没有的版本未做测量。
+
+## 测试设备
+
+| 平台 | 系统 | 硬盘 |
+|---|---|---|
+| [ShadPS4](https://github.com/shadps4-emu/shadPS4) | PC 上的模拟器 | |
+| PS4 Fat | 11.00，装有 GoldHEN | 机械硬盘，500 GB |
+| PS4 Slim | 14.00，装有 GoldHEN | 5400 转机械硬盘，250 GB |
+
+从未在 PS4 Pro 上测试过。
 
 ## 已知限制
 
-- 还不能登录 Microsoft 账户。因此游戏为单人模式，使用本地名称。
+- Microsoft 账户登录功能已经写好，但尚未开放：正在等待 Mojang 的授权。因此游戏为单人模式，使用本地名称。
 - 分屏仅限两名玩家和 Minecraft 1.8.9。
 - 不支持 CurseForge。
 - 光影：需要 OptiFine、Iris 或 Oculus。它们都没有在 PS4 上测试过，Iris 和 Oculus 很可能无法运行。
@@ -258,11 +277,11 @@ SSH 服务器只存在于 Debug 版本中，该版本在不带 `PUBLIC=1` 的情
 
 ## 致谢
 
-本项目依靠许多人的工作。名单见 [CREDITS.md](CREDITS.md)。
+本项目依靠许多人的工作。另有三个团队也把 Minecraft Java 移植到了 PS4：感谢 [CyreneLauncher](https://github.com/CyreneLauncher/CyreneLauncher)、[TPSLauncher](https://github.com/joaopradott-spec/TPSLauncher) 和 Roberix Launcher（Minu Studios）。完整名单见 [CREDITS.zh-CN.md](CREDITS.zh-CN.md)。
 
 ## 许可证
 
-本项目代码采用 GPL-2.0 许可证，您也可以选择任何更高版本（SPDX：`GPL-2.0-or-later`）。构建出的程序包含 HotSpot：它们按 GPL-2.0 分发。第三方组件保留各自的许可证，详见 [CREDITS.md](CREDITS.md)。许可证全文和源码地址见 [jvm/ps4/licences](jvm/ps4/licences/AVIS.txt)。
+本项目代码采用 GPL-2.0 许可证，您也可以选择任何更高版本（SPDX：`GPL-2.0-or-later`）。构建出的程序包含 HotSpot：它们按 GPL-2.0 分发。第三方组件保留各自的许可证，详见 [CREDITS.zh-CN.md](CREDITS.zh-CN.md)。许可证全文和源码地址见 [jvm/ps4/licences](jvm/ps4/licences/AVIS.txt)。
 
 ## 免责声明
 

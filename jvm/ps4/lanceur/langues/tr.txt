@@ -243,7 +243,6 @@ Açık
 Kapalı: oyun yok sayar
 %s kaldırılamadı
 %s değiştirilemedi
-yazılamıyor: %s (%d)
 Mod paketi aranıyor
 mod paketi reddedildi
 bu pakette sürümlerimiz için dosya yok
@@ -351,3 +350,67 @@ Shader yükleyicisi kurulu değil: OptiFine, Iris veya Oculus gerekir.
 OptiFine PS4'te denenmedi: garanti yok.
 Iris ve Oculus, Sodium veya Embeddium'a (OpenGL 4.5) dayanır: PS4'te büyük olasılıkla çalışmaz.
 yetersiz bellek
+Uyumluluk: çok iyi
+Uyumluluk: iyi
+Uyumluluk: orta
+Uyumluluk: denenmedi
+Rapor paylaşılamadı.
+Rapor USB belleğe kopyalandı.
+Temizlik tamamlandı.
+Microsoft hesabı
+Çökme raporu
+Depolama
+Hazırla
+Bağlantı al
+USB bellek
+Temizlik yap
+Çıkış yap
+Giriş yap
+Günlükler okunuyor...
+USB belleğe kopyalanıyor...
+Rapor gönderiliyor...
+Oyunun son kapanmasını açıklayan bilgileri, yardım edebilecek birine göstermek için toplar.
+Onayınız olmadan hiçbir şey gönderilmez. Hesap adları, adresler ve parolalar çıkarılır.
+Bu kodu telefonla tarayın veya adresi not edin, sonra gönderin.
+Telefondan göndermek için bağlantı alın veya raporu USB belleğe kopyalayın.
+Ölçülüyor...
+%s boş, toplam %s
+Minecraft ve kitaplıkları
+Sesler ve dokular
+Kurulumlar, dünyalar ve modlar
+Günlükler ve geçici dosyalar
+Her şey konsolun diskinde. Temizlik ne dünyalara ne de modlara dokunur.
+Telefon veya bilgisayarda bu adresi açın ve kodu yazın:
+%d dk kaldı
+1. oyuncu bu adla çevrimiçi sunuculara katılabilir.
+Bağlanıyor...
+Çevrimiçi oynamak için hesabınızı bağlayın. Tek oyuncu ve bölünmüş ekran hesapsız çalışır.
+Parolanız konsolda asla yazılmaz.
+Bu hesabın henüz Xbox profili yok. xbox.com üzerinde oluşturup yeniden deneyin.
+Xbox bu hesabın ülkesinde kullanılamıyor.
+Çocuk hesabı: bir yetişkin onu Microsoft ailesine eklemeli.
+Xbox bu hesabın doğrulanmasını istiyor. xbox.com üzerinde yapıp yeniden deneyin.
+Mojang bu launcher'ın hesap bağlamasına henüz izin vermedi.
+Bu hesabın Minecraft Java profili yok.
+Hesaba giriş henüz kullanılamıyor.
+Microsoft bu launcher'ın isteğini reddediyor.
+Kodun süresi doldu. Yenisini isteyin.
+Giriş diğer cihazda reddedildi.
+Giriş başarısız. Ağı kontrol edip yeniden deneyin.
+Neden belirlenemedi.
+Oyunun belleği yetmedi.
+Bir mod iki kez yüklenmiş.
+Başka bir modun ihtiyaç duyduğu bir mod eksik.
+Bir mod Java'nın başka bir sürümünü istiyor.
+Aynı anda çok fazla dosya açık.
+Konsol bir shader'ı reddetti.
+Program aniden durdu.
+Rapor kaydedilemedi: disk dolu mu?
+Kullanılabilir USB bellek yok.
+Bellek yetersiz.
+Oyun aniden durdu
+Bir rapor nedenini anlamaya yardımcı olabilir. Görmek ister misiniz?
+Raporu gör
+Bu rapor yayımlansın mı?
+Bağlantıya sahip herkes okuyabilir. Hesap adları, adresler ve parolalar çıkarılır, mod ve kurulum adları çıkarılmaz.
+Yayımla

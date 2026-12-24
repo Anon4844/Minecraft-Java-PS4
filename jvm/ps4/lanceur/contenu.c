@@ -437,7 +437,7 @@ int contenuMisesAJour(const char *id, int quoi, MiseAJour *m, int max) {
 /* L'ancien fichier n'est retiré qu'une fois le nouveau reçu en entier et son empreinte vérifiée. */
 int contenuMettreAJour(const char *id, int quoi, const char *fichier) {
     Neuve *o = calloc(CONNUS, sizeof(*o));
-    char d[600], vers[800], neuf[820], ancien[800];
+    char d[600], vers[800], neuf[830], ancien[800];
     int i, n, faits = 0, rates = 0, rc;
     if(o == NULL) return -1;
     avance.arret = 0; etape("Mises à jour");
@@ -454,7 +454,7 @@ int contenuMettreAJour(const char *id, int quoi, const char *fichier) {
         const char *eteint = finit(o[i].pub.fichier, ".disabled") ? ".disabled" : "", *s;
         if(!o[i].url[0]) continue;
         snprintf(vers, sizeof(vers), "%s/%s%s", d, o[i].fichier, eteint); snprintf(neuf, sizeof(neuf), "%s.neuf.tmp", vers); snprintf(ancien, sizeof(ancien), "%s/%s", d, o[i].pub.fichier);
-        if(tailleDe(neuf) != o[i].pub.taille) { unlink(neuf); rates++; continue; }
+        if(tailleDe(neuf) != o[i].pub.taille) { unlink(neuf); strcat(neuf, ".tmp"); unlink(neuf); rates++; continue; }     /* un mod est petit : pas de morceau qui traîne dans son dossier */
         /* un autre fichier du même nom n'est jamais écrasé */
         if(strcmp(vers, ancien) != 0 && tailleDe(vers) >= 0 && ((s = empreinteJar(vers, 1)) == NULL || strcmp(s, o[i].sha1) != 0)) { unlink(neuf); erreur("impossible de changer %s", o[i].fichier); rates++; continue; }
         if(rename(neuf, vers) != 0) { unlink(neuf); erreur("ecriture impossible : %s", vers); rates++; continue; }

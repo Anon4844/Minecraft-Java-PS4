@@ -13,6 +13,7 @@
 #include "empreinte.h"
 #include <zlib.h>
 #include "coeur.h"
+#include "compte.h"
 #include "https.h"
 #include "langues.h"
 #include "texte.h"
@@ -87,19 +88,28 @@ static int tache(const char *url, const char *vers, const char *sha1, long taill
     ntaches++;
     return 0;
 }
-typedef struct { FILE *f; Sha1 sha; long n; } Ecoute;
+/* deja : octets d'un essai précédent, dont on demande la suite ; f n'est ouvert qu'à la première réponse utile. */
+typedef struct { const char *nom; Connexion *c; FILE *f; Sha1 sha; long n, deja; int disque; } Ecoute;
+static int preparerFichier(Ecoute *e) {
+    if(httpsCode(e->c) == 206 && e->deja > 0) { e->f = fopen(e->nom, "ab"); __sync_fetch_and_add(&avance.octets, e->deja); e->n = e->deja; }
+    else { e->f = fopen(e->nom, "wb"); sha1Debut(&e->sha); e->deja = 0; }       /* le serveur renvoie tout */
+    return e->disque = e->f == NULL;
+}
 static int recevoirFichier(void *q, const void *d, int n) {
     Ecoute *e = q;
     if(avance.arret) return 1;
+    if(httpsCode(e->c) != 200 && httpsCode(e->c) != 206) return 0;      /* page d'erreur : pas dans le fichier */
+    if(e->f == NULL && preparerFichier(e) != 0) return 1;
     sha1Ajouter(&e->sha, d, n); e->n += n;
     __sync_fetch_and_add(&avance.octets, n);
-    return (int)fwrite(d, 1, n, e->f) != n;
+    return e->disque = (int)fwrite(d, 1, n, e->f) != n;
 }
 static void enHexa(const unsigned char *h, char *out) { int i; for(i = 0; i < 20; i++) sprintf(out + 2 * i, "%02x", h[i]); }
 static int telecharger(Connexion *c, const Tache *t) {
     char p[800], hex[41], attendu[41], u[1100];
     unsigned char h[20];
-    int essai, code = 0;
+    int essai, code = 0, sur;
+    long avant = 0;
     snprintf(attendu, sizeof(attendu), "%s", t->sha1);
     if(attendu[0] == 0) {                       /* dépôts Maven : la somme est à côté du fichier */
         char *s;
@@ -108,21 +118,38 @@ static int telecharger(Connexion *c, const Tache *t) {
         free(s);
     }
     dossiers(t->vers); snprintf(p, sizeof(p), "%s.tmp", t->vers);
+    /* la somme de contrôle prouve que les morceaux vont ensemble : sans elle, on repart toujours de zéro */
+    sur = attendu[0] != 0;
     for(essai = 0; essai < 3 && !avance.arret; essai++) {
-        Ecoute e = { fopen(p, "wb") };
+        Ecoute e = { p, c };
+        char b[16384];
+        long n = sur ? tailleDe(p) : 0;
         int ok;
-        if(e.f == NULL) return erreur("ecriture impossible : %s (%d)", t->vers, errno);
         sha1Debut(&e.sha);
-        code = httpsDemander(c, t->url, NULL, NULL, recevoirFichier, &e);
+        if(n > 0 && t->taille > 0 && n > t->taille) n = 0;
+        if(n > 0) {
+            FILE *f = fopen(p, "rb");
+            int k;
+            while(f != NULL && (k = fread(b, 1, sizeof(b), f)) > 0) { sha1Ajouter(&e.sha, b, k); e.deja += k; }
+            if(f != NULL) fclose(f);
+        }
+        if(e.deja > 0 && e.deja == t->taille) { code = 200; e.n = e.deja; __sync_fetch_and_add(&avance.octets, e.n); }       /* coupé juste avant la fin */
+        else { httpsDepuis(c, e.deja); code = httpsDemander(c, t->url, NULL, NULL, recevoirFichier, &e); }
+        if(code == 200 && e.f == NULL && e.n == 0) preparerFichier(&e);         /* fichier vide */
         sha1Fin(&e.sha, h); enHexa(h, hex);
-        ok = fclose(e.f) == 0 && code == 200;
+        if(e.f != NULL && fclose(e.f) != 0) e.disque = 1;
+        if(e.disque) { __sync_fetch_and_sub(&avance.octets, e.n); return erreur("ecriture impossible : %s", t->vers); }       /* le morceau reste */
+        ok = !e.disque && (code == 200 || code == 206) && tailleDe(p) == e.n;
         if(ok && attendu[0] && strcmp(attendu, hex) != 0) { ok = 0; code = -10; }
         if(ok && rename(p, t->vers) == 0) return 0;
         __sync_fetch_and_sub(&avance.octets, e.n);
+        if(!sur || code == -10 || code == 416) unlink(p);
         if(code == 404) break;
-        usleep(300000 << essai);
+        if(e.n > avant + 65536) essai = -1;         /* la connexion coupe mais avance : on insiste */
+        avant = e.n;
+        usleep(300000 << (essai < 0 ? 0 : essai));
     }
-    unlink(p);
+    if(!sur || code == 404) unlink(p);              /* sinon le morceau attend la prochaine fois */
     if(code == -10) return erreur("fichier abime : %.140s", t->url);
     if(code > 0) return erreur("refuse (%d) : %.140s", code, t->url);
     return erreur("echec : %.80s : %.80s", t->url, https_erreur);
@@ -578,8 +605,10 @@ static void identifiant(const char *joueur, char o[33]) {
     for(i = 0; i < 16; i++) sprintf(o + 2 * i, "%02x", r[i]);
 }
 int instancePreparer(const char *id, const char *joueur, char *args, int max) {
-    static char o[15000];
-    char joueurId[33];
+    static char o[24000];
+    static char jeton[6000];                 /* « 0 » : en solo */
+    char joueurId[33], compte[32];
+    int enligne;
     char f[700], g[700], mc[32], uid[64], ver[64], *s;
     Pack *p = calloc(1, sizeof(Pack));
     Json *j = paquet(id), *c;
@@ -645,14 +674,15 @@ int instancePreparer(const char *id, const char *joueur, char *args, int max) {
         else if(!(trois && p->java >= 17 && strncmp(p->lib[i].cle, "org.lwjgl:lwjgl-glfw", 20) == 0)) n += snprintf(o + n, sizeof(o) - n, ":%s/libraries/%s", racine, p->lib[i].chemin);
     n += snprintf(o + n, sizeof(o) - n, ":%s/libraries/%s\n%s%s\n", racine, p->client.chemin,
                   deux ? "ps4.Duo\n" : strcmp(mc, "1.8.9") == 0 && uid[0] == 0 ? "ps4.Depart\n" : "", p->classe);
-    identifiant(joueur, joueurId);
+    identifiant(joueur, joueurId); snprintf(jeton, sizeof(jeton), "0");
+    if((enligne = comptePourJeu(compte, joueurId, jeton, sizeof(jeton))) >= 0) joueur = compte; else identifiant(joueur, joueurId);
     remplacer(p->jeu, sizeof(p->jeu), "${auth_player_name}", joueur); remplacer(p->jeu, sizeof(p->jeu), "${version_name}", mc);
     remplacer(p->jeu, sizeof(p->jeu), "${assets_index_name}", jsonTexte(p->index, "id"));
-    remplacer(p->jeu, sizeof(p->jeu), "${auth_uuid}", joueurId); remplacer(p->jeu, sizeof(p->jeu), "${auth_access_token}", "0");
-    remplacer(p->jeu, sizeof(p->jeu), "${user_properties}", "{}"); remplacer(p->jeu, sizeof(p->jeu), "${user_type}", "legacy");
+    remplacer(p->jeu, sizeof(p->jeu), "${auth_uuid}", joueurId);
+    remplacer(p->jeu, sizeof(p->jeu), "${user_properties}", "{}"); remplacer(p->jeu, sizeof(p->jeu), "${user_type}", enligne > 0 ? "msa" : "legacy");
     remplacer(p->jeu, sizeof(p->jeu), "${version_type}", "release");
     for(s = strtok(p->jeu, " "); s != NULL; s = strtok(NULL, " ")) {     /* les chemins peuvent contenir des espaces : un argument par ligne */
-        const char *v = strcmp(s, "${game_directory}") == 0 ? g : s;
+        const char *v = strcmp(s, "${game_directory}") == 0 ? g : strcmp(s, "${auth_access_token}") == 0 ? jeton : s;
         if(strcmp(s, "${assets_root}") == 0 || strcmp(s, "${game_assets}") == 0) { snprintf(f, sizeof(f), "%s/assets", racine); v = f; }
         n += snprintf(o + n, sizeof(o) - n, "%s\n", v);
     }
@@ -1242,7 +1272,7 @@ int ficheContenu(const char *id, int quoi, const char *projet, const char *auteu
 #include "contenu.c"
 int coeurInit(const char *dossier) {
     char f[300];
-    snprintf(racine, sizeof(racine), "%s", dossier);
+    snprintf(racine, sizeof(racine), "%s", dossier); compteInit(racine);
     snprintf(f, sizeof(f), "%s/instances/x", racine); dossiers(f);
     return httpsInit() == 0 ? 0 : erreur("chiffrement indisponible");
 }

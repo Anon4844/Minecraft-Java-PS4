@@ -243,7 +243,6 @@ On
 Off: the game ignores it
 could not remove %s
 could not change %s
-cannot write: %s (%d)
 Looking up the modpack
 modpack refused
 this modpack has no file for our versions
@@ -351,3 +350,67 @@ No shader loader installed: you need OptiFine, Iris or Oculus.
 OptiFine has not been tried on PS4: no guarantee.
 Iris and Oculus rely on Sodium or Embeddium (OpenGL 4.5): they will probably not work on PS4.
 not enough memory
+Compatibility: excellent
+Compatibility: good
+Compatibility: fair
+Compatibility: not tested
+The report could not be shared.
+Report copied to the USB drive.
+Cleanup finished.
+Microsoft account
+Crash report
+Storage
+Prepare
+Get a link
+USB drive
+Clean up
+Sign out
+Sign in
+Reading the logs...
+Copying to the USB drive...
+Sending the report...
+Gathers what explains the last game crash, to show it to someone who can help.
+Nothing is sent without your consent. Account names, addresses and passwords are removed.
+Scan this code with a phone, or copy down the address, then send it.
+Get a link to send from a phone, or copy the report to a USB drive.
+Measuring...
+%s free of %s
+Minecraft and its libraries
+Sounds and textures
+Instances, worlds and mods
+Logs and temporary files
+Everything is on the console's disk. Cleaning up touches neither worlds nor mods.
+On a phone or computer, open this address and enter the code:
+%d min left
+Player 1 can join online servers under this name.
+Connecting...
+Sign in to your account to play online. Solo and split screen work without an account.
+Your password is never typed on the console.
+This account has no Xbox profile yet. Create one on xbox.com, then try again.
+Xbox is not available in this account's country.
+Child account: an adult must add it to their Microsoft family.
+Xbox asks to verify this account. Do it on xbox.com, then try again.
+Mojang has not yet allowed this launcher to sign in accounts.
+This account has no Minecraft Java profile.
+Signing in to an account is not available yet.
+Microsoft refuses this launcher's request.
+The code has expired. Ask for a new one.
+Sign-in was refused on the other device.
+Sign-in failed. Check the network, then try again.
+Cause not recognized.
+The game ran out of memory.
+A mod is installed twice.
+A mod needed by another one is missing.
+A mod requires another version of Java.
+Too many files open at once.
+The console rejected a shader.
+The program stopped abruptly.
+Report not saved: disk full?
+No usable USB drive.
+Not enough memory.
+The game stopped abruptly
+A report can help understand why. Do you want to see it?
+View report
+Publish this report?
+Anyone with the link can read it. Account names, addresses and passwords are removed, but not mod and instance names.
+Publish

@@ -243,7 +243,6 @@ An
 Aus: Das Spiel ignoriert ihn
 %s kann nicht entfernt werden
 %s kann nicht geändert werden
-Schreiben nicht möglich: %s (%d)
 Modpack wird gesucht
 Modpack abgelehnt
 dieses Modpack hat keine Datei für unsere Versionen
@@ -351,3 +350,67 @@ Kein Shader-Loader installiert: Du brauchst OptiFine, Iris oder Oculus.
 OptiFine wurde auf der PS4 nicht getestet: keine Garantie.
 Iris und Oculus brauchen Sodium oder Embeddium (OpenGL 4.5): Auf der PS4 laufen sie wohl nicht.
 nicht genug Speicher
+Kompatibilität: sehr gut
+Kompatibilität: gut
+Kompatibilität: mäßig
+Kompatibilität: ungetestet
+Der Bericht konnte nicht geteilt werden.
+Bericht auf den USB-Stick kopiert.
+Aufräumen abgeschlossen.
+Microsoft-Konto
+Absturzbericht
+Speicher
+Vorbereiten
+Link erhalten
+USB-Stick
+Aufräumen
+Abmelden
+Anmelden
+Protokolle werden gelesen...
+Kopieren auf den USB-Stick...
+Bericht wird gesendet...
+Sammelt, was den letzten Abbruch des Spiels erklärt, um es jemandem zu zeigen, der helfen kann.
+Ohne deine Zustimmung wird nichts gesendet. Kontonamen, Adressen und Passwörter werden entfernt.
+Scanne diesen Code mit einem Handy oder schreibe die Adresse ab und sende sie dann.
+Hol dir einen Link zum Senden vom Handy oder kopiere den Bericht auf einen USB-Stick.
+Wird gemessen...
+%s frei von %s
+Minecraft und seine Bibliotheken
+Sounds und Texturen
+Instanzen, Welten und Mods
+Protokolle und temporäre Dateien
+Alles liegt auf der Festplatte der Konsole. Aufräumen rührt weder Welten noch Mods an.
+Öffne diese Adresse auf einem Handy oder Computer und gib den Code ein:
+Noch %d Min.
+Spieler 1 kann unter diesem Namen Online-Servern beitreten.
+Verbinden...
+Melde dein Konto an, um online zu spielen. Einzelspieler und geteilter Bildschirm gehen ohne Konto.
+Dein Passwort wird nie auf der Konsole eingegeben.
+Dieses Konto hat noch kein Xbox-Profil. Erstelle es auf xbox.com und versuche es erneut.
+Xbox ist im Land dieses Kontos nicht verfügbar.
+Kinderkonto: Ein Erwachsener muss es zu seiner Microsoft-Familie hinzufügen.
+Xbox verlangt eine Überprüfung des Kontos. Führe sie auf xbox.com durch und versuche es erneut.
+Mojang hat diesem Launcher die Kontoanmeldung noch nicht erlaubt.
+Dieses Konto hat kein Minecraft-Java-Profil.
+Die Kontoanmeldung ist noch nicht verfügbar.
+Microsoft lehnt die Anfrage dieses Launchers ab.
+Der Code ist abgelaufen. Fordere einen neuen an.
+Die Anmeldung wurde auf dem anderen Gerät abgelehnt.
+Anmeldung fehlgeschlagen. Prüfe das Netzwerk und versuche es erneut.
+Ursache nicht erkannt.
+Dem Spiel ging der Speicher aus.
+Ein Mod ist doppelt installiert.
+Ein Mod, den ein anderer braucht, fehlt.
+Ein Mod verlangt eine andere Java-Version.
+Zu viele Dateien gleichzeitig geöffnet.
+Die Konsole hat einen Shader abgelehnt.
+Das Programm wurde abrupt beendet.
+Bericht nicht gespeichert: Festplatte voll?
+Kein nutzbarer USB-Stick.
+Nicht genügend Speicher.
+Das Spiel wurde abrupt beendet
+Ein Bericht kann helfen, den Grund zu verstehen. Möchtest du ihn sehen?
+Bericht ansehen
+Diesen Bericht veröffentlichen?
+Jeder mit dem Link kann ihn lesen. Konten, Adressen und Passwörter werden entfernt, Namen von Mods und Instanzen nicht.
+Veröffentlichen

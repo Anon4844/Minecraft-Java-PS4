@@ -1,3 +1,5 @@
+<img src="images/logo.png" alt="" width="120">
+
 # Atelier Minecraft PS4
 
 [English](README.md) · **Français** · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [العربية](README.ar.md) · [Deutsch](README.de.md) · [Español](README.es.md)
@@ -27,6 +29,9 @@ Le paquet (PKG) ne contient aucun fichier de Minecraft. Le launcher les téléch
 - Mettre à jour, éteindre ou retirer un mod.
 - Vérifier les mods d'une instance (dépendances manquantes, doublons, mauvaise version) et réparer ce qui peut l'être.
 - Jouer à la manette, avec le son.
+- Reprendre un téléchargement coupé là où il s'était arrêté.
+- Voir la place prise sur le disque et faire le ménage, sans toucher aux mondes ni aux mods.
+- Après un plantage, préparer un rapport à partager : un lien et un code QR, ou une copie sur clé USB. Rien n'est envoyé sans votre accord.
 - Activer le plugin GnmScale pour le jeu, si vous l'avez installé vous-même. La compatibilité avec ce launcher n'a pas été vérifiée.
 
 ## Écran partagé à deux (Minecraft 1.8.9, avec ou sans Forge)
@@ -68,6 +73,10 @@ Le launcher cherche les nouvelles versions dans les « Releases » de ce dépôt
 |---|---|
 | ![Mods installés](images/launcher-mods.png) | ![Vérification](images/launcher-verification.png) |
 
+| Rapport de plantage | Stockage |
+|---|---|
+| ![Rapport de plantage](images/launcher-rapport.png) | ![Stockage](images/launcher-stockage.png) |
+
 | Minecraft 1.8.9 | Minecraft 1.21.1 avec Fabric |
 |---|---|
 | ![Jeu 1.8.9](images/jeu-1.8.9.png) | ![Jeu 1.21.1](images/jeu-1.21.1-fabric.png) |
@@ -81,7 +90,7 @@ Il faut :
 - une PS4 avec GoldHEN ;
 - une connexion réseau sur la console.
 
-Les consoles essayées utilisent les logiciels système 12.00 et 14.00.
+Les consoles essayées utilisent les logiciels système 11.00 et 14.00.
 
 1. Téléchargez le PKG depuis la page « Releases » de ce dépôt.
 2. Copiez-le sur une clé USB, ou dans `/data/pkg` sur la console.
@@ -201,11 +210,21 @@ Une version « jouée » ne veut pas dire que tous ses chargeurs fonctionnent. D
 | 1.21.11 | Vanilla | Moyenne | 79.9 |
 | 26.1.2 | Vanilla | Bonne | 32.0 |
 
-Mesures faites le 24 décembre 2026 sur deux PS4 (logiciels système 12.00 et 14.00) : une partie neuve par essai, temps moyen par image en tournant la caméra, juste après l'arrivée dans le monde. Excellente : 40 images par seconde ou plus. Bonne : 25 ou plus. Moyenne : en dessous. Une version absente du tableau n'a pas été mesurée.
+Mesures faites le 24 décembre 2026 sur deux PS4 (logiciels système 11.00 et 14.00) : une partie neuve par essai, temps moyen par image en tournant la caméra, juste après l'arrivée dans le monde. Excellente : 40 images par seconde ou plus. Bonne : 25 ou plus. Moyenne : en dessous. Une version absente du tableau n'a pas été mesurée.
+
+## Matériel des essais
+
+| Support | Logiciel | Disque |
+|---|---|---|
+| [ShadPS4](https://github.com/shadps4-emu/shadPS4) | Émulateur, sur PC | |
+| PS4 Fat | 11.00 avec GoldHEN | Disque dur, 500 Go |
+| PS4 Slim | 14.00 avec GoldHEN | Disque dur à 5400 tr/min, 250 Go |
+
+La PS4 Pro n'a jamais été essayée.
 
 ## Limites connues
 
-- Pas encore de connexion à un compte Microsoft. Le jeu est donc en solo, avec un nom local.
+- La connexion à un compte Microsoft est écrite mais pas encore ouverte : elle attend l'autorisation de Mojang. Le jeu est donc en solo, avec un nom local.
 - L'écran partagé est limité à deux joueurs et à Minecraft 1.8.9.
 - Pas de CurseForge.
 - Shaders : ils demandent OptiFine, Iris ou Oculus. Aucun n'a été essayé sur PS4, et Iris et Oculus ne marcheront sans doute pas.
@@ -258,11 +277,11 @@ Les sources tierces et les outils ne sont pas dans le dépôt. Les scripts les a
 
 ## Crédits
 
-Ce projet repose sur le travail de nombreuses personnes. La liste est dans [CREDITS.md](CREDITS.md).
+Ce projet repose sur le travail de nombreuses personnes. Trois autres équipes ont aussi porté Minecraft Java sur PS4 : merci à [CyreneLauncher](https://github.com/CyreneLauncher/CyreneLauncher), à [TPSLauncher](https://github.com/joaopradott-spec/TPSLauncher) et à Roberix Launcher (Minu Studios). La liste complète est dans [CREDITS.fr.md](CREDITS.fr.md).
 
 ## Licence
 
-Le code de ce projet est distribué sous licence GPL-2.0 ou, à votre choix, toute version ultérieure (SPDX : `GPL-2.0-or-later`). Les programmes construits contiennent HotSpot : ils se distribuent sous GPL-2.0. Les composants tiers gardent leurs propres licences, indiquées dans [CREDITS.md](CREDITS.md). Les textes des licences et les adresses des sources sont dans [jvm/ps4/licences](jvm/ps4/licences/AVIS.txt).
+Le code de ce projet est distribué sous licence GPL-2.0 ou, à votre choix, toute version ultérieure (SPDX : `GPL-2.0-or-later`). Les programmes construits contiennent HotSpot : ils se distribuent sous GPL-2.0. Les composants tiers gardent leurs propres licences, indiquées dans [CREDITS.fr.md](CREDITS.fr.md). Les textes des licences et les adresses des sources sont dans [jvm/ps4/licences](jvm/ps4/licences/AVIS.txt).
 
 ## Avertissement
 

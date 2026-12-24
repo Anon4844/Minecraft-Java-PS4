@@ -1,3 +1,5 @@
+<img src="images/logo.png" alt="" width="120">
+
 # Atelier Minecraft PS4
 
 **English** · [Français](README.fr.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [العربية](README.ar.md) · [Deutsch](README.de.md) · [Español](README.es.md)
@@ -27,6 +29,9 @@ The package (PKG) contains no Minecraft files. The launcher downloads them from 
 - Update, turn off or remove a mod.
 - Check an instance's mods (missing dependencies, duplicates, wrong version) and repair what can be repaired.
 - Play with the controller, with sound.
+- Resume an interrupted download where it stopped.
+- See the disk space used and clean up, without touching worlds or mods.
+- After a crash, prepare a report to share: a link and a QR code, or a copy on a USB drive. Nothing is sent without your consent.
 - Turn on the GnmScale plugin for the game, if you installed it yourself. Compatibility with this launcher has not been verified.
 
 ## Two-player split screen (Minecraft 1.8.9, with or without Forge)
@@ -68,6 +73,10 @@ The launcher looks for new versions in this repository's "Releases". It checks e
 |---|---|
 | ![Installed mods](images/launcher-mods.png) | ![Check](images/launcher-verification.png) |
 
+| Crash report | Storage |
+|---|---|
+| ![Crash report](images/launcher-rapport.png) | ![Storage](images/launcher-stockage.png) |
+
 | Minecraft 1.8.9 | Minecraft 1.21.1 with Fabric |
 |---|---|
 | ![Game 1.8.9](images/jeu-1.8.9.png) | ![Game 1.21.1](images/jeu-1.21.1-fabric.png) |
@@ -81,7 +90,7 @@ You need:
 - a PS4 with GoldHEN;
 - a network connection on the console.
 
-The consoles tested use system software 12.00 and 14.00.
+The consoles tested use system software 11.00 and 14.00.
 
 1. Download the PKG from this repository's "Releases" page.
 2. Copy it to a USB drive, or into `/data/pkg` on the console.
@@ -201,11 +210,21 @@ A version being "played" doesn't mean that all its loaders work. Test details:
 | 1.21.11 | Vanilla | Fair | 79.9 |
 | 26.1.2 | Vanilla | Good | 32.0 |
 
-Measurements made on 24 December 2026 on two PS4 consoles (system software 12.00 and 14.00): a new game for each test, average time per frame while turning the camera, just after arriving in the world. Excellent: 40 frames per second or more. Good: 25 or more. Fair: below that. A version missing from the table has not been measured.
+Measurements made on 24 December 2026 on two PS4 consoles (system software 11.00 and 14.00): a new game for each test, average time per frame while turning the camera, just after arriving in the world. Excellent: 40 frames per second or more. Good: 25 or more. Fair: below that. A version missing from the table has not been measured.
+
+## Test hardware
+
+| Platform | Software | Disk |
+|---|---|---|
+| [ShadPS4](https://github.com/shadps4-emu/shadPS4) | Emulator, on PC | |
+| PS4 Fat | 11.00 with GoldHEN | Hard drive, 500 GB |
+| PS4 Slim | 14.00 with GoldHEN | 5400 rpm hard drive, 250 GB |
+
+The PS4 Pro has never been tried.
 
 ## Known limits
 
-- No sign-in with a Microsoft account yet. So the game is single player only, with a local name.
+- Sign-in with a Microsoft account is written but not open yet: it is waiting for Mojang's authorization. So the game is single player only, with a local name.
 - Split screen is limited to two players and to Minecraft 1.8.9.
 - No CurseForge.
 - Shaders: they require OptiFine, Iris or Oculus. None has been tried on PS4, and Iris and Oculus will probably not work.
@@ -258,7 +277,7 @@ Third-party sources and tools are not in the repository. The scripts expect them
 
 ## Credits
 
-This project rests on the work of many people. The list is in [CREDITS.md](CREDITS.md).
+This project rests on the work of many people. Three other teams have also brought Minecraft Java to the PS4: thanks to [CyreneLauncher](https://github.com/CyreneLauncher/CyreneLauncher), [TPSLauncher](https://github.com/joaopradott-spec/TPSLauncher) and Roberix Launcher (Minu Studios). The full list is in [CREDITS.md](CREDITS.md).
 
 ## License
 

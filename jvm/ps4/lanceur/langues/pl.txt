@@ -243,7 +243,6 @@ Włączony
 Wyłączony: gra go pomija
 nie można usunąć %s
 nie można zmienić %s
-nie można zapisać: %s (%d)
 Szukanie paczki modów
 paczka odrzucona
 ta paczka nie ma pliku dla naszych wersji
@@ -351,3 +350,67 @@ Brak loadera shaderów: potrzebny OptiFine, Iris lub Oculus.
 OptiFine nie był testowany na PS4: brak gwarancji.
 Iris i Oculus wymagają Sodium lub Embeddium (OpenGL 4.5): na PS4 raczej nie zadziałają.
 za mało pamięci
+Zgodność: świetna
+Zgodność: dobra
+Zgodność: średnia
+Zgodność: nietestowana
+Nie udało się udostępnić raportu.
+Raport skopiowany na pamięć USB.
+Porządki zakończone.
+Konto Microsoft
+Raport o awarii
+Pamięć
+Przygotuj
+Pobierz link
+Pamięć USB
+Zrób porządek
+Wyloguj się
+Zaloguj się
+Odczyt dzienników...
+Kopiowanie na pamięć USB...
+Wysyłanie raportu...
+Zbiera to, co wyjaśnia ostatnie zamknięcie gry, aby pokazać komuś, kto może pomóc.
+Nic nie jest wysyłane bez twojej zgody. Nazwy kont, adresy i hasła są usuwane.
+Zeskanuj ten kod telefonem lub przepisz adres, a potem go wyślij.
+Uzyskaj link do wysłania z telefonu lub skopiuj raport na pamięć USB.
+Trwa pomiar...
+%s wolne z %s
+Minecraft i jego biblioteki
+Dźwięki i tekstury
+Instancje, światy i mody
+Dzienniki i pliki tymczasowe
+Wszystko jest na dysku konsoli. Porządki nie ruszają ani światów, ani modów.
+Na telefonie lub komputerze otwórz ten adres i wpisz kod:
+Jeszcze %d min
+Gracz 1 może dołączać do serwerów online pod tą nazwą.
+Łączenie...
+Połącz konto, aby grać online. Gra solo i podzielony ekran działają bez konta.
+Twoje hasło nigdy nie jest wpisywane na konsoli.
+To konto nie ma jeszcze profilu Xbox. Utwórz go na xbox.com i spróbuj ponownie.
+Xbox nie jest dostępny w kraju tego konta.
+Konto dziecka: dorosły musi dodać je do swojej rodziny Microsoft.
+Xbox wymaga weryfikacji tego konta. Zrób to na xbox.com i spróbuj ponownie.
+Mojang nie zezwolił jeszcze temu launcherowi na logowanie kont.
+To konto nie ma profilu Minecraft Java.
+Logowanie na konto nie jest jeszcze dostępne.
+Microsoft odrzuca żądanie tego launchera.
+Kod wygasł. Poproś o nowy.
+Logowanie odrzucono na drugim urządzeniu.
+Logowanie nieudane. Sprawdź sieć i spróbuj ponownie.
+Nierozpoznana przyczyna.
+Grze zabrakło pamięci.
+Jeden mod jest zainstalowany dwa razy.
+Brakuje moda, którego wymaga inny.
+Jeden z modów wymaga innej wersji Javy.
+Zbyt wiele plików otwartych naraz.
+Konsola odrzuciła shader.
+Program nagle się zatrzymał.
+Raportu nie zapisano: pełny dysk?
+Brak użytecznej pamięci USB.
+Za mało pamięci.
+Gra nagle się zatrzymała
+Raport może pomóc zrozumieć dlaczego. Chcesz go zobaczyć?
+Zobacz raport
+Opublikować ten raport?
+Każdy z linkiem będzie mógł go przeczytać. Konta, adresy i hasła są usuwane, ale nazwy modów i instancji nie.
+Opublikuj

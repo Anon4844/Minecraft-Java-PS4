@@ -243,7 +243,6 @@ Ativo
 Desativado: o jogo o ignora
 não foi possível remover %s
 não foi possível alterar %s
-não foi possível gravar: %s (%d)
 Procurando o modpack
 modpack recusado
 este modpack não tem arquivo para nossas versões
@@ -351,3 +350,67 @@ Nenhum carregador de shaders instalado: é preciso OptiFine, Iris ou Oculus.
 O OptiFine não foi testado no PS4: sem garantias.
 Iris e Oculus dependem do Sodium ou Embeddium (OpenGL 4.5): provavelmente não funcionarão no PS4.
 memória insuficiente
+Compatibilidade: excelente
+Compatibilidade: boa
+Compatibilidade: média
+Compatibilidade: não testada
+Não foi possível compartilhar o relatório.
+Relatório copiado para o pen drive.
+Limpeza concluída.
+Conta Microsoft
+Relatório de falha
+Armazenamento
+Preparar
+Gerar um link
+Pen drive
+Fazer limpeza
+Sair da conta
+Entrar
+Lendo os registros...
+Copiando para o pen drive...
+Enviando o relatório...
+Reúne o que explica a última parada do jogo, para mostrar a alguém que possa ajudar.
+Nada é enviado sem sua permissão. Nomes de conta, endereços e senhas são removidos.
+Escaneie este código com um celular, ou copie o endereço, e depois envie.
+Gere um link para enviar de um celular, ou copie o relatório para um pen drive.
+Medindo...
+%s livres de %s
+Minecraft e suas bibliotecas
+Sons e texturas
+Instâncias, mundos e mods
+Registros e arquivos temporários
+Tudo está no disco do console. A limpeza não mexe nos mundos nem nos mods.
+Em um celular ou computador, abra este endereço e digite o código:
+Faltam %d min
+O jogador 1 pode entrar em servidores online com este nome.
+Conectando...
+Conecte sua conta para jogar online. O modo solo e a tela dividida funcionam sem conta.
+Sua senha nunca é digitada no console.
+Esta conta ainda não tem perfil Xbox. Crie um em xbox.com e tente de novo.
+O Xbox não está disponível no país desta conta.
+Conta de criança: um adulto precisa adicioná-la à família Microsoft.
+O Xbox pede a verificação desta conta. Faça em xbox.com e tente de novo.
+A Mojang ainda não autorizou este launcher a conectar contas.
+Esta conta não tem perfil do Minecraft Java.
+O login em uma conta ainda não está disponível.
+A Microsoft recusa o pedido deste launcher.
+O código expirou. Peça um novo.
+A conexão foi recusada no outro aparelho.
+A conexão falhou. Verifique a rede e tente de novo.
+Causa não reconhecida.
+Faltou memória para o jogo.
+Um mod está instalado em duplicidade.
+Falta um mod do qual outro precisa.
+Um mod exige outra versão do Java.
+Arquivos demais abertos ao mesmo tempo.
+O console recusou um shader.
+O programa parou de repente.
+Relatório não salvo: disco cheio?
+Nenhum pen drive utilizável.
+Memória insuficiente.
+O jogo parou de repente
+Um relatório pode ajudar a entender o motivo. Quer vê-lo?
+Ver o relatório
+Publicar este relatório?
+Qualquer pessoa com o link poderá ler. Contas, endereços e senhas são removidos, mas não os nomes dos mods e instâncias.
+Publicar

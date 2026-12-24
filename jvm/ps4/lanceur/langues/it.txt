@@ -243,7 +243,6 @@ Attiva
 Spenta: il gioco la ignora
 impossibile rimuovere %s
 impossibile modificare %s
-impossibile scrivere: %s (%d)
 Ricerca del modpack
 modpack rifiutato
 questo modpack non ha file per le nostre versioni
@@ -351,3 +350,67 @@ Nessun loader di shader installato: serve OptiFine, Iris o Oculus.
 OptiFine non è stato provato su PS4: nessuna garanzia.
 Iris e Oculus si basano su Sodium o Embeddium (OpenGL 4.5): probabilmente non funzioneranno su PS4.
 memoria insufficiente
+Compatibilità: ottima
+Compatibilità: buona
+Compatibilità: discreta
+Compatibilità: non provata
+Impossibile condividere il rapporto.
+Rapporto copiato sulla chiavetta USB.
+Pulizia completata.
+Account Microsoft
+Rapporto di arresto
+Archiviazione
+Prepara
+Ottieni un link
+Chiavetta USB
+Fai pulizia
+Esci
+Accedi
+Lettura dei registri...
+Copia sulla chiavetta USB...
+Invio del rapporto...
+Raccoglie ciò che spiega l'ultimo arresto del gioco, per mostrarlo a chi può aiutare.
+Nulla viene inviato senza il tuo consenso. Nomi account, indirizzi e password vengono rimossi.
+Scansiona questo codice con un telefono, o ricopia l'indirizzo, poi invialo.
+Ottieni un link da inviare da un telefono, o copia il rapporto su una chiavetta USB.
+Misurazione in corso...
+%s liberi su %s
+Minecraft e le sue librerie
+Suoni e texture
+Istanze, mondi e mod
+Registri e file temporanei
+Tutto è sul disco della console. La pulizia non tocca né i mondi né le mod.
+Su un telefono o un computer, apri questo indirizzo e digita il codice:
+Ancora %d min
+Il giocatore 1 può entrare nei server online con questo nome.
+Connessione...
+Collega il tuo account per giocare online. Il gioco in singolo e lo schermo diviso funzionano senza account.
+La tua password non viene mai digitata sulla console.
+Questo account non ha ancora un profilo Xbox. Crealo su xbox.com, poi riprova.
+Xbox non è disponibile nel paese di questo account.
+Account bambino: un adulto deve aggiungerlo alla sua famiglia Microsoft.
+Xbox chiede di verificare questo account. Fallo su xbox.com, poi riprova.
+Mojang non ha ancora autorizzato questo launcher a collegare account.
+Questo account non ha un profilo Minecraft Java.
+L'accesso a un account non è ancora disponibile.
+Microsoft rifiuta la richiesta di questo launcher.
+Il codice è scaduto. Chiedine uno nuovo.
+L'accesso è stato rifiutato sull'altro dispositivo.
+Accesso non riuscito. Controlla la rete, poi riprova.
+Causa non riconosciuta.
+Il gioco ha esaurito la memoria.
+Una mod è installata due volte.
+Manca una mod richiesta da un'altra.
+Una mod richiede un'altra versione di Java.
+Troppi file aperti contemporaneamente.
+La console ha rifiutato uno shader.
+Il programma si è arrestato di colpo.
+Rapporto non salvato: disco pieno?
+Nessuna chiavetta USB utilizzabile.
+Memoria insufficiente.
+Il gioco si è arrestato di colpo
+Un rapporto può aiutare a capire perché. Vuoi vederlo?
+Apri rapporto
+Pubblicare questo rapporto?
+Chiunque abbia il link potrà leggerlo. Account, indirizzi e password sono rimossi, ma non i nomi di mod e istanze.
+Pubblica

@@ -243,7 +243,6 @@ Activo
 Inactivo: el juego lo ignora
 no se puede quitar %s
 no se puede cambiar %s
-no se puede escribir: %s (%d)
 Buscando el modpack
 modpack rechazado
 este modpack no tiene archivo para nuestras versiones
@@ -351,3 +350,67 @@ No hay cargador de shaders instalado: hace falta OptiFine, Iris u Oculus.
 OptiFine no se ha probado en PS4: sin garantías.
 Iris y Oculus dependen de Sodium o Embeddium (OpenGL 4.5): seguramente no funcionen en PS4.
 memoria insuficiente
+Compatibilidad: excelente
+Compatibilidad: buena
+Compatibilidad: regular
+Compatibilidad: sin probar
+No se pudo compartir el informe.
+Informe copiado en la memoria USB.
+Limpieza terminada.
+Cuenta Microsoft
+Informe de fallo
+Almacenamiento
+Preparar
+Obtener un enlace
+Memoria USB
+Hacer limpieza
+Cerrar sesión
+Iniciar sesión
+Leyendo los registros...
+Copiando en la memoria USB...
+Enviando el informe...
+Reúne lo que explica el último cierre del juego, para enseñárselo a alguien que pueda ayudar.
+No se envía nada sin tu permiso. Se quitan los nombres de cuenta, direcciones y contraseñas.
+Escanea este código con un teléfono, o copia la dirección, y luego envíala.
+Obtén un enlace para enviar desde un teléfono, o copia el informe en una memoria USB.
+Midiendo...
+%s libres de %s
+Minecraft y sus bibliotecas
+Sonidos y texturas
+Instancias, mundos y mods
+Registros y archivos temporales
+Todo está en el disco de la consola. La limpieza no toca ni los mundos ni los mods.
+En un teléfono u ordenador, abre esta dirección y escribe el código:
+Quedan %d min
+El jugador 1 puede entrar en servidores en línea con este nombre.
+Conectando...
+Inicia sesión con tu cuenta para jugar en línea. El modo solo y la pantalla dividida funcionan sin cuenta.
+Tu contraseña nunca se escribe en la consola.
+Esta cuenta aún no tiene perfil de Xbox. Créalo en xbox.com y vuelve a intentarlo.
+Xbox no está disponible en el país de esta cuenta.
+Cuenta infantil: un adulto debe añadirla a su familia Microsoft.
+Xbox pide verificar esta cuenta. Hazlo en xbox.com y vuelve a intentarlo.
+Mojang aún no ha autorizado a este launcher a conectar cuentas.
+Esta cuenta no tiene perfil de Minecraft Java.
+El inicio de sesión aún no está disponible.
+Microsoft rechaza la solicitud de este launcher.
+El código ha caducado. Pide uno nuevo.
+La conexión se rechazó en el otro dispositivo.
+La conexión falló. Comprueba la red y vuelve a intentarlo.
+Causa no reconocida.
+El juego se quedó sin memoria.
+Un mod está instalado dos veces.
+Falta un mod que otro necesita.
+Un mod requiere otra versión de Java.
+Demasiados archivos abiertos a la vez.
+La consola rechazó un shader.
+El programa se detuvo bruscamente.
+Informe no guardado: ¿disco lleno?
+No hay memoria USB utilizable.
+Memoria insuficiente.
+El juego se cerró de golpe
+Un informe puede ayudar a entender por qué. ¿Quieres verlo?
+Ver el informe
+¿Publicar este informe?
+Cualquiera con el enlace podrá leerlo. Se quitan cuentas, direcciones y contraseñas, pero no los nombres de mods e instancias.
+Publicar

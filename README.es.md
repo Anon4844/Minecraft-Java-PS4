@@ -1,3 +1,5 @@
+<img src="images/logo.png" alt="" width="120">
+
 # Atelier Minecraft PS4
 
 [English](README.md) · [Français](README.fr.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [العربية](README.ar.md) · [Deutsch](README.de.md) · **Español**
@@ -27,6 +29,9 @@ El paquete (PKG) no contiene ningún archivo de Minecraft. El launcher los desca
 - Actualizar, desactivar o quitar un mod.
 - Comprobar los mods de una instancia (dependencias que faltan, duplicados, versión equivocada) y reparar lo que se pueda.
 - Jugar con el mando, con sonido.
+- Reanudar una descarga interrumpida donde se había quedado.
+- Ver el espacio ocupado en el disco y hacer limpieza, sin tocar los mundos ni los mods.
+- Tras un fallo, preparar un informe para compartir: un enlace y un código QR, o una copia en una memoria USB. No se envía nada sin tu consentimiento.
 - Activar el plugin GnmScale para el juego, si lo has instalado tú. La compatibilidad con este launcher no se ha verificado.
 
 ## Pantalla dividida para dos (Minecraft 1.8.9, con o sin Forge)
@@ -68,6 +73,10 @@ El launcher busca las versiones nuevas en las «Releases» de este repositorio. 
 |---|---|
 | ![Mods instalados](images/launcher-mods.png) | ![Comprobación](images/launcher-verification.png) |
 
+| Informe de fallo | Almacenamiento |
+|---|---|
+| ![Informe de fallo](images/launcher-rapport.png) | ![Almacenamiento](images/launcher-stockage.png) |
+
 | Minecraft 1.8.9 | Minecraft 1.21.1 con Fabric |
 |---|---|
 | ![Juego 1.8.9](images/jeu-1.8.9.png) | ![Juego 1.21.1](images/jeu-1.21.1-fabric.png) |
@@ -81,7 +90,7 @@ Necesitas:
 - una PS4 con GoldHEN;
 - una conexión de red en la consola.
 
-Las consolas probadas usan el software de sistema 12.00 y 14.00.
+Las consolas probadas usan el software de sistema 11.00 y 14.00.
 
 1. Descarga el PKG desde la página «Releases» de este repositorio.
 2. Cópialo en una memoria USB, o en `/data/pkg` en la consola.
@@ -201,11 +210,21 @@ Que una versión esté «jugada» no quiere decir que funcionen todos sus cargad
 | 1.21.11 | Vanilla | Regular | 79.9 |
 | 26.1.2 | Vanilla | Buena | 32.0 |
 
-Mediciones hechas el 24 de diciembre de 2026 en dos PS4 (software de sistema 12.00 y 14.00): una partida nueva por prueba, tiempo medio por imagen girando la cámara, justo después de llegar al mundo. Excelente: 40 imágenes por segundo o más. Buena: 25 o más. Regular: por debajo. Una versión que no aparece en la tabla no se ha medido.
+Mediciones hechas el 24 de diciembre de 2026 en dos PS4 (software de sistema 11.00 y 14.00): una partida nueva por prueba, tiempo medio por imagen girando la cámara, justo después de llegar al mundo. Excelente: 40 imágenes por segundo o más. Buena: 25 o más. Regular: por debajo. Una versión que no aparece en la tabla no se ha medido.
+
+## Equipo de pruebas
+
+| Soporte | Software | Disco |
+|---|---|---|
+| [ShadPS4](https://github.com/shadps4-emu/shadPS4) | Emulador, en PC | |
+| PS4 Fat | 11.00 con GoldHEN | Disco duro, 500 GB |
+| PS4 Slim | 14.00 con GoldHEN | Disco duro de 5400 rpm, 250 GB |
+
+La PS4 Pro nunca se ha probado.
 
 ## Límites conocidos
 
-- Todavía no se puede iniciar sesión con una cuenta de Microsoft. Por eso el juego es de un jugador, con un nombre local.
+- El inicio de sesión con una cuenta de Microsoft está escrito pero todavía no está abierto: espera la autorización de Mojang. Por eso el juego es de un jugador, con un nombre local.
 - La pantalla dividida está limitada a dos jugadores y a Minecraft 1.8.9.
 - No hay CurseForge.
 - Shaders: necesitan OptiFine, Iris u Oculus. Ninguno se ha probado en PS4, e Iris y Oculus probablemente no funcionarán.
@@ -258,11 +277,11 @@ Las fuentes de terceros y las herramientas no están en el repositorio. Los scri
 
 ## Créditos
 
-Este proyecto se apoya en el trabajo de muchas personas. La lista está en [CREDITS.md](CREDITS.md).
+Este proyecto se apoya en el trabajo de muchas personas. Otros tres equipos también han llevado Minecraft Java a la PS4: gracias a [CyreneLauncher](https://github.com/CyreneLauncher/CyreneLauncher), a [TPSLauncher](https://github.com/joaopradott-spec/TPSLauncher) y a Roberix Launcher (Minu Studios). La lista completa está en [CREDITS.es.md](CREDITS.es.md).
 
 ## Licencia
 
-El código de este proyecto se distribuye bajo la licencia GPL-2.0 o, a tu elección, cualquier versión posterior (SPDX: `GPL-2.0-or-later`). Los programas compilados contienen HotSpot: se distribuyen bajo GPL-2.0. Los componentes de terceros conservan sus propias licencias, indicadas en [CREDITS.md](CREDITS.md). Los textos de las licencias y las direcciones de las fuentes están en [jvm/ps4/licences](jvm/ps4/licences/AVIS.txt).
+El código de este proyecto se distribuye bajo la licencia GPL-2.0 o, a tu elección, cualquier versión posterior (SPDX: `GPL-2.0-or-later`). Los programas compilados contienen HotSpot: se distribuyen bajo GPL-2.0. Los componentes de terceros conservan sus propias licencias, indicadas en [CREDITS.es.md](CREDITS.es.md). Los textos de las licencias y las direcciones de las fuentes están en [jvm/ps4/licences](jvm/ps4/licences/AVIS.txt).
 
 ## Aviso
 

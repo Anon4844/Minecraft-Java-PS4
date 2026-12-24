@@ -243,7 +243,6 @@ Zapnutý
 Vypnutý: hra ho ignoruje
 nelze odebrat %s
 nelze změnit %s
-nelze zapsat: %s (%d)
 Hledání modpacku
 modpack odmítnut
 modpack nemá soubor pro naše verze
@@ -351,3 +350,67 @@ Duplicita s %s: nechte jen jeden.
 OptiFine nebyl na PS4 vyzkoušen: bez záruky.
 Iris a Oculus vyžadují Sodium nebo Embeddium (OpenGL 4.5): na PS4 asi nepoběží.
 nedostatek paměti
+Kompatibilita: výborná
+Kompatibilita: dobrá
+Kompatibilita: průměrná
+Kompatibilita: neotestováno
+Hlášení se nepodařilo sdílet.
+Hlášení zkopírováno na USB disk.
+Úklid dokončen.
+Účet Microsoft
+Hlášení o pádu
+Úložiště
+Připravit
+Získat odkaz
+USB disk
+Uklidit
+Odhlásit se
+Přihlásit se
+Čtení protokolů...
+Kopírování na USB disk...
+Odesílání hlášení...
+Shromáždí, co vysvětluje poslední pád hry, abyste to ukázali někomu, kdo pomůže.
+Bez vašeho souhlasu se nic neposílá. Jména účtů, adresy a hesla se odstraní.
+Naskenujte tento kód telefonem nebo opište adresu a pak ji pošlete.
+Získejte odkaz k odeslání z telefonu, nebo zkopírujte hlášení na USB disk.
+Probíhá měření...
+Volných %s z %s
+Minecraft a jeho knihovny
+Zvuky a textury
+Instance, světy a mody
+Protokoly a dočasné soubory
+Vše je na disku konzole. Úklid se nedotkne světů ani modů.
+Na telefonu nebo počítači otevřete tuto adresu a zadejte kód:
+Ještě %d min
+Hráč 1 se může pod tímto jménem připojit na online servery.
+Připojování...
+Pro hraní online připojte svůj účet. Sólo hra a dělená obrazovka fungují bez účtu.
+Heslo se na konzoli nikdy nezadává.
+Tento účet ještě nemá profil Xbox. Vytvořte ho na xbox.com a zkuste to znovu.
+Xbox není v zemi tohoto účtu dostupný.
+Dětský účet: dospělý ho musí přidat do své rodiny Microsoft.
+Xbox žádá ověření účtu. Proveďte ho na xbox.com a zkuste to znovu.
+Mojang tomuto launcheru zatím nepovolil přihlašovat účty.
+Tento účet nemá profil Minecraft Java.
+Přihlášení k účtu zatím není dostupné.
+Microsoft požadavek tohoto launcheru odmítá.
+Platnost kódu vypršela. Vyžádejte si nový.
+Přihlášení bylo na druhém zařízení odmítnuto.
+Přihlášení selhalo. Zkontrolujte síť a zkuste to znovu.
+Příčina nerozpoznána.
+Hře došla paměť.
+Jeden mod je nainstalován dvakrát.
+Chybí mod, který jiný potřebuje.
+Některý mod vyžaduje jinou verzi Javy.
+Příliš mnoho souborů otevřených najednou.
+Konzole odmítla shader.
+Program se náhle zastavil.
+Hlášení neuloženo: plný disk?
+Žádný použitelný USB disk.
+Nedostatek paměti.
+Hra se náhle zastavila
+Hlášení může pomoci pochopit proč. Chcete ho zobrazit?
+Zobrazit hlášení
+Zveřejnit toto hlášení?
+Přečte si ho každý, kdo má odkaz. Účty, adresy a hesla se odstraní, názvy modů a instancí ne.
+Zveřejnit

@@ -243,7 +243,6 @@ Aktív
 Kikapcsolva: a játék nem veszi figyelembe
 nem távolítható el: %s
 nem módosítható: %s
-nem írható: %s (%d)
 Modcsomag keresése
 modcsomag elutasítva
 ennek a csomagnak nincs fájlja a verzióinkhoz
@@ -351,3 +350,67 @@ Nincs shaderbetöltő: OptiFine, Iris vagy Oculus kell.
 Az OptiFine nincs kipróbálva PS4-en: nincs garancia.
 Az Iris és az Oculus a Sodiumra vagy Embeddiumra épül (OpenGL 4.5): PS4-en aligha működnek.
 nincs elég memória
+Kompatibilitás: kiváló
+Kompatibilitás: jó
+Kompatibilitás: közepes
+Kompatibilitás: nem tesztelt
+A jelentést nem sikerült megosztani.
+A jelentés átmásolva az USB-meghajtóra.
+A takarítás kész.
+Microsoft-fiók
+Összeomlási jelentés
+Tárhely
+Előkészítés
+Link kérése
+USB-meghajtó
+Takarítás
+Kijelentkezés
+Bejelentkezés
+Naplók olvasása...
+Másolás az USB-meghajtóra...
+Jelentés küldése...
+Összegyűjti, ami a játék utolsó leállását magyarázza, hogy megmutasd valakinek, aki segíthet.
+Semmit sem küldünk a beleegyezésed nélkül. A fióknevek, címek és jelszavak törlődnek.
+Olvasd be ezt a kódot telefonnal, vagy írd le a címet, majd küldd el.
+Kérj linket telefonról küldéshez, vagy másold a jelentést USB-meghajtóra.
+Mérés folyamatban...
+%s szabad, összesen %s
+A Minecraft és könyvtárai
+Hangok és textúrák
+Telepítések, világok és modok
+Naplók és ideiglenes fájlok
+Minden a konzol lemezén van. A takarítás nem nyúl a világokhoz és a modokhoz.
+Telefonon vagy számítógépen nyisd meg ezt a címet, és írd be a kódot:
+Még %d perc
+Az 1. játékos ezen a néven csatlakozhat online szerverekhez.
+Csatlakozás...
+Az online játékhoz csatlakoztasd a fiókodat. Az egyjátékos és az osztott képernyő fiók nélkül is megy.
+A jelszavadat soha nem kell beírni a konzolon.
+Ennek a fióknak még nincs Xbox-profilja. Hozd létre az xbox.com oldalon, majd próbáld újra.
+Az Xbox nem érhető el a fiók országában.
+Gyermekfiók: egy felnőttnek hozzá kell adnia a Microsoft-családjához.
+Az Xbox a fiók ellenőrzését kéri. Végezd el az xbox.com oldalon, majd próbáld újra.
+A Mojang még nem engedélyezte ennek a launchernek a fiókok bejelentkeztetését.
+Ennek a fióknak nincs Minecraft Java profilja.
+A fiókba való bejelentkezés még nem érhető el.
+A Microsoft elutasítja a launcher kérését.
+A kód lejárt. Kérj újat.
+A bejelentkezést elutasították a másik eszközön.
+A bejelentkezés sikertelen. Ellenőrizd a hálózatot, majd próbáld újra.
+Ismeretlen ok.
+A játéknak elfogyott a memóriája.
+Egy mod kétszer van telepítve.
+Hiányzik egy mod, amelyre egy másiknak szüksége van.
+Egy mod másik Java-verziót igényel.
+Túl sok fájl van egyszerre megnyitva.
+A konzol elutasított egy shadert.
+A program hirtelen leállt.
+A jelentés nincs mentve: megtelt a lemez?
+Nincs használható USB-meghajtó.
+Nincs elég memória.
+A játék hirtelen leállt
+Egy jelentés segíthet megérteni az okot. Megnézed?
+Jelentés megtekintése
+Közzéteszed a jelentést?
+A link birtokában bárki elolvashatja. A fiókok, címek és jelszavak törlődnek, a modok és telepítések neve nem.
+Közzététel

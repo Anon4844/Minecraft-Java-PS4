@@ -24,7 +24,7 @@ cp "$LIB"/{rt,jce,jsse,charsets,resources}.jar jre/lib/
 cp -r "$LIB"/{security,meta-index,tzdb.dat,currency.data,net.properties,logging.properties,content-types.properties,calendars.properties,management} jre/lib/
 cp "$LIB"/ext/{sunjce_provider,sunec,localedata}.jar jre/lib/ext/
 rmdir jre/lib/amd64
-cp "$ROOT/ps4/ssh/icon0.png" sce_sys/icon0.png
+cp "$ROOT"/ps4/icone/{icon0,pic1}.png sce_sys/
 # les licences accompagnent le paquet publié (wolfSSL n'y est pas)
 [ -z "$P" ] || { mkdir licences; cp "$ROOT"/ps4/licences/* licences/; rm licences/wolfSSL.txt; }
 "$ROOT/tools/llvm/bin/llvm-nm" -D --undefined-only "$M/java.elf" | awk '{print $NF}' | sort -u > imports.txt

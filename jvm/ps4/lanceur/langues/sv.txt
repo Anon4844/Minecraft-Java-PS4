@@ -243,7 +243,6 @@ På
 Av: spelet ignorerar den
 kan inte ta bort %s
 kan inte ändra %s
-kan inte skriva: %s (%d)
 Söker modpaketet
 modpaketet nekat
 modpaketet har ingen fil för våra versioner
@@ -351,3 +350,67 @@ Ingen shaderladdare installerad: OptiFine, Iris eller Oculus krävs.
 OptiFine har inte testats på PS4: inga garantier.
 Iris och Oculus bygger på Sodium eller Embeddium (OpenGL 4.5): de fungerar troligen inte på PS4.
 för lite minne
+Kompatibilitet: utmärkt
+Kompatibilitet: bra
+Kompatibilitet: medel
+Kompatibilitet: ej testad
+Rapporten kunde inte delas.
+Rapporten kopierad till USB-minnet.
+Städningen är klar.
+Microsoft-konto
+Kraschrapport
+Lagring
+Förbered
+Hämta en länk
+USB-minne
+Städa
+Logga ut
+Logga in
+Läser loggarna...
+Kopierar till USB-minnet...
+Skickar rapporten...
+Samlar det som förklarar spelets senaste krasch, för att visa någon som kan hjälpa.
+Inget skickas utan ditt godkännande. Kontonamn, adresser och lösenord tas bort.
+Skanna koden med en telefon, eller skriv av adressen, och skicka den sedan.
+Hämta en länk att skicka från en telefon, eller kopiera rapporten till ett USB-minne.
+Mäter...
+%s ledigt av %s
+Minecraft och dess bibliotek
+Ljud och texturer
+Instanser, världar och moddar
+Loggar och tillfälliga filer
+Allt finns på konsolens disk. Städningen rör varken världar eller moddar.
+Öppna den här adressen på en telefon eller dator och skriv in koden:
+%d min kvar
+Spelare 1 kan gå med på onlineservrar under det här namnet.
+Ansluter...
+Logga in på ditt konto för att spela online. Solo och delad skärm fungerar utan konto.
+Ditt lösenord skrivs aldrig in på konsolen.
+Kontot har ingen Xbox-profil än. Skapa en på xbox.com och försök igen.
+Xbox finns inte i det här kontots land.
+Barnkonto: en vuxen måste lägga till det i sin Microsoft-familj.
+Xbox vill verifiera kontot. Gör det på xbox.com och försök igen.
+Mojang har ännu inte tillåtit den här launchern att logga in konton.
+Kontot har ingen Minecraft Java-profil.
+Inloggning på konto är inte tillgänglig än.
+Microsoft avvisar den här launcherns begäran.
+Koden har gått ut. Begär en ny.
+Inloggningen nekades på den andra enheten.
+Inloggningen misslyckades. Kontrollera nätverket och försök igen.
+Okänd orsak.
+Spelet fick slut på minne.
+En modd är installerad två gånger.
+En modd som en annan behöver saknas.
+En modd kräver en annan Java-version.
+För många filer öppna samtidigt.
+Konsolen avvisade en shader.
+Programmet stannade plötsligt.
+Rapporten sparades inte: full disk?
+Inget användbart USB-minne.
+Otillräckligt minne.
+Spelet stannade plötsligt
+En rapport kan hjälpa att förstå varför. Vill du se den?
+Visa rapporten
+Publicera rapporten?
+Alla med länken kan läsa den. Konton, adresser och lösenord tas bort, men inte namn på moddar och instanser.
+Publicera

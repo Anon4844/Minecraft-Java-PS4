@@ -243,7 +243,6 @@ Käytössä
 Pois: peli ohittaa sen
 ei voi poistaa: %s
 ei voi muuttaa: %s
-ei voi kirjoittaa: %s (%d)
 Etsitään modipakettia
 modipaketti hylätty
 paketissa ei ole tiedostoa versioillemme
@@ -351,3 +350,67 @@ Shaderilataajaa ei ole: tarvitaan OptiFine, Iris tai Oculus.
 OptiFinea ei ole kokeiltu PS4:llä: ei takuuta.
 Iris ja Oculus tarvitsevat Sodiumin tai Embeddiumin (OpenGL 4.5): PS4:llä ne tuskin toimivat.
 muisti ei riitä
+Yhteensopivuus: erinomainen
+Yhteensopivuus: hyvä
+Yhteensopivuus: kohtalainen
+Yhteensopivuus: testaamaton
+Raporttia ei voitu jakaa.
+Raportti kopioitu USB-muistille.
+Siivous valmis.
+Microsoft-tili
+Kaatumisraportti
+Tallennustila
+Valmistele
+Hae linkki
+USB-muisti
+Siivoa
+Kirjaudu ulos
+Kirjaudu sisään
+Luetaan lokeja...
+Kopioidaan USB-muistille...
+Lähetetään raporttia...
+Kokoaa sen, mikä selittää pelin viime kaatumisen, näytettäväksi jollekulle, joka voi auttaa.
+Mitään ei lähetetä ilman lupaasi. Tilien nimet, osoitteet ja salasanat poistetaan.
+Skannaa koodi puhelimella tai kirjoita osoite muistiin ja lähetä se sitten.
+Hae linkki puhelimesta lähetettäväksi tai kopioi raportti USB-muistille.
+Mitataan...
+%s vapaana / %s
+Minecraft ja sen kirjastot
+Äänet ja tekstuurit
+Asennukset, maailmat ja modit
+Lokit ja väliaikaiset tiedostot
+Kaikki on konsolin levyllä. Siivous ei koske maailmoihin eikä modeihin.
+Avaa tämä osoite puhelimella tai tietokoneella ja kirjoita koodi:
+Vielä %d min
+Pelaaja 1 voi liittyä verkkopalvelimille tällä nimellä.
+Yhdistetään...
+Yhdistä tilisi pelataksesi verkossa. Yksinpeli ja jaettu näyttö toimivat ilman tiliä.
+Salasanaasi ei koskaan kirjoiteta konsolilla.
+Tilillä ei ole vielä Xbox-profiilia. Luo se osoitteessa xbox.com ja yritä uudelleen.
+Xbox ei ole saatavilla tämän tilin maassa.
+Lapsen tili: aikuisen on lisättävä se Microsoft-perheeseensä.
+Xbox vaatii tilin vahvistuksen. Tee se osoitteessa xbox.com ja yritä uudelleen.
+Mojang ei ole vielä sallinut tämän launcherin kirjata tilejä sisään.
+Tilillä ei ole Minecraft Java -profiilia.
+Tilille kirjautuminen ei ole vielä käytettävissä.
+Microsoft hylkää tämän launcherin pyynnön.
+Koodi on vanhentunut. Pyydä uusi.
+Kirjautuminen hylättiin toisella laitteella.
+Kirjautuminen epäonnistui. Tarkista verkko ja yritä uudelleen.
+Syytä ei tunnistettu.
+Pelin muisti loppui.
+Yksi modi on asennettu kahdesti.
+Toisen modin tarvitsema modi puuttuu.
+Jokin modi vaatii toisen Java-version.
+Liian monta tiedostoa auki yhtä aikaa.
+Konsoli hylkäsi shaderin.
+Ohjelma pysähtyi äkillisesti.
+Raporttia ei tallennettu: onko levy täynnä?
+Ei käyttökelpoista USB-muistia.
+Muisti ei riitä.
+Peli pysähtyi äkillisesti
+Raportti voi auttaa ymmärtämään miksi. Haluatko nähdä sen?
+Näytä raportti
+Julkaistaanko raportti?
+Linkin saanut voi lukea sen. Tilit, osoitteet ja salasanat poistetaan, mutta modien ja asennusten nimiä ei.
+Julkaise

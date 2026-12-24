@@ -95,6 +95,7 @@ public class Duo {
             if (b[i].equals("--gameDir")) { File d = new File(b[i + 1]), j = new File(d, "joueur2"); preparer(d, j); b[++i] = j.getPath(); }
             else if (b[i].equals("--width")) b[++i] = String.valueOf(Integer.parseInt(b[i]) / 2);
             else if (b[i].equals("--username")) b[++i] = System.getProperty("ps4.joueur2", "Joueur2");
+            else if (b[i].equals("--accessToken")) b[++i] = "0";       // le compte est celui du joueur 1
             else if (b[i].equals("--uuid")) b[++i] = UUID.nameUUIDFromBytes(("OfflinePlayer:" + System.getProperty("ps4.joueur2", "Joueur2")).getBytes("UTF-8")).toString().replace("-", "");
         }
         Thread t = new Thread(null, new Runnable() { public void run() {

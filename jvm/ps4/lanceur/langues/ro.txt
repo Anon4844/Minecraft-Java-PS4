@@ -243,7 +243,6 @@ Activ
 Oprit: jocul îl ignoră
 nu se poate elimina %s
 nu se poate modifica %s
-nu se poate scrie: %s (%d)
 Se caută modpack-ul
 modpack refuzat
 modpack-ul nu are fișier pentru versiunile noastre
@@ -351,3 +350,67 @@ Niciun încărcător de shadere: e nevoie de OptiFine, Iris sau Oculus.
 OptiFine nu a fost testat pe PS4: fără garanții.
 Iris și Oculus depind de Sodium sau Embeddium (OpenGL 4.5): probabil nu vor merge pe PS4.
 memorie insuficientă
+Compatibilitate: excelentă
+Compatibilitate: bună
+Compatibilitate: medie
+Compatibilitate: netestată
+Raportul nu a putut fi partajat.
+Raport copiat pe stickul USB.
+Curățenie terminată.
+Cont Microsoft
+Raport de eroare
+Stocare
+Pregătește
+Obține un link
+Stick USB
+Fă curățenie
+Deconectează-te
+Conectează-te
+Se citesc jurnalele...
+Se copiază pe stickul USB...
+Se trimite raportul...
+Adună ce explică ultima oprire a jocului, ca să fie arătat cuiva care poate ajuta.
+Nimic nu se trimite fără acordul tău. Numele de cont, adresele și parolele sunt eliminate.
+Scanează acest cod cu un telefon sau copiază adresa, apoi trimite-o.
+Obține un link de trimis de pe telefon sau copiază raportul pe un stick USB.
+Se măsoară...
+%s liberi din %s
+Minecraft și bibliotecile sale
+Sunete și texturi
+Instanțe, lumi și moduri
+Jurnale și fișiere temporare
+Totul e pe discul consolei. Curățenia nu atinge nici lumile, nici modurile.
+Pe un telefon sau calculator, deschide această adresă și scrie codul:
+Încă %d min
+Jucătorul 1 poate intra pe servere online cu acest nume.
+Se conectează...
+Conectează-ți contul pentru a juca online. Jocul solo și ecranul împărțit merg fără cont.
+Parola ta nu se tastează niciodată pe consolă.
+Contul nu are încă profil Xbox. Creează-l pe xbox.com, apoi încearcă din nou.
+Xbox nu este disponibil în țara acestui cont.
+Cont de copil: un adult trebuie să-l adauge în familia sa Microsoft.
+Xbox cere verificarea contului. Fă-o pe xbox.com, apoi încearcă din nou.
+Mojang nu a autorizat încă acest launcher să conecteze conturi.
+Acest cont nu are profil Minecraft Java.
+Conectarea la un cont nu este încă disponibilă.
+Microsoft refuză cererea acestui launcher.
+Codul a expirat. Cere unul nou.
+Conectarea a fost refuzată pe celălalt dispozitiv.
+Conectarea a eșuat. Verifică rețeaua, apoi încearcă din nou.
+Cauză nerecunoscută.
+Jocul a rămas fără memorie.
+Un mod este instalat de două ori.
+Lipsește un mod de care are nevoie altul.
+Un mod cere altă versiune de Java.
+Prea multe fișiere deschise simultan.
+Consola a refuzat un shader.
+Programul s-a oprit brusc.
+Raport nesalvat: disc plin?
+Niciun stick USB utilizabil.
+Memorie insuficientă.
+Jocul s-a oprit brusc
+Un raport poate ajuta să înțelegi de ce. Vrei să-l vezi?
+Vezi raportul
+Publici acest raport?
+Oricine are linkul îl poate citi. Conturile, adresele și parolele sunt eliminate, dar nu numele modurilor și instanțelor.
+Publică

@@ -174,7 +174,7 @@ else
              "$ROOT"/tools/wolfssh/src/{internal,io,keygen,log,ossh,port,ssh,wolfsftp}.c "$ROOT"/tools/wolfssl/src/{internal,keys,ssl,tls,tls13,wolfio}.c)
     ATELIER=("$ROOT"/ps4/ssh/{ssh_ps4,commandes,jpeg}.c)
 fi
-for f in "${CHIFFRE[@]}" "$ROOT"/ps4/lanceur/{json,https,coeur,ecran,texte,images,greffon,maj,langues}.c "${ATELIER[@]}"; do
+for f in "${CHIFFRE[@]}" "$ROOT"/ps4/lanceur/{json,https,coeur,compte,ecran,texte,images,greffon,maj,langues,rapport,qr,stockage}.c "${ATELIER[@]}"; do
     compile ssh "$f" -I"$ZLIB" "${WS[@]}" "${MOT[@]}"
 done
 # Images du launcher (tous les moteurs) : libwebp, décodeur seul (BSD), et stb_image (domaine public)

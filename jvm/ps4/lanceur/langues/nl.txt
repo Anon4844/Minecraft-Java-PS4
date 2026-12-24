@@ -243,7 +243,6 @@ Aan
 Uit: het spel negeert hem
 kan %s niet verwijderen
 kan %s niet wijzigen
-kan niet schrijven: %s (%d)
 Modpack zoeken
 modpack geweigerd
 dit modpack heeft geen bestand voor onze versies
@@ -351,3 +350,67 @@ Geen shaderloader geïnstalleerd: je hebt OptiFine, Iris of Oculus nodig.
 OptiFine is niet getest op PS4: geen garantie.
 Iris en Oculus steunen op Sodium of Embeddium (OpenGL 4.5): ze werken wellicht niet op PS4.
 onvoldoende geheugen
+Compatibiliteit: uitstekend
+Compatibiliteit: goed
+Compatibiliteit: matig
+Compatibiliteit: niet getest
+Het rapport kon niet worden gedeeld.
+Rapport gekopieerd naar de USB-stick.
+Opruimen voltooid.
+Microsoft-account
+Crashrapport
+Opslag
+Voorbereiden
+Link ophalen
+USB-stick
+Opruimen
+Uitloggen
+Inloggen
+Logboeken lezen...
+Kopiëren naar de USB-stick...
+Rapport verzenden...
+Verzamelt wat de laatste crash van het spel verklaart, om te laten zien aan iemand die kan helpen.
+Er wordt niets verzonden zonder je toestemming. Accountnamen, adressen en wachtwoorden worden verwijderd.
+Scan deze code met een telefoon of neem het adres over en verstuur het dan.
+Haal een link op om vanaf een telefoon te versturen, of kopieer het rapport naar een USB-stick.
+Bezig met meten...
+%s vrij van %s
+Minecraft en zijn bibliotheken
+Geluiden en texturen
+Instanties, werelden en mods
+Logboeken en tijdelijke bestanden
+Alles staat op de schijf van de console. Opruimen raakt werelden en mods niet aan.
+Open dit adres op een telefoon of computer en typ de code:
+Nog %d min
+Speler 1 kan onder deze naam online servers joinen.
+Verbinden...
+Koppel je account om online te spelen. Alleen spelen en split screen werken zonder account.
+Je wachtwoord wordt nooit op de console getypt.
+Dit account heeft nog geen Xbox-profiel. Maak het aan op xbox.com en probeer opnieuw.
+Xbox is niet beschikbaar in het land van dit account.
+Kinderaccount: een volwassene moet het aan zijn Microsoft-gezin toevoegen.
+Xbox vraagt om dit account te verifiëren. Doe dat op xbox.com en probeer opnieuw.
+Mojang heeft deze launcher nog niet toegestaan om accounts aan te melden.
+Dit account heeft geen Minecraft Java-profiel.
+Inloggen op een account is nog niet beschikbaar.
+Microsoft weigert het verzoek van deze launcher.
+De code is verlopen. Vraag een nieuwe aan.
+Het inloggen is op het andere apparaat geweigerd.
+Inloggen mislukt. Controleer het netwerk en probeer opnieuw.
+Oorzaak niet herkend.
+Het spel had te weinig geheugen.
+Een mod is dubbel geïnstalleerd.
+Er ontbreekt een mod die een andere nodig heeft.
+Een mod vraagt een andere Java-versie.
+Te veel bestanden tegelijk geopend.
+De console heeft een shader geweigerd.
+Het programma is plotseling gestopt.
+Rapport niet opgeslagen: schijf vol?
+Geen bruikbare USB-stick.
+Onvoldoende geheugen.
+Het spel is plotseling gestopt
+Een rapport kan helpen begrijpen waarom. Wil je het zien?
+Rapport bekijken
+Dit rapport publiceren?
+Iedereen met de link kan het lezen. Accounts, adressen en wachtwoorden worden verwijderd, namen van mods en instanties niet.
+Publiceren

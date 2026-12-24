@@ -243,7 +243,6 @@ På
 Av: spillet ignorerer den
 kan ikke fjerne %s
 kan ikke endre %s
-kan ikke skrive: %s (%d)
 Søker etter modpakken
 modpakke avvist
 modpakken har ingen fil for våre versjoner
@@ -351,3 +350,67 @@ Ingen shaderlaster installert: du trenger OptiFine, Iris eller Oculus.
 OptiFine er ikke testet på PS4: ingen garanti.
 Iris og Oculus bygger på Sodium eller Embeddium (OpenGL 4.5): de virker neppe på PS4.
 ikke nok minne
+Kompatibilitet: utmerket
+Kompatibilitet: bra
+Kompatibilitet: middels
+Kompatibilitet: ikke testet
+Rapporten kunne ikke deles.
+Rapporten er kopiert til USB-pinnen.
+Oppryddingen er ferdig.
+Microsoft-konto
+Krasjrapport
+Lagring
+Klargjør
+Hent en lenke
+USB-pinne
+Rydd opp
+Logg ut
+Logg inn
+Leser loggene...
+Kopierer til USB-pinnen...
+Sender rapporten...
+Samler det som forklarer spillets siste krasj, for å vise det til noen som kan hjelpe.
+Ingenting sendes uten ditt samtykke. Kontonavn, adresser og passord fjernes.
+Skann koden med en telefon, eller skriv av adressen, og send den deretter.
+Få en lenke å sende fra en telefon, eller kopier rapporten til en USB-pinne.
+Måler...
+%s ledig av %s
+Minecraft og bibliotekene
+Lyder og teksturer
+Instanser, verdener og modder
+Logger og midlertidige filer
+Alt ligger på konsollens disk. Oppryddingen rører verken verdener eller modder.
+Åpne denne adressen på en telefon eller datamaskin, og skriv inn koden:
+%d min igjen
+Spiller 1 kan bli med på nettservere under dette navnet.
+Kobler til...
+Logg inn på kontoen din for å spille på nett. Alene og delt skjerm virker uten konto.
+Passordet ditt skrives aldri inn på konsollen.
+Kontoen har ingen Xbox-profil ennå. Opprett den på xbox.com, og prøv igjen.
+Xbox er ikke tilgjengelig i kontoens land.
+Barnekonto: en voksen må legge den til i Microsoft-familien sin.
+Xbox krever bekreftelse av kontoen. Gjør det på xbox.com, og prøv igjen.
+Mojang har ennå ikke tillatt denne launcheren å logge inn kontoer.
+Kontoen har ingen Minecraft Java-profil.
+Innlogging på konto er ikke tilgjengelig ennå.
+Microsoft avviser forespørselen fra denne launcheren.
+Koden er utløpt. Be om en ny.
+Innloggingen ble avvist på den andre enheten.
+Innloggingen mislyktes. Sjekk nettverket, og prøv igjen.
+Ukjent årsak.
+Spillet gikk tom for minne.
+En modd er installert to ganger.
+En modd som en annen trenger, mangler.
+En modd krever en annen Java-versjon.
+For mange filer åpne samtidig.
+Konsollen avviste en shader.
+Programmet stoppet brått.
+Rapporten ble ikke lagret: full disk?
+Ingen brukbar USB-pinne.
+Ikke nok minne.
+Spillet stoppet brått
+En rapport kan hjelpe å forstå hvorfor. Vil du se den?
+Vis rapporten
+Publisere denne rapporten?
+Alle med lenken kan lese den. Kontoer, adresser og passord fjernes, men ikke navn på modder og instanser.
+Publiser
