@@ -1,4 +1,4 @@
-> "$OUT/log/fself.txt" ||       # chemins relatifs : cet outil les écrit dans le programme#!/usr/bin/env bash
+#!/usr/bin/env bash
 # Compile JamVM et les bibliothèques natives du JDK 8 pour la PS4, en un seul
 # exécutable : build/ps4_jvm/java.elf puis build/ps4_jvm/eboot.bin.
 set -eu
@@ -227,7 +227,7 @@ lier() {     # sortie, objets en plus
 "$BIN/clang" "${WS[@]}" -c "$ROOT/ps4/ssh/chargeur.c" -o "$OUT/chargeur.o" && lier "$OUT/java.elf" "$OUT/chargeur.o"
 "$BIN/clang" "${WS[@]}" -DTLS_RESERVE=16 -c "$ROOT/ps4/ssh/chargeur.c" -o "$OUT/chargeur_maj.o" && lier "$OUT/nouveau.elf" "$OUT/chargeur_maj.o"
 (cd "$OUT" && OO_PS4_TOOLCHAIN="$TC" "$TC/bin/linux/create-fself" -in java.elf -out java.oelf -eboot eboot.bin -ptype fake \
-    -library-path "$TC/lib") > "$OUT/log/fself.txt"       # chemins relatifs : l'outil les écrit dans le programme || { cat "$OUT/log/fself.txt"; exit 1; }
+    -library-path "$TC/lib") > "$OUT/log/fself.txt" || { cat "$OUT/log/fself.txt"; exit 1; }
 echo "OK : $OUT/eboot.bin ($(wc -l < "$OUT/gen/jni.txt") fonctions JNI)"
 # Le même moteur avec le pilote Mesa à la place de notre OpenGL (ps4/mesa/construire.sh) : nouveau_mesa.elf
 if [ -n "$JV" ] && [ -e "$ROOT/build/mesa/mesa.o" ]; then
