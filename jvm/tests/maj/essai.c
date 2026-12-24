@@ -51,6 +51,7 @@ int httpsDemander(Connexion *c, const char *url, const char *type, const char *c
 /* ---- démarrage : le code de chargeur.c, et un chargement feint ---- */
 #define NOUVEAU ATELIER "/nouveau.elf"
 #define DEBUG_ELF ATELIER "/debug/nouveau.elf"
+static void *const debug_lien[2];
 #define TEMOIN  ATELIER "/nouveau.essai"
 #define SUITE ATELIER "/suite.txt"
 static void dire(const char *fmt, ...) { va_list a; va_start(a, fmt); vprintf(fmt, a); va_end(a); }
