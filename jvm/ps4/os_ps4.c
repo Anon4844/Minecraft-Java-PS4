@@ -504,8 +504,9 @@ int fstatvfs(int fd, struct statvfs *s) {
     memset(&b, 0, sizeof(b)); memset(s, 0, sizeof(*s));
     rc = _fstatfs(fd, &b);
     if(rc != 0 && (rc == -1 ? errno : rc) == EBADF) { errno = EBADF; return -1; }
-    /* interdit aux applications (EPERM) : place inconnue, on annonce 8 Go libres pour que personne ne renonce à écrire */
-    if(rc != 0) { memset(&b, 0, sizeof(b)); b.bsize = 16384; b.blocks = b.bfree = b.bavail = 1 << 19; }
+    /* interdit aux applications (EPERM) : place inconnue, on annonce 8 Go libres pour que personne ne renonce à écrire.
+     * L'émulateur, lui, répond sans rien remplir : même chose. */
+    if(rc != 0 || b.blocks == 0) { memset(&b, 0, sizeof(b)); b.bsize = 16384; b.blocks = b.bfree = b.bavail = 1 << 19; }
     if(b.bsize == 0 || b.bsize > 1 << 24 || (b.bsize & (b.bsize - 1))) b.bsize = 16384;      /* l'émulateur ne remplit rien */
     s->f_bsize = s->f_frsize = b.bsize; s->f_blocks = b.blocks; s->f_bfree = b.bfree; s->f_bavail = b.bavail < 0 ? 0 : b.bavail;
     s->f_files = b.files; s->f_ffree = s->f_favail = b.ffree < 0 ? 0 : b.ffree; s->f_namemax = 255;
