@@ -291,3 +291,5 @@ SSH 服务器只存在于 Debug 版本中，该版本在不带 `PUBLIC=1` 的情
 本项目与 Mojang、Microsoft 或 Sony 没有任何关联，也未获得它们的认可或支持。Minecraft 是 Mojang 和 Microsoft 的商标。PlayStation、PS4 和 DualShock 是 Sony 的商标。
 
 本项目不提供任何游戏文件。软件不附带任何保证。使用改装过的主机由您自行负责。
+
+如果您对使用大型语言模型（LLM）有异议，请理解：本项目完全由Silicium独立完成。在此过程中，唯有人类提供的部分是我的想法和建议。
