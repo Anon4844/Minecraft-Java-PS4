@@ -291,3 +291,5 @@ El código de este proyecto se distribuye bajo la licencia GPL-2.0 o, a tu elecc
 Este proyecto no está afiliado, aprobado ni respaldado por Mojang, Microsoft o Sony. Minecraft es una marca de Mojang y Microsoft. PlayStation, PS4 y DualShock son marcas de Sony.
 
 El proyecto no proporciona ningún archivo del juego. El software se ofrece sin garantía. Usar una consola modificada es responsabilidad tuya.
+
+Si no estás de acuerdo con el uso de los LLM, ten en cuenta que este proyecto ha sido desarrollado íntegramente por Silicium. Lo único que yo he aportado en este proceso son mis ideas y consejos.
