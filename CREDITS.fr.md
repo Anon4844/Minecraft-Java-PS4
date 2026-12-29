@@ -41,13 +41,6 @@ Les textes des licences des composants distribués sont dans [jvm/ps4/licences](
 | [libc++ et libc++abi](https://libcxx.llvm.org/) (via OpenOrbis) | Projet LLVM | Apache-2.0 avec exception LLVM | Embarqué | Bibliothèque C++ |
 | [Certificats racines Mozilla](https://wiki.mozilla.org/CA) | Mozilla | MPL-2.0 | Embarqué | Vérification HTTPS |
 
-## Outils de la variante d'essai, absents du paquet publié
-
-| Projet | Auteur | Licence | Usage | Rôle |
-|---|---|---|---|---|
-| [wolfSSL](https://github.com/wolfSSL/wolfssl) | wolfSSL Inc. | GPL-3.0 ou ultérieure | Essais | HTTPS et chiffrement |
-| [wolfSSH](https://github.com/wolfSSL/wolfssh) | wolfSSL Inc. | GPL-3.0 ou ultérieure | Essais | Accès SSH de développement |
-
 ## Jeu, LWJGL et graphisme
 
 | Projet | Auteur | Licence | Usage | Rôle |
@@ -60,14 +53,6 @@ Les textes des licences des composants distribués sont dans [jvm/ps4/licences](
 | [orbis-compat](https://github.com/orbis-ports/orbis-compat) | Mikołaj Mikołajczyk | MIT, un en-tête BSD-3-Clause | Embarqué | Compatibilité système pour Mesa |
 | [orbis-porting-kit](https://github.com/orbis-ports/orbis-porting-kit) | Mikołaj Mikołajczyk | MIT, un script d'édition de liens GPL-3.0 | Outil | Configuration de compilation de Mesa |
 | [Documentation GPU d'AMD](https://gpuopen.com/) | AMD | non vérifiée | Référence | Registres et instructions de la puce (GCN) |
-
-## Polices
-
-| Police | Auteur | Licence | Usage |
-|---|---|---|---|
-| [Source Sans Pro](https://github.com/adobe-fonts/source-sans) Semibold | Adobe (Paul D. Hunt) | SIL OFL 1.1 | Embarquée (texte du launcher) |
-| [Noto Sans Arabic et Noto Sans CJK](https://github.com/notofonts) | Google et Adobe | SIL OFL 1.1 | Embarquées (textes arabes, chinois, japonais et coréens du launcher) |
-| [DejaVu Sans Mono](https://dejavu-fonts.github.io/) | Équipe DejaVu, d'après Bitstream Vera | Licence Bitstream Vera et DejaVu | Embarquée (écran de développement) |
 
 ## PS4 : outils et homebrew
 
@@ -123,17 +108,6 @@ Trois autres équipes ont porté Minecraft Java sur PS4. Aucun de leurs fichiers
 | [TPSLauncher](https://github.com/joaopradott-spec/TPSLauncher) | joaopradott-spec | aucune licence publiée | Référence | Portage de TLauncher sur PS4 ; idée : clavier ouvert sur les champs de texte |
 | Roberix Launcher | Minu Studios | code source non publié | Référence | Launcher pour PS4 basé sur CyreneLauncher, étudié seulement |
 
-## Mods utilisés pour les essais
-
-Aucun de ces mods n'est inclus.
-
-| Mod | Auteur | Licence | Rôle |
-|---|---|---|---|
-| [Entity Culling](https://github.com/tr7zw/EntityCulling) | tr7zw | tr7zw Protective License | Mesures de performance |
-| [FoamFix](https://github.com/asiekierka/FoamFix) | asie (asiekierka) | aucune licence publiée | Mesures de performance |
-| [Just Enough Items](https://github.com/mezz/JustEnoughItems) | mezz | MIT | Essais de mods |
-| [Biomes O' Plenty](https://github.com/Glitchfiend/BiomesOPlenty) | Glitchfiend (Adubbz, Amnet, Cheeserolls, Forstride, ted80) | CC BY-NC-ND 4.0 | Essais de mods |
-
 ## Joueurs d'essai
 
 Aucun de ces projets n'est inclus.
@@ -161,23 +135,6 @@ Aucun code n'en a été repris.
 | [RetroArch](https://github.com/libretro/RetroArch) | libretro | GPL-3.0 |
 | [vitaGL](https://github.com/Rinnegatamante/vitaGL) | Rinnegatamante | GPL-3.0 et LGPL-3.0 |
 | [Sodium](https://github.com/CaffeineMC/sodium) | CaffeineMC (jellysquid3) | Polyform Shield 1.0.0 |
-
-## Références pour l'interface
-
-Ces projets et documents ont inspiré la présentation du launcher. Aucune de leurs images ni de leurs ressources n'est reprise.
-
-| Référence | Auteur |
-|---|---|
-| [Playnite](https://playnite.link/) | Josef Nemec (licence MIT) |
-| [ES-DE](https://es-de.org/) | Équipe ES-DE |
-| [Modrinth App](https://modrinth.com/app) | Modrinth |
-| [Prism Launcher](https://prismlauncher.org/) | Contributeurs de Prism Launcher |
-| [Launcher officiel de Minecraft](https://www.minecraft.net/) | Mojang |
-| [SKLauncher](https://skmedix.pl/) | skmedix |
-| [TLauncher](https://tlauncher.org/) | TLauncher |
-| [GDLauncher](https://github.com/gorilla-devs/GDLauncher) | gorilla-devs |
-| [Recommandations d'accessibilité Xbox](https://learn.microsoft.com/en-us/gaming/accessibility/) | Microsoft |
-| [WCAG, contraste du texte](https://www.w3.org/TR/WCAG21/) | W3C |
 
 ## Minecraft et PlayStation
 
