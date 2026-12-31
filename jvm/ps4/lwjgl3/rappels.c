@@ -1,11 +1,13 @@
 /* Fonctions C fabriquées à la demande qui rappellent du Java (dyncall chez LWJGL), et recherche des fonctions par nom.
  * Les entrées existent d'avance : aucun code écrit pendant l'exécution. */
+#include "../linux/linux.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <pthread.h>
 #include "common_tools.h"
 #include "lwjgl3.h"
+#include "duo.h"
 #include "../mesa/mesa.h"
 #include "dyncall_callback.h"
 
@@ -77,24 +79,53 @@ DCfloat dcbArgFloat(DCArgs *a) { float f; if(a->f < 8) memcpy(&f, &a->reel[a->f+
 #define DL(type, nom) JNIEXPORT type JNICALL Java_org_lwjgl_system_linux_DynamicLinkLoader_##nom
 DL(jlong, ndlopen)(JNIEnv *e, jclass c, jlong nom, jint mode) {
     const char *s = (const char *)(intptr_t)nom;
-    return s == NULL || strstr(s, "GL") || strstr(s, "glfw") || strstr(s, "openal") ? 1 : 0;
+    if(s == NULL || strstr(s, "GL") || strstr(s, "glfw") || strstr(s, "openal")) return 1;
+    return (jlong)(intptr_t)soOuvrir(s);        /* celle d'un mod, ou le système (libc.so.6) */
 }
-DL(jlong, ndlerror)(JNIEnv *e, jclass c) { return (jlong)(intptr_t)"bibliotheque absente sur PS4"; }
+DL(jlong, ndlerror)(JNIEnv *e, jclass c) { return (jlong)(intptr_t)(soErreur()[0] ? soErreur() : "bibliotheque absente sur PS4"); }
 DL(jint, ndlclose)(JNIEnv *e, jclass c, jlong h) { return 0; }
 static int comparer(const void *a, const void *b) { return strcmp((const char *)a, ((const L3Nom *)b)->nom); }
 void *l3Fonction(const char *nom) {
 #ifdef PS4_MESA      /* tout OpenGL vient de Mesa */
-    if(nom[0] == 'g' && nom[1] == 'l' && nom[2] >= 'A' && nom[2] <= 'Z') return mesaFonction(nom);
+    if(nom[0] == 'g' && nom[1] == 'l' && nom[2] >= 'A' && nom[2] <= 'Z') return rangementFonction(nom);
 #endif
     const L3Nom *t = bsearch(nom, l3_table, l3_table_n, sizeof(*t), comparer);
     return t ? t->f : NULL;
 }
-DL(jlong, ndlsym)(JNIEnv *e, jclass c, jlong h, jlong nom) { return (jlong)(intptr_t)l3Fonction((const char *)(intptr_t)nom); }
+DL(jlong, ndlsym)(JNIEnv *e, jclass c, jlong h, jlong nom) { { const char *n = (const char *)(intptr_t)nom; return (jlong)(intptr_t)(soEst((void *)(intptr_t)h) ? soSymbole((So *)(intptr_t)h, n) : l3Fonction(n)); } }
 jint JNI_OnLoad_impl_lwjgl3(JavaVM *vm, void *r);
-JNIEXPORT jint JNICALL JNI_OnLoad_lwjgl(JavaVM *vm, void *r) { JNI_OnLoad_impl_lwjgl3(vm, r); return 0x00010008; }
+JNIEXPORT jint JNICALL JNI_OnLoad_lwjgl(JavaVM *vm, void *r) { duoPret(); JNI_OnLoad_impl_lwjgl3(vm, r); return 0x00010008; }
 JNIEXPORT jint JNICALL JNI_OnLoad_lwjgl_opengl(JavaVM *vm, void *r) { return 0x00010008; }
 JNIEXPORT jint JNICALL JNI_OnLoad_lwjgl_stb(JavaVM *vm, void *r) { return 0x00010008; }
 /* Seul reste de dynload : LWJGL demande le chemin de la bibliothèque ouverte, pour son journal. */
 JNIEXPORT jint JNICALL Java_org_lwjgl_system_dyncall_DynLoad_ndlGetLibraryPath(JNIEnv *e, jclass c, jlong lib, jlong sortie, jint max) {
     return snprintf((char *)(intptr_t)sortie, max, "PS4") + 1;
 }
+/* tinyfd : les boîtes de message du système, que la console n'a pas. Le texte va au journal. Une boîte à un seul bouton répond OK ;
+ * devant un choix, la réponse est toujours « annuler » : pour memorysettings (Prominence II), « OK » veut dire quitter le jeu. */
+JNIEXPORT jint JNICALL JNI_OnLoad_lwjgl_tinyfd(JavaVM *vm, void *r) { return 0x00010008; }
+#define TF(type, nom) JNIEXPORT type JNICALL Java_org_lwjgl_util_tinyfd_TinyFileDialogs_##nom
+static int tf_nombres[4]; static char tf_nom[] = "ps4", tf_vide[] = "";
+static const char *tf(jlong t) { return t ? (const char *)(intptr_t)t : ""; }
+TF(jint, ntinyfd_1messageBox)(JNIEnv *e, jclass c, jlong titre, jlong texte, jlong genre, jlong icone, jint defaut) {
+    printf("message du jeu : %.200s : %.900s\n", tf(titre), tf(texte)); fflush(stdout);
+    return strcmp(tf(genre), "ok") == 0;
+}
+TF(jint, ntinyfd_1notifyPopup)(JNIEnv *e, jclass c, jlong titre, jlong texte, jlong icone) { printf("message du jeu : %.200s : %.900s\n", tf(titre), tf(texte)); return 1; }
+TF(void, tinyfd_1beep)(JNIEnv *e, jclass c) { }
+TF(jlong, ntinyfd_1inputBox)(JNIEnv *e, jclass c, jlong a, jlong b, jlong d) { return 0; }
+TF(jlong, ntinyfd_1saveFileDialog)(JNIEnv *e, jclass c, jlong a, jlong b, jint n, jlong d, jlong f) { return 0; }
+TF(jlong, ntinyfd_1openFileDialog)(JNIEnv *e, jclass c, jlong a, jlong b, jint n, jlong d, jlong f, jint m) { return 0; }
+TF(jlong, ntinyfd_1selectFolderDialog)(JNIEnv *e, jclass c, jlong a, jlong b) { return 0; }
+TF(jlong, ntinyfd_1colorChooser)(JNIEnv *e, jclass c, jlong a, jlong b, jlong d, jlong f) { return 0; }
+TF(jlong, ntinyfd_1getGlobalChar)(JNIEnv *e, jclass c, jlong nom) { return (jlong)(intptr_t)tf_nom; }
+TF(jint, ntinyfd_1getGlobalInt)(JNIEnv *e, jclass c, jlong nom) { return 0; }
+TF(jint, ntinyfd_1setGlobalInt)(JNIEnv *e, jclass c, jlong nom, jint v) { return 0; }
+/* LWJGL 3.2 */
+TF(jlong, ntinyfd_1version)(JNIEnv *e, jclass c) { return (jlong)(intptr_t)tf_nom; }
+TF(jlong, ntinyfd_1needs)(JNIEnv *e, jclass c) { return (jlong)(intptr_t)tf_vide; }
+TF(jlong, ntinyfd_1response)(JNIEnv *e, jclass c) { return (jlong)(intptr_t)tf_vide; }
+TF(jlong, ntinyfd_1verbose)(JNIEnv *e, jclass c) { return (jlong)(intptr_t)&tf_nombres[0]; }
+TF(jlong, ntinyfd_1silent)(JNIEnv *e, jclass c) { return (jlong)(intptr_t)&tf_nombres[1]; }
+TF(jlong, ntinyfd_1forceConsole)(JNIEnv *e, jclass c) { return (jlong)(intptr_t)&tf_nombres[2]; }
+TF(jlong, ntinyfd_1winUtf8)(JNIEnv *e, jclass c) { return (jlong)(intptr_t)&tf_nombres[3]; }

@@ -26,6 +26,11 @@ struct Connexion { int (*permis)(const char *url); char hote[128]; int fd; Tls *
 static WOLFSSL_CTX *ctx;
 #endif
 char https_erreur[320];
+/* heure.c (console) : absent des programmes d'essai sur PC, d'où « weak ». */
+int heureSerie(void) __attribute__((weak));
+int heureAttendre(int ms) __attribute__((weak));
+void heureRelancer(void) __attribute__((weak));
+static int serie(void) { return heureSerie != NULL ? heureSerie() : 0; }
 
 int httpsInit(void) {
 #ifdef PUBLIC
@@ -34,8 +39,13 @@ int httpsInit(void) {
     pret = rc == 0;
     return rc;
 #else
-    if(ctx != NULL) return 0;
+    static int vue;
+    int s = serie();
+    if(ctx != NULL && s == vue) return 0;
+    /* wolfSSL écarte au chargement les autorités que l'heure dit périmées : on recharge quand elle a été corrigée.
+     * L'ancien contexte n'est pas libéré, un autre fil peut s'en servir (deux ou trois fois au plus). */
     if(wolfSSL_Init() != WOLFSSL_SUCCESS || (ctx = wolfSSL_CTX_new(wolfTLS_client_method())) == NULL) return -1;
+    vue = s;
     wolfSSL_CTX_SetMinVersion(ctx, WOLFSSL_TLSV1_2);
     if(wolfSSL_CTX_load_verify_buffer_ex(ctx, (const unsigned char *)racines_pem, sizeof(racines_pem) - 1, WOLFSSL_FILETYPE_PEM, 0,
                                          WOLFSSL_LOAD_FLAG_IGNORE_ERR) != WOLFSSL_SUCCESS) return -2;
@@ -69,8 +79,16 @@ static int appeler(Connexion *c, const char *hote) {
     struct addrinfo demande, *h = NULL;
     struct sockaddr_in a;
     struct timeval tv = { 20, 0 };
-    int un = 1;
+    int un = 1, essai = 0, heure;
     if(c->ssl != NULL && strcmp(c->hote, hote) == 0) return 0;
+encore:
+    heure = serie();
+#ifndef PUBLIC
+    {
+        static pthread_mutex_t v = PTHREAD_MUTEX_INITIALIZER;
+        pthread_mutex_lock(&v); httpsInit(); pthread_mutex_unlock(&v);
+    }
+#endif
     raccrocher(c);
     memset(&a, 0, sizeof(a));
     {
@@ -91,7 +109,7 @@ static int appeler(Connexion *c, const char *hote) {
         int e; char t[100];
         if((c->ssl = tlsOuvrir(c->fd, hote, &e, t, sizeof(t))) == NULL) {
             snprintf(https_erreur, sizeof(https_erreur), _T("%s : connexion sure refusee (%d %.80s)"), hote, e, t);
-            raccrocher(c); return -1;
+            goto refus;
         }
     }
 #else
@@ -101,11 +119,18 @@ static int appeler(Connexion *c, const char *hote) {
         int e = c->ssl != NULL ? wolfSSL_get_error(c->ssl, 0) : 0; char t[80] = "";
         wolfSSL_ERR_error_string(e, t);
         snprintf(https_erreur, sizeof(https_erreur), _T("%s : connexion sure refusee (%d %.80s)"), hote, e, t);
-        raccrocher(c); return -1;
+        goto refus;
     }
 #endif
     snprintf(c->hote, sizeof(c->hote), "%s", hote);
     return 0;
+refus:
+    raccrocher(c);
+    if(!essai++ && heureAttendre != NULL) {       /* horloge fausse ? si l'heure juste arrive, on recommence une fois */
+        heureRelancer(); heureAttendre(3000);
+        if(serie() != heure) goto encore;
+    }
+    return -1;
 }
 static int remplir(Connexion *c) {
     if(c->p < c->n) return c->n - c->p;
@@ -154,7 +179,7 @@ reprise:
     if(c->depuis > 0) snprintf(portee, sizeof(portee), "Range: bytes=%ld-\r\n", c->depuis);
     n = strlen(ch) + strlen(hote) + (corps ? strlen(corps) : 0) + (plus ? strlen(plus) : 0) + 500;
     if((req = malloc(n)) == NULL) return -1;
-    if(corps) n = snprintf(req, n, "POST %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: lanceur-ps4/0.1\r\nAccept: */*\r\n%s%sContent-Type: %s\r\nContent-Length: %zu\r\n\r\n%s", *ch ? ch : "/", hote, plus ? plus : "", plus ? "\r\n" : "", type, strlen(corps), corps);
+    if(corps) n = snprintf(req, n, "POST %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: lanceur-ps4/0.1\r\nAccept: application/json, */*;q=0.1\r\n%s%sContent-Type: %s\r\nContent-Length: %zu\r\n\r\n%s", *ch ? ch : "/", hote, plus ? plus : "", plus ? "\r\n" : "", type, strlen(corps), corps);
     else n = snprintf(req, n, "GET %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: lanceur-ps4/0.1\r\nAccept: %s\r\n%s%s%s\r\n", *ch ? ch : "/", hote, accepte, plus ? plus : "", plus ? "\r\n" : "", portee);
 #ifdef PUBLIC
     rc = tlsEcrire(c->ssl, req, n); free(req);

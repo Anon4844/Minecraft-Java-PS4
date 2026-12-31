@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Reprise des téléchargements coupés : faux serveur, puis un vrai fichier de Mojang commencé à moitié (SANS_RESEAU=1 : sauté)
 set -u; cd "$(dirname "$0")/../.."; W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT; Z=tools/jdk8u-bsd/jdk/src/share/native/java/util/zip/zlib
-gcc -g -w -fsanitize=address,undefined -D_GNU_SOURCE -DWOLFSSL_USER_SETTINGS -Ips4/ssh -Itools/wolfssl -Ips4/lanceur -I"$Z" tests/reprise/essai.c ps4/lanceur/{json,texte,langues,compte}.c "$Z"/{zadler32,zcrc32,inflate,inffast,inftrees,zutil}.c build/lanceur_pc/wolf.a -lpthread -lm -o "$W/essai" || exit 1
+gcc -g -w -fsanitize=address,undefined -D_GNU_SOURCE -DWOLFSSL_USER_SETTINGS -Ips4/ssh -Itools/wolfssl -Ips4/lanceur -Ibuild/lanceur_jars -I"$Z" tests/reprise/essai.c ps4/lanceur/{json,texte,langues,compte,github,partage,greffon,reglages,fils_java}.c "$Z"/{zadler32,zcrc32,inflate,inffast,inftrees,zutil}.c build/lanceur_pc/wolf.a -lpthread -lm -o "$W/essai" || exit 1
 mkdir "$W/x"; "$W/essai" "$W" || exit 1
 [ -n "${SANS_RESEAU:-}" ] && exit 0
 D="$W/vrai"; mkdir "$D"; R="$PWD/build/lanceur_pc/data"; for x in assets meta ps4 instances; do ln -s "$R/$x" "$D/$x"; done; cp -r --reflink=auto "$R/libraries" "$D/libraries"

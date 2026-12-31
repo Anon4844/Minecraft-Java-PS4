@@ -1,0 +1,8 @@
+# vue lointaine, entrée directe dans un monde (--quickPlaySingleplayer) : pour juger le décor au loin
+attendre jeu
+attendre 14000
+dire loin1
+droite 60 0 900
+dire loin2
+droite 60 0 900
+dire fin

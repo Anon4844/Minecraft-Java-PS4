@@ -11,7 +11,7 @@ La colonne « Usage » indique comment le travail a servi :
 - **Service en ligne** : contacté seulement quand le joueur le demande.
 - **Téléchargé** : obtenu par la console à l'utilisation, non distribué par ce projet.
 
-« Aucune licence publiée » signifie que nous n'avons pas trouvé de fichier de licence dans le dépôt du projet le 24 décembre 2026. « Non vérifiée » signifie que nous n'avons pas pu la contrôler.
+« Aucune licence publiée » signifie que nous n'avons pas trouvé de fichier de licence dans le dépôt du projet le 24 décembre 2026. « Non vérifiée » signifie que nous n'avons pas pu la contrôler. Les lignes sur les bibliothèques des mods Linux, et les nouveaux mods et modpacks, ont été ajoutées et vérifiées le 31 décembre 2026.
 
 Les textes des licences des composants distribués sont dans [jvm/ps4/licences](jvm/ps4/licences/AVIS.txt).
 
@@ -41,6 +41,17 @@ Les textes des licences des composants distribués sont dans [jvm/ps4/licences](
 | [libc++ et libc++abi](https://libcxx.llvm.org/) (via OpenOrbis) | Projet LLVM | Apache-2.0 avec exception LLVM | Embarqué | Bibliothèque C++ |
 | [Certificats racines Mozilla](https://wiki.mozilla.org/CA) | Mozilla | MPL-2.0 | Embarqué | Vérification HTTPS |
 
+## Bibliothèques pour les mods Linux
+
+Certains mods faits pour Linux ont besoin de ces bibliothèques. Elles sont dans `atelier-ps4.pkg`. `atelier-ps4-leger.pkg` les télécharge depuis les « Releases » de ce dépôt, seulement quand un mod en a besoin. Les fichiers ne sont pas modifiés.
+
+| Projet | Auteur | Licence | Usage | Rôle |
+|---|---|---|---|---|
+| [libstdc++ et libgcc](https://gcc.gnu.org/) (GCC) | Free Software Foundation et les contributeurs de GCC | GPL-3.0 avec la « GCC Runtime Library Exception » | Embarqué | Bibliothèques d'exécution C++ et GCC |
+| [Eclipse Temurin](https://adoptium.net/) 17, 21, 25 : `libawt`, `libawt_headless`, `libfontmanager`, `libfreetype`, `libinstrument`, `libjli` | Eclipse Adoptium et les contributeurs d'OpenJDK | GPL-2.0 avec exception Classpath | Embarqué | Dessin de texte et agents Java pour certains mods |
+| [HarfBuzz](https://github.com/harfbuzz/harfbuzz) (dans `libfontmanager`) | Les auteurs de HarfBuzz | « Old MIT » | Embarqué | Mise en forme du texte |
+| [FreeType](https://freetype.org/) (`libfreetype`) | David Turner, Robert Wilhelm, Werner Lemberg et contributeurs | Licence FreeType ou GPL-2.0 | Embarqué | Rendu des polices |
+
 ## Outils de la variante d'essai, absents du paquet publié
 
 | Projet | Auteur | Licence | Usage | Rôle |
@@ -68,6 +79,7 @@ Les textes des licences des composants distribués sont dans [jvm/ps4/licences](
 | [Source Sans Pro](https://github.com/adobe-fonts/source-sans) Semibold | Adobe (Paul D. Hunt) | SIL OFL 1.1 | Embarquée (texte du launcher) |
 | [Noto Sans Arabic et Noto Sans CJK](https://github.com/notofonts) | Google et Adobe | SIL OFL 1.1 | Embarquées (textes arabes, chinois, japonais et coréens du launcher) |
 | [DejaVu Sans Mono](https://dejavu-fonts.github.io/) | Équipe DejaVu, d'après Bitstream Vera | Licence Bitstream Vera et DejaVu | Embarquée (écran de développement) |
+| [DejaVu Sans](https://dejavu-fonts.github.io/) | Équipe DejaVu, d'après Bitstream Vera | Licence Bitstream Vera et DejaVu | Embarquée (dessin de texte de certains mods) |
 
 ## PS4 : outils et homebrew
 
@@ -83,6 +95,7 @@ Les textes des licences des composants distribués sont dans [jvm/ps4/licences](
 | [ps4debug](https://github.com/GoldHEN/ps4debug) | GoldHEN | aucune licence publiée | Référence | Étude |
 | [VCFG](https://github.com/Melnikoff07/vcfg) | Melnikoff07 et contributeurs | MIT | Adapté (principe) | Gestion du fichier de plugins pour GnmScale, vue dans son launcher |
 | GnmScale | son développeur (nom non confirmé) | non vérifiée | Non inclus | Plugin indépendant, installé par l'utilisateur |
+| [PS4 Developer wiki](https://www.psdevwiki.com/ps4/) | Les contributeurs du wiki | non vérifiée | Référence | Documentation du matériel et du système |
 
 ## Émulateur et outils de compilation
 
@@ -133,6 +146,23 @@ Aucun de ces mods n'est inclus.
 | [FoamFix](https://github.com/asiekierka/FoamFix) | asie (asiekierka) | aucune licence publiée | Mesures de performance |
 | [Just Enough Items](https://github.com/mezz/JustEnoughItems) | mezz | MIT | Essais de mods |
 | [Biomes O' Plenty](https://github.com/Glitchfiend/BiomesOPlenty) | Glitchfiend (Adubbz, Amnet, Cheeserolls, Forstride, ted80) | CC BY-NC-ND 4.0 | Essais de mods |
+| [Distant Horizons](https://gitlab.com/distant-horizons-team/distant-horizons) | jeseibel et contributeurs | LGPL-3.0 | Essais des bibliothèques Linux des mods |
+| [Axiom](https://modrinth.com/mod/axiom) | Moulberry | Tous droits réservés | Essais des bibliothèques Linux des mods |
+| [Flashback](https://github.com/Moulberry/Flashback) | Moulberry | Tous droits réservés | Essais des bibliothèques Linux des mods |
+| [Physics Mod](https://modrinth.com/mod/physicsmod) | haubna | Tous droits réservés | Essais des bibliothèques Linux des mods et des modpacks |
+| [Caxton](https://gitlab.com/Kyarei/caxton) | flirora | MIT | Essais des bibliothèques Linux des mods |
+
+## Modpacks joués sur console
+
+Aucun de ces modpacks n'est inclus. La licence est celle affichée sur Modrinth pour le pack ; chaque mod garde la sienne.
+
+| Modpack | Auteur | Licence | Rôle |
+|---|---|---|---|
+| [Fabulously Optimized](https://modrinth.com/modpack/fabulously-optimized) | L'équipe de Fabulously Optimized (robotkoer et contributeurs) | BSD-3-Clause | Essais de compatibilité |
+| [Remarkably Optimized](https://modrinth.com/modpack/remarkably) | ThatDeeJay | MIT | Essais de compatibilité |
+| [THE DWELLERS](https://modrinth.com/modpack/dwellers-modpack) | Sfenel | CC BY-NC 4.0 | Essais de compatibilité |
+| [Vanilla Perfected](https://modrinth.com/modpack/vanilla-perfected) | demonjoeTV | MIT | Essais de compatibilité |
+| [Distant Horizons & Iris Shaders](https://modrinth.com/modpack/distant-horizons-iris-shaders) | Piotr_Barcz, SquireDot | Tous droits réservés | Essais de compatibilité |
 
 ## Joueurs d'essai
 

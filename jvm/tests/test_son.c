@@ -35,5 +35,16 @@ int main(void) {
     sonBufferData(b[1], 0x1101, t + 15000, 10000, 44100); sonQueue(s, 1, b + 1); jouer(20000); { int n[3]; v(sonGetSource(s, 0x1010) == 0x1014 && sonGetSource(s, 0x1016) == 3, "flux epuise : arret"); sonUnqueue(s, 3, n); }
     v(sonErreur() == 0, "pas d'erreur"); sonDeleteSources(1, &s); sonDeleteBuffers(4, b); v(sonErreur() == 0 && !sonIsSource(s), "tout rendu"); sonSourcei(s, 0x1009, 0); v(sonErreur() == 0xA001, "voix inconnue signalee");
     { int n[SON_VOIX + 1]; sonGenSources(SON_VOIX + 1, n); v(sonErreur() == 0xA005, "trop de voix refuse"); }
+    {   /* vingt sons forts ensemble : ni coupure nette, ni silence ; puis le volume revient */
+        static int16_t q[48000 * 2]; int f[20], bb, net = 0; double h3;
+        for(i = 0; i < 48000; i++) q[i] = (int16_t)(20000 * sin(6.283185307 * 480 * i / 48000));
+        sonGenBuffers(1, &bb); sonBufferData(bb, 0x1101, q, 96000, 48000); sonGenSources(20, f);
+        for(i = 0; i < 20; i++) { sonSourcei(f[i], 0x1009, bb); sonEtat(f[i], 0x1012); }
+        jouer(9600); for(i = 4800; i < 9600; i++) net += abs(o[2 * i]) >= 32767;
+        g = force(0, 480, 4800, 4800); h3 = force(0, 1440, 4800, 4800);
+        v(net == 0 && g > 28000 && h3 < 300, "vingt sons ensemble sans gresiller");
+        for(i = 1; i < 20; i++) sonEtat(f[i], 0x1014);
+        jouer(28800); jouer(4800); v(fabs(force(0, 480, 0, 4800) - 14142) < 400, "le volume revient");
+    }
     printf(rates ? "ECHEC : %d\n" : "SON OK\n", rates); return rates != 0;
 }

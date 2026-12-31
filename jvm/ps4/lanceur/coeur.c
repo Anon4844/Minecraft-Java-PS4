@@ -9,15 +9,18 @@
 #include <string.h>
 #include <strings.h>
 #include <sys/stat.h>
+#include <sys/statvfs.h>
 #include <unistd.h>
 #include "empreinte.h"
 #include <zlib.h>
 #include "coeur.h"
 #include "compte.h"
+#include "fils_java.h"
 #include "https.h"
 #include "langues.h"
 #include "reglages.h"
 #include "partage.h"
+#include "github.h"
 #include "texte.h"
 
 #define FILS 6
@@ -79,7 +82,8 @@ static int nomSur(const char *n) {
 }
 
 /* ---- téléchargements en parallèle ---- */
-typedef struct { char *url, *vers; char sha1[41]; long taille; } Tache;
+typedef struct { char *url, *vers; char sha1[41]; long taille; int borne; } Tache;      /* borne : pas un octet de plus que taille */
+static volatile int coupures, fautes;       /* échecs du réseau (on pourra reprendre) ; les autres */
 static Tache *taches; static int ntaches, captaches, suivante;
 
 static int tache(const char *url, const char *vers, const char *sha1, long taille) {
@@ -90,23 +94,27 @@ static int tache(const char *url, const char *vers, const char *sha1, long taill
         if(t == NULL) return -1;
         taches = t;
     }
-    taches[ntaches].url = strdup(url); taches[ntaches].vers = strdup(vers); taches[ntaches].taille = taille;
+    taches[ntaches].url = strdup(url); taches[ntaches].vers = strdup(vers); taches[ntaches].taille = taille; taches[ntaches].borne = 0;
     snprintf(taches[ntaches].sha1, 41, "%s", sha1);
     ntaches++;
     return 0;
 }
 /* deja : octets d'un essai précédent, dont on demande la suite ; f n'est ouvert qu'à la première réponse utile. */
-typedef struct { const char *nom; Connexion *c; FILE *f; Sha1 sha; long n, deja; int disque; } Ecoute;
+typedef struct { const char *nom; Connexion *c; FILE *f; Sha1 sha; long n, deja; int disque; long borne; int trop; } Ecoute;
 static int preparerFichier(Ecoute *e) {
     if(httpsCode(e->c) == 206 && e->deja > 0) { e->f = fopen(e->nom, "ab"); __sync_fetch_and_add(&avance.octets, e->deja); e->n = e->deja; }
     else { e->f = fopen(e->nom, "wb"); sha1Debut(&e->sha); e->deja = 0; }       /* le serveur renvoie tout */
     return e->disque = e->f == NULL;
 }
+long long coupureEssai = -1;
 static int recevoirFichier(void *q, const void *d, int n) {
+    static long long recus;
     Ecoute *e = q;
     if(avance.arret) return 1;
+    if(coupureEssai >= 0 && __sync_add_and_fetch(&recus, n) > coupureEssai) return 1;      /* essais sur PC : le réseau tombe après tant d'octets */
     if(httpsCode(e->c) != 200 && httpsCode(e->c) != 206) return 0;      /* page d'erreur : pas dans le fichier */
     if(e->f == NULL && preparerFichier(e) != 0) return 1;
+    if(e->borne > 0 && n > e->borne - e->n) return e->trop = 1;
     sha1Ajouter(&e->sha, d, n); e->n += n;
     __sync_fetch_and_add(&avance.octets, n);
     return e->disque = (int)fwrite(d, 1, n, e->f) != n;
@@ -133,6 +141,9 @@ static int telecharger(Connexion *c, const Tache *t) {
         long n = sur ? tailleDe(p) : 0;
         int ok;
         sha1Debut(&e.sha);
+        /* La somme fait foi : des modpacks annoncent une taille fausse. La taille annoncée reste la limite de ce qu'on écrit,
+         * large quand il y a une somme, stricte sans. */
+        if(t->borne) e.borne = attendu[0] && t->taille > 0 ? t->taille * 2 + (16 << 20) : t->taille;
         if(n > 0 && t->taille > 0 && n > t->taille) n = 0;
         if(n > 0) {
             FILE *f = fopen(p, "rb");
@@ -145,9 +156,10 @@ static int telecharger(Connexion *c, const Tache *t) {
         if(code == 200 && e.f == NULL && e.n == 0) preparerFichier(&e);         /* fichier vide */
         sha1Fin(&e.sha, h); enHexa(h, hex);
         if(e.f != NULL && fclose(e.f) != 0) e.disque = 1;
-        if(e.disque) { __sync_fetch_and_sub(&avance.octets, e.n); return erreur("ecriture impossible : %s", t->vers); }       /* le morceau reste */
+        if(e.disque) { __sync_fetch_and_sub(&avance.octets, e.n); __sync_fetch_and_add(&fautes, 1); return erreur("ecriture impossible : %s", t->vers); }       /* le morceau reste */
+        if(e.trop) { __sync_fetch_and_sub(&avance.octets, e.n); unlink(p); code = -10; break; }
         ok = !e.disque && (code == 200 || code == 206) && tailleDe(p) == e.n;
-        if(ok && attendu[0] && strcmp(attendu, hex) != 0) { ok = 0; code = -10; }
+        if(ok && ((attendu[0] && strcmp(attendu, hex) != 0) || (!attendu[0] && t->borne && t->taille > 0 && e.n != t->taille))) { ok = 0; code = -10; }
         if(ok && rename(p, t->vers) == 0) return 0;
         __sync_fetch_and_sub(&avance.octets, e.n);
         if(!sur || code == -10 || code == 416) unlink(p);
@@ -157,6 +169,7 @@ static int telecharger(Connexion *c, const Tache *t) {
         usleep(300000 << (essai < 0 ? 0 : essai));
     }
     if(!sur || code == 404) unlink(p);              /* sinon le morceau attend la prochaine fois */
+    __sync_fetch_and_add(code == -10 || (code >= 300 && code < 500 && code != 408 && code != 416 && code != 429) ? &fautes : &coupures, 1);
     if(code == -10) return erreur("fichier abime : %.140s", t->url);
     if(code > 0) return erreur("refuse (%d) : %.140s", code, t->url);
     return erreur("echec : %.80s : %.80s", t->url, https_erreur);
@@ -328,9 +341,21 @@ static void decrire(Json *p, char *mc, char *uid, char *version) {
         else if(nomCourt(u)) { snprintf(uid, 64, "%s", u); snprintf(version, 64, "%s", jsonTexte(c, "version")); }
     }
 }
-/* Écran partagé, 1.8.9 seulement. Le choix est gardé dans l'instance, fichier « deux » (1 ou 0) ; sans choix, celui des
+/* Écran partagé : les versions dont Partage.java connaît les noms. Le choix est gardé dans l'instance, fichier « deux » (1 ou 0) ; sans choix, celui des
  * paramètres vaut pour toutes (fichier « deux_defaut »), non à l'installation. ch : chargeur, nom ou identifiant, vide sans mods. */
-int duoPossible(const char *mc, const char *ch) { return strcmp(mc, "1.8.9") == 0 && (*ch == 0 || strncmp(ch, "Forge", 5) == 0 || strcmp(ch, "net.minecraftforge") == 0); }
+int duoPossible(const char *mc, const char *ch) {
+    static const char *const v[] = { "1.7.10", "1.8.9", "1.9.4", "1.10.2", "1.12.2" };
+    int i;
+    for(i = 0; i < 5 && strcmp(mc, v[i]); i++) ;
+    /* 1.13 à 1.21.1 : ps4.Duo3 reconnaît le jeu à sa forme, avec notre OpenGL seulement (Mesa n'a qu'une image). Quilt n'accepte pas deux jeux dans la
+     * même machine Java ; Forge et NeoForge sont éprouvés depuis la 1.14.4. */
+    if(comparer(mc, "1.13") >= 0 && comparer(mc, "1.21.2") < 0) {
+        if(*ch == 0) return 1;
+        if(comparer(mc, "1.14") < 0) return 0;
+        return strncmp(ch, "Fabric", 6) == 0 || strcmp(ch, FABRIC) == 0 || strncmp(ch, "Forge", 5) == 0 || strcmp(ch, "net.minecraftforge") == 0 || strncmp(ch, "NeoForge", 8) == 0 || strcmp(ch, "net.neoforged") == 0;
+    }
+    return i < 5 && (*ch == 0 || strncmp(ch, "Forge", 5) == 0 || strcmp(ch, "net.minecraftforge") == 0);
+}
 int duoDefaut(void) {
     char f[400], v[4] = "";
     FILE *h;
@@ -356,6 +381,7 @@ void duoRegler(const char *id, int actif) {
     snprintf(f, sizeof(f), "%s/instances/%s/deux", racine, id);
     ecrireFichier(f, actif ? "1\n" : "0\n");
 }
+#define INACHEVEE "installation.txt"      /* tant qu'il est là, il manque des fichiers : l'instance ne démarre pas */
 int instances(Ligne *l, int max) {
     char d[512], mc[32], uid[64], ver[64], *t, *s;
     struct dirent *e;
@@ -373,6 +399,8 @@ int instances(Ligne *l, int max) {
         if((t = lire(d)) != NULL && (s = strstr(t, "\nname=")) != NULL) snprintf(l[n].nom, sizeof(l[n].nom), "%.*s", (int)strcspn(s + 6, "\r\n"), s + 6);
         free(t);
         snprintf(l[n].detail, sizeof(l[n].detail), uid[0] ? "Minecraft %s, %s %s" : "Minecraft %s", mc, uid[0] ? nomCourt(uid) : "", ver);
+        snprintf(d, sizeof(d), "%s/instances/%s/" INACHEVEE, racine, e->d_name);
+        if(tailleDe(d) >= 0) l[n].installe = 2;
         n++;
     }
     closedir(o);
@@ -380,7 +408,40 @@ int instances(Ligne *l, int max) {
 }
 /* Le jeu suit la langue du launcher : posée au premier lancement, puis chaque fois que celle du launcher change (fichier
  * « langue_jeu », la dernière posée). Entre les deux, la langue choisie dans le jeu est gardée. */
+/* Réglages d'origine d'un modpack (touches, packs de textures) : YOSBR, Configured Defaults et Default Options ne les posent que si options.txt n'existe pas,
+ * or nous l'écrivons avant le premier lancement. On part donc du leur, une seule fois, et jamais si le jeu a déjà tourné (il écrit alors toutes ses touches). */
+static void reglagesDuPack(const char *id) {
+    static const char *const sources[] = { "config/yosbr/options.txt", "configureddefaults/options.txt", "config/defaultoptions/options.txt" };
+    char d[600], f[760], marque[760], *la, *t = NULL, *k, *o; const char *l; size_t n = 0, i;
+    snprintf(d, sizeof(d), "%s/instances/%s/.minecraft", racine, id);
+    snprintf(marque, sizeof(marque), "%s/.reglages_pack", d);
+    if(tailleDe(marque) >= 0) return;
+    for(i = 0; i < 3 && t == NULL; i++) { snprintf(f, sizeof(f), "%s/%s", d, sources[i]); if((t = lire(f)) != NULL && strlen(t) < 40) { free(t); t = NULL; } }
+    snprintf(f, sizeof(f), "%s/config/defaultoptions/keybindings.txt", d); k = lire(f);
+    if(t == NULL && k == NULL) return;        /* rien, ou pas encore installé */
+    snprintf(f, sizeof(f), "%s/options.txt", d); la = lire(f);
+    if((la != NULL && strstr(la, "key_key.attack:") != NULL) || (o = malloc((t ? strlen(t) : 0) + (k ? strlen(k) : 0) + 8)) == NULL) { ecrireFichier(marque, "0\n"); goto fin; }
+    if(t) { char *c; for(c = t; *c; c++) if(*c != '\r') o[n++] = *c; if(n && o[n - 1] != '\n') o[n++] = '\n'; }
+    o[n] = 0;
+    for(l = k; l && *l; l += strcspn(l, "\r\n"), l += strspn(l, "\r\n")) {       /* « key_x:key.keyboard.y: » : la fin vide ou NONE veut dire sans Ctrl ni Maj */
+        size_t m = strcspn(l, "\r\n"), c; char ligne[300];
+        if(m >= sizeof(ligne) || strncmp(l, "key_", 4) != 0) continue;
+        memcpy(ligne, l, m); ligne[m] = 0;
+        if(m > 5 && strcmp(ligne + m - 5, ":NONE") == 0) ligne[m -= 5] = 0; else if(ligne[m - 1] == ':') ligne[--m] = 0;
+        { char *q = strstr(ligne, ":key."); c = q ? (size_t)(q - ligne) + 1 : m; }
+        { char cle[300]; char *q; snprintf(cle, sizeof(cle), "\n%.*s", (int)c, ligne); if((q = strstr(o, cle)) != NULL) { size_t j = strcspn(q + 1, "\n") + 1; memmove(q, q + j, strlen(q + j) + 1); n = strlen(o); } }      /* ce fichier l'emporte */
+        memcpy(o + n, ligne, m); n += m; o[n++] = '\n'; o[n] = 0;
+    }
+    if(ecrireFichier(f, o) == 0) {
+        ecrireFichier(marque, "1\n"); printf("launcher: reglages d'origine du modpack repris\n");
+        snprintf(f, sizeof(f), "%s/.reglages_ps4", d); unlink(f); snprintf(f, sizeof(f), "%s/instances/%s/langue_jeu", racine, id); unlink(f);      /* langue et réglages de la console : à reposer dessus */
+    }
+    free(o);
+fin:
+    free(t); free(k); free(la);
+}
 static void langueJeu(const char *id, const char *mc) {
+    reglagesDuPack(id);
     char f[700], m[700], code[8], *t, *o, *p, *q;
     size_t n;
     langueMinecraft(mc, code, sizeof(code));
@@ -396,6 +457,7 @@ static void langueJeu(const char *id, const char *mc) {
     ecrireFichier(f, o); ecrireFichier(m, code);
     free(o); free(t);
 }
+static const char *inacheve;      /* à écrire avant tout le reste dans l'instance d'un modpack */
 int instanceCreer(const char *nom, const char *mc, const char *uid, const char *version, char *id, int max) {
     char f[600], t[1200], b[48];
     int i, k;
@@ -405,6 +467,7 @@ int instanceCreer(const char *nom, const char *mc, const char *uid, const char *
     if(k == 0 || b[0] == '.') return erreur("nom d'instance vide");
     snprintf(id, max, "%s", b);
     for(i = 2; snprintf(f, sizeof(f), "%s/instances/%s", racine, id), tailleDe(f) >= 0; i++) snprintf(id, max, "%s %d", b, i);
+    if(inacheve != NULL) { snprintf(f, sizeof(f), "%s/instances/%s/" INACHEVEE, racine, id); if(ecrireFichier(f, inacheve) != 0) return -1; }
     snprintf(f, sizeof(f), "%s/instances/%s/mmc-pack.json", racine, id);
     k = snprintf(t, sizeof(t), "{\n    \"components\": [\n        { \"uid\": \"net.minecraft\", \"version\": \"%s\", \"important\": true }", mc);
     if(uid != NULL && *uid) k += snprintf(t + k, sizeof(t) - k, ",\n        { \"uid\": \"%s\", \"version\": \"%s\" }", uid, version);
@@ -463,7 +526,7 @@ int instanceSupprimer(const char *id) {
 /* ---- assemblage : les composants donnent bibliothèques, classe principale et options ---- */
 #define MAXI_ANNEXES 320      /* NeoForge 1.20.4 en demande 187 */
 typedef struct { char cle[160], version[80], chemin[360], url[600], sha1[41]; long taille; } Lib;
-typedef struct { Lib lib[160]; int nlib; char classe[160], jeu[1200], tweak[8][160]; int ntweak; char jvm[8][160]; int njvm; Json *index; Lib client; int java;
+typedef struct { Lib lib[160]; int nlib; char classe[160], jeu[1200], tweak[8][160]; int ntweak; char jvm[8][160]; int njvm; Json *index; Lib client; int java, ancien;       /* ancien : 1.0 à 1.5.2, sans classe principale au catalogue */
                  char uid[12][64], ver[12][64]; int ncomp; Json *comp[12];
                  Lib annexe[MAXI_ANNEXES]; int nannexe; } Pack;       /* annexes : fichiers de l'installateur de Forge, hors du chemin des classes */
 
@@ -510,7 +573,10 @@ static int bibliotheque(Json *j, Lib *l) {
     else snprintf(l->url, sizeof(l->url), "%s%s%s", *base ? base : "https://libraries.minecraft.net/", *base && base[strlen(base) - 1] != '/' ? "/" : "", l->chemin);
     return 0;
 }
-/* LWJGL, la manette et Twitch sont remplacés ou absents sur PS4 ; oshi a besoin de code natif. JNA aussi : voir sansJna. */
+/* LWJGL, la manette et Twitch sont remplacés ou absents sur PS4 ; oshi a besoin de code natif. Les classes de JNA restent : des mods les emploient sans appel
+ * natif (com.sun.jna.Platform), et un appel natif échoue proprement (UnsatisfiedLinkError, ps4/jna_ps4.c). Sodium exige un numéro
+ * exact de LWJGL : le contrôle est retiré par l'option qu'il prévoit (issue2561), la nôtre a ce qu'il emploie (Completer33).
+ * Veil ouvre ses outils de développeur (ImGui, natif) sauf si on les refuse. */
 static int inutile(const char *cle) {
     static const char *const non[] = { "org.lwjgl.lwjgl:lwjgl:", "org.lwjgl.lwjgl:lwjgl-platform:", "net.java.jinput:", "net.java.jutils:", "tv.twitch:", "oshi-project:", "jline:", NULL };
     int i;
@@ -518,19 +584,12 @@ static int inutile(const char *cle) {
     for(i = 0; non[i]; i++) if(strncmp(cle, non[i], strlen(non[i])) == 0) return 1;
     return 0;
 }
-/* Avec Java 8, les classes de JNA restent : des mods les emploient sans appel natif (com.sun.jna.Platform), et un appel
- * natif échoue proprement (UnsatisfiedLinkError). Avec les autres Java, elles sont retirées, comme avant. */
-static void sansJna(Pack *p) {
-    int i, n = 0;
-    for(i = 0; i < p->nlib; i++) if(strncmp(p->lib[i].cle, "net.java.dev.jna:", 17) != 0) p->lib[n++] = p->lib[i];
-    p->nlib = n;
-}
 static int composant(Pack *p, const char *uid, const char *version) {
     char q[200], v2[64];
     Json *j, *r, *i;
     int k;
     for(k = 0; k < p->ncomp; k++) if(strcmp(p->uid[k], uid) == 0) return 0;
-    if(strcmp(uid, "org.lwjgl3") == 0 && (strncmp(version, "3.1.", 4) == 0 || strncmp(version, "3.3.", 4) == 0 || strncmp(version, "3.4.", 4) == 0)) version = "3.2.2";      /* la seule pour laquelle nos liens natifs sont construits (3.1, Minecraft 1.13 : autres signatures) ; complétée par lwjgl3-glfw.jar */
+    if(strcmp(uid, "org.lwjgl3") == 0 && (strncmp(version, "3.1.", 4) == 0 || strcmp(version, "3.2.0") == 0 || strcmp(version, "3.2.1") == 0 || strncmp(version, "3.3.", 4) == 0 || strncmp(version, "3.4.", 4) == 0)) version = "3.2.2";      /* la seule pour laquelle nos liens natifs sont construits (3.1, Minecraft 1.13 : autres signatures) ; complétée par lwjgl3-glfw.jar */
     if(p->ncomp == 12) return erreur("trop de composants");
     if(!nomSur(uid) || !nomSur(version) || strchr(version, '/')) return erreur("composant refuse : %s", uid);
     for(k = 0; k < p->ncomp && strcmp(p->uid[k], "net.minecraft") != 0; k++) ;
@@ -566,6 +625,7 @@ static void fondre(Pack *p, Json *j) {
         else if(p->java == 0 && strcmp(a->txt, "21") == 0) p->java = 21;
         else if(p->java == 0 && strcmp(a->txt, "25") == 0) p->java = 25;
     }
+    if((a = jsonCle(j, "+traits")) != NULL) for(a = a->fils; a != NULL; a = a->suiv) if(a->txt && strcmp(a->txt, "legacyLaunch") == 0) p->ancien = 1;
     if((a = jsonCle(j, "+tweakers")) != NULL) for(a = a->fils; a != NULL && p->ntweak < 8; a = a->suiv) if(a->txt) snprintf(p->tweak[p->ntweak++], 160, "%s", a->txt);
     if((a = jsonCle(j, "+jvmArgs")) != NULL) for(a = a->fils; a != NULL && p->njvm < 8; a = a->suiv) if(a->txt) snprintf(p->jvm[p->njvm++], 160, "%s", a->txt);
     if((l = jsonCle(j, "mavenFiles")) != NULL) for(l = l->fils; l != NULL && p->nannexe < MAXI_ANNEXES; l = l->suiv) if(permise(l) && bibliotheque(l, &p->annexe[p->nannexe]) == 0) p->nannexe++;
@@ -593,6 +653,29 @@ static int assets(Pack *p) {
     jsonLiberer(j);
     return 0;
 }
+/* Jusqu'à 1.7.2, le jeu lit ses sons sous leurs vrais noms : dans son dossier resources/ (avant 1.6), ou dans
+ * assets/virtual/ (1.6 à 1.7.2), qui devient alors le dossier rendu dans vrais. */
+static int assetsNommes(Pack *p, const char *jeu, char *vrais, int max) {
+    const char *id = jsonTexte(p->index, "id");
+    char f[600], de[700], vers[900], *t;
+    Json *j, *o;
+    int versJeu, virtuel, rc = 0;
+    snprintf(vrais, max, "%s/assets", racine);
+    snprintf(f, sizeof(f), "%s/assets/indexes/%s.json", racine, id);
+    if((t = lire(f)) == NULL || (j = jsonLire(t)) == NULL) return erreur("liste des ressources illisible");
+    versJeu = jsonTexte(j, "map_to_resources")[0] == 't'; virtuel = jsonTexte(j, "virtual")[0] == 't';
+    if(virtuel && !versJeu) snprintf(vrais, max, "%s/assets/virtual/%s", racine, id);
+    for(o = versJeu || virtuel ? jsonCle(j, "objects") : NULL, o = o ? o->fils : NULL; o != NULL && rc == 0; o = o->suiv) {
+        const char *h = jsonTexte(o, "hash");
+        if(o->cle == NULL || !nomSur(o->cle) || strlen(h) != 40 || strspn(h, "0123456789abcdef") != 40) continue;
+        snprintf(de, sizeof(de), "%s/assets/objects/%.2s/%s", racine, h, h);
+        if(versJeu) snprintf(vers, sizeof(vers), "%s/resources/%s", jeu, o->cle); else snprintf(vers, sizeof(vers), "%s/%s", vrais, o->cle);
+        if(tailleDe(vers) != tailleDe(de)) rc = copier(de, vers);
+    }
+    if(versJeu) snprintf(vrais, max, "%s/resources", jeu);
+    jsonLiberer(j);
+    return rc;
+}
 static void remplacer(char *t, int max, const char *de, const char *par) {
     char *s = strstr(t, de);
     int a = strlen(de), b = strlen(par);
@@ -601,23 +684,72 @@ static void remplacer(char *t, int max, const char *de, const char *par) {
 }
 /* Réglages du jeu adaptés à la console, posés une seule fois par instance : ensuite, les choix du joueur sont gardés.
  * D'origine : 120 images/s visées, graphismes détaillés, nuages et ombres. L'écran en montre 60. */
-static void reglages(const char *jeu) {
+static void reglages(const char *jeu, const char *mc) {
     static const char *const r[][2] = { { "maxFps", "60" }, { "enableVsync", "true" }, { "renderDistance", "8" }, { "fancyGraphics", "false" }, { "ao", "1" },
         { "particles", "1" }, { "renderClouds", "false" }, { "entityShadows", "false" }, { "snooperEnabled", "false" }, { "pauseOnLostFocus", "false" } };
     enum { NB = sizeof(r) / sizeof(r[0]) };
     char f[760], marque[760], *t, *o, *l;
-    int i, n = 0;
+    int i, n = 0, simulation, grande = 0;
     snprintf(marque, sizeof(marque), "%s/.reglages_ps4", jeu); snprintf(f, sizeof(f), "%s/options.txt", jeu);
-    if(tailleDe(marque) >= 0) return;
     t = lire(f);
-    if((o = malloc((t ? strlen(t) : 0) + 1024)) == NULL) { free(t); return; }
+    /* à partir de 1.18, le jeu prend 12 en distance de simulation et la partie solo n'y suit pas : 6, si rien n'est choisi */
+    simulation = comparer(mc, "1.18") >= 0 && (t == NULL || (strncmp(t, "simulationDistance:", 19) != 0 && strstr(t, "\nsimulationDistance:") == NULL));
+    /* des auteurs de modpacks livrent 16 : le jeu garde alors plus de mille morceaux de monde pour en montrer 8 de rayon. Ramené à 6, une seule fois. */
+    if(comparer(mc, "1.18") >= 0 && !simulation) {
+        char *q = strncmp(t, "simulationDistance:", 19) == 0 ? t : strstr(t, "\nsimulationDistance:") + 1, *m = lire(marque);
+        grande = atoi(q + 19) > 8 && (m == NULL || m[0] == '1'); free(m);
+        if(grande) { char *fin = q + strcspn(q, "\r\n"); memmove(q + 19 + 1, fin, strlen(fin) + 1); q[19] = '6'; printf("launcher: distance de simulation ramenée à 6\n"); }
+    }
+    if((tailleDe(marque) >= 0 && !simulation && !grande) || (o = malloc((t ? strlen(t) : 0) + 1024)) == NULL) { free(t); return; }
+    if(tailleDe(marque) >= 0) {      /* le reste est déjà posé, et au joueur */
+        if(grande) strcpy(o, t); else sprintf(o, "%s%ssimulationDistance:6\n", t ? t : "", t && *t && t[strlen(t) - 1] != '\n' ? "\n" : "");
+        if(ecrireFichier(f, o) == 0) ecrireFichier(marque, "2\n");
+        free(o); free(t);
+        return;
+    }
     for(l = t ? strtok(t, "\r\n") : NULL; l != NULL; l = strtok(NULL, "\r\n")) {
         for(i = 0; i < NB; i++) if(strncmp(l, r[i][0], strlen(r[i][0])) == 0 && l[strlen(r[i][0])] == ':') break;
         if(i == NB) n += sprintf(o + n, "%s\n", l);
     }
     for(i = 0; i < NB; i++) n += sprintf(o + n, "%s:%s\n", r[i][0], r[i][1]);
-    if(ecrireFichier(f, o) == 0) ecrireFichier(marque, "1\n");
+    if(simulation) n += sprintf(o + n, "simulationDistance:6\n");
+    if(ecrireFichier(f, o) == 0) ecrireFichier(marque, "2\n");
     free(o); free(t);
+}
+/* De 1.20.5 à 1.21.1, le flou derrière les menus sort tout noir avec HalfBaked : éteint, le monde (ou le titre) se voit derrière, assombri. */
+static void flouDesMenus(const char *jeu) {
+    static const char cle[] = "menuBackgroundBlurriness:";
+    char f[760], *t, *q, *fin, *o;
+    snprintf(f, sizeof(f), "%s/options.txt", jeu);
+    if((t = lire(f)) == NULL) return;
+    for(q = t; q != NULL && strncmp(q, cle, sizeof(cle) - 1) != 0; q = (q = strchr(q, '\n')) ? q + 1 : NULL) ;
+    if(q == NULL) { q = t + strlen(t); fin = q; } else { fin = q + strcspn(q, "\r\n"); if(strncmp(q + sizeof(cle) - 1, "0", 1) == 0) { free(t); return; } fin += strspn(fin, "\r\n"); }
+    if((o = malloc(strlen(t) + 64)) != NULL) {
+        sprintf(o, "%.*s%s%s0\n%s", (int)(q - t), t, q > t && q[-1] != '\n' ? "\n" : "", cle, fin);
+        if(ecrireFichier(f, o) == 0) printf("launcher: flou des menus éteint\n");
+        free(o);
+    }
+    free(t);
+}
+/* Des auteurs de modpacks livrent leurs shaders déjà allumés, prévus pour une carte graphique de PC : Zombie Invade tombait à 12 images/s et
+ * Cobbleverse remplissait la mémoire. Éteints une seule fois par instance : le joueur les rallume dans le jeu s'il le veut. */
+static void shadersEteints(const char *jeu) {
+    static const char *const noms[] = { "iris", "oculus" };
+    static const char cle[] = "enableShaders=";
+    char f[760], marque[760], *t, *q, *fin, *o; int i, rate = 0;
+    snprintf(marque, sizeof(marque), "%s/.shaders_ps4", jeu);
+    if(tailleDe(marque) >= 0) return;
+    for(i = 0; i < 2; i++) {
+        snprintf(f, sizeof(f), "%s/config/%s.properties", jeu, noms[i]);
+        if((t = lire(f)) == NULL) continue;
+        for(q = t; q != NULL && strncmp(q, cle, sizeof(cle) - 1) != 0; q = (q = strchr(q, '\n')) ? q + 1 : NULL) ;
+        if(q == NULL) q = fin = t + strlen(t); else { fin = q + strcspn(q, "\r\n"); fin += strspn(fin, "\r\n"); if(strncmp(q + sizeof(cle) - 1, "false", 5) == 0) { free(t); continue; } }
+        if((o = malloc(strlen(t) + 64)) == NULL) { free(t); rate = 1; continue; }
+        sprintf(o, "%.*s%s%sfalse\n%s", (int)(q - t), t, q > t && q[-1] != '\n' ? "\n" : "", cle, fin);
+        if(ecrireFichier(f, o) == 0) printf("launcher: shaders éteints (%s)\n", noms[i]); else rate = 1;
+        free(o); free(t);
+    }
+    if(!rate) ecrireFichier(marque, "1\n");
 }
 /* Identifiant d'un joueur sans compte, le même que calcule le jeu : MD5 de « OfflinePlayer:NOM », marqué version 3. */
 static void identifiant(const char *joueur, char o[33]) {
@@ -636,17 +768,314 @@ static void identifiant(const char *joueur, char o[33]) {
     r[6] = (r[6] & 15) | 0x30; r[8] = (r[8] & 63) | 0x80;
     for(i = 0; i < 16; i++) sprintf(o + 2 * i, "%02x", r[i]);
 }
+/* Ces mods appellent sans vérifier des fonctions d'OpenGL 3.3 à 4.x (échantillonneurs, calcul, dessin indirect), et notre OpenGL s'arrête
+ * à la 3.2 : le jeu s'arrêtait au menu. Avec eux, Mesa (4.5) est pris d'office ; le choix du joueur, s'il en a fait un, l'emporte. */
+static int modsPourMesa(const char *jeu) {
+    static const char *const noms[] = { "iris", "oculus", "distanthorizons", "distant-horizons", "voxy", "veil", "flywheel", "create-1", "create-fabric", "create-forge", "create-neoforge", "vivecraft",
+        "physicsmod", "physics-mod", "axiom-", "acceleratedrendering", "nvidium", "canvas-", "asyncparticles", "simpleclouds", "lodestone", NULL };
+    char p[400], n[256]; DIR *d; struct dirent *e; int i, k, oui = 0;
+    snprintf(p, sizeof(p), "%s/mods", jeu);
+    if((d = opendir(p)) == NULL) return 0;
+    while(!oui && (e = readdir(d)) != NULL) {
+        size_t t = strlen(e->d_name);
+        if(t < 5 || t >= sizeof(n) || strcmp(e->d_name + t - 4, ".jar") != 0) continue;
+        for(i = 0; i <= (int)t; i++) n[i] = tolower((unsigned char)e->d_name[i]);
+        for(k = 0; noms[k] && !oui; k++) if(strncmp(n, noms[k], strlen(noms[k])) == 0) { oui = 1; printf("launcher: %s, Mesa d'office\n", e->d_name); }
+    }
+    closedir(d);
+    return oui;
+}
+
+/* Mods qui arrêtent le jeu sur PS4 : écartés, leurs fichiers restent en place. Plus aucun depuis que leurs bibliothèques Linux se chargent (ps4/linux) ;
+ * la table reste pour le prochain : { début du fichier, identifiant, nom montré }. */
+static const char *const sansPs4[][3] = { { "?", "?", "?" } };
+#define INCOMPATIBLES ((int)(sizeof(sansPs4) / sizeof(sansPs4[0])))
+/* Les mods de l'instance qui ne serviront pas sur PS4, éteints par nous ou par le joueur : leur nombre, et leurs noms séparés par des virgules.
+ * Un modpack qui en perd un n'est pas « compatible » : le joueur est prévenu avant de jouer et le niveau s'arrête à Argent. */
+int modsEteints(const char *id, char *noms, size_t max) {
+    char p[700]; DIR *d; struct dirent *e; int k, n = 0, vu[16] = { 0 };
+    if(max) noms[0] = 0;
+    snprintf(p, sizeof(p), "%s/instances/%s/.minecraft/mods", racine, id);
+    if((d = opendir(p)) == NULL) return 0;
+    while((e = readdir(d)) != NULL) for(k = 0; k < INCOMPATIBLES; k++) {
+        size_t t = strlen(e->d_name), l = strlen(noms);
+        if(strncasecmp(e->d_name, sansPs4[k][0], strlen(sansPs4[k][0])) != 0) continue;
+        if(!(t > 4 && strcmp(e->d_name + t - 4, ".jar") == 0) && !(t > 13 && strcmp(e->d_name + t - 13, ".jar.disabled") == 0)) continue;
+        if(vu[k]++) break;
+        snprintf(noms + l, max - l, "%s%s", l ? ", " : "", sansPs4[k][2]); n++;
+        break;
+    }
+    closedir(d);
+    return n;
+}
+/* Le joueur a vu la liste ; un mod de plus et on la lui remontre. */
+static void eteintsFichier(const char *id, char *f, size_t n) { snprintf(f, n, "%s/instances/%s/mods_eteints_vus.txt", racine, id); }
+int eteintsVus(const char *id, const char *noms) {
+    char f[700], *t; int oui;
+    eteintsFichier(id, f, sizeof(f)); t = lire(f); oui = t != NULL && strcmp(t, noms) == 0; free(t);
+    return oui;
+}
+void eteintsMarquer(const char *id, const char *noms) { char f[700]; eteintsFichier(id, f, sizeof(f)); ecrireFichier(f, noms); }
+static int modsEcartes(const char *jeu, int fabric, char *ids, size_t max) {
+    char p[400]; DIR *d; struct dirent *e; int k, n = 0;
+    ids[0] = 0; snprintf(p, sizeof(p), "%s/mods", jeu);
+    if((d = opendir(p)) == NULL) return 0;
+    while((e = readdir(d)) != NULL) for(k = 0; k < INCOMPATIBLES; k++) {
+        size_t t = strlen(e->d_name), l = strlen(ids);
+        if(t < 5 || strcmp(e->d_name + t - 4, ".jar") != 0 || strncasecmp(e->d_name, sansPs4[k][0], strlen(sansPs4[k][0])) != 0) continue;
+        if(!fabric) {       /* Forge n'a pas cette option : le mod est éteint, comme depuis la liste des mods */
+            char a[800], b[820]; snprintf(a, sizeof(a), "%s/%s", p, e->d_name); snprintf(b, sizeof(b), "%s.disabled", a);
+            if(tailleDe(b) < 0 && rename(a, b) == 0) printf("launcher: %s, mod éteint (bibliothèque Linux)\n", e->d_name);
+            break;
+        }
+        snprintf(ids + l, max - l, "%s%s", l ? "," : "", sansPs4[k][1]); n++;
+        printf("launcher: %s, mod écarté (bibliothèque Linux)\n", e->d_name);
+    }
+    closedir(d);
+    return n;
+}
+
+/* ---- correctifs : les bibliothèques libres dont les mods faits pour Linux ont besoin (C++, et pour certains le dessin de texte et les agents de Java).
+ * Le PKG complet les contient ; le léger les prend sur notre page GitHub, une fois, quand une instance en a besoin. La liste et leurs sommes sont dans
+ * le programme : un fichier changé en route est refusé. */
+#include "../linux/correctifs_liste.h"
+#define CORRECTIFS "https://github.com/Anon4844/Minecraft-Java-PS4/releases/download/correctifs-1/"
+char correctifsPaquet[200] = "/app0/linux";
+static int modsCommencent(const char *jeu, const char *const *noms) {
+    char p[600]; DIR *d; struct dirent *e; int k, n = 0;
+    snprintf(p, sizeof(p), "%s/mods", jeu);
+    if((d = opendir(p)) == NULL) return 0;
+    while((e = readdir(d)) != NULL) { size_t t = strlen(e->d_name); if(t > 4 && strcmp(e->d_name + t - 4, ".jar") == 0) for(k = 0; noms[k] != NULL; k++) if(strncasecmp(e->d_name, noms[k], strlen(noms[k])) == 0) n++; }
+    closedir(d);
+    return n;
+}
+/* sous : dossier où tout est prêt. 0 : rien à faire ou tout est là ; -1 : téléchargement manqué. */
+static int correctifsPoser(int java, int dessin, char *sous, size_t max) {
+    char f[700], u[400], plat[80]; int i, n = 0, vus = 0;
+    for(i = 0; i < (int)(sizeof(correctifs) / sizeof(*correctifs)); i++) {
+        if(correctifs[i].java != 0 && !(dessin && (correctifs[i].java == 1 || correctifs[i].java == java))) continue;
+        snprintf(f, sizeof(f), "%s/%s", correctifsPaquet, correctifs[i].nom); vus++;
+        if(tailleDe(f) == correctifs[i].taille) n++;
+    }
+    snprintf(sous, max, "%s", correctifsPaquet);
+    if(n == vus) return 0;
+    snprintf(sous, max, "%s/linux", racine);
+    for(i = 0; i < (int)(sizeof(correctifs) / sizeof(*correctifs)); i++) {
+        char *q;
+        if(correctifs[i].java != 0 && !(dessin && (correctifs[i].java == 1 || correctifs[i].java == java))) continue;
+        snprintf(plat, sizeof(plat), "%s", correctifs[i].nom); if((q = strchr(plat, '/')) != NULL) *q = '-';
+        snprintf(f, sizeof(f), "%s/%s", sous, correctifs[i].nom); snprintf(u, sizeof(u), CORRECTIFS "%s", plat);
+        tache(u, f, correctifs[i].sha1, correctifs[i].taille);
+    }
+    return lancerTaches("Correctifs pour les mods");
+}
+/* L'ordre des polices de Java : une seule, pour tous les styles. */
+static void policesDecrire(const char *sous, char *f, size_t max) {
+    static const char *const fam[] = { "dialog", "sansserif", "serif", "monospaced", "dialoginput" }, *const sty[] = { "plain", "bold", "italic", "bolditalic" };
+    char t[1800]; int i, k, n = snprintf(t, sizeof(t), "version=1\nsequence.allfonts=latin-1\n");
+    for(i = 0; i < 5; i++) for(k = 0; k < 4; k++) n += snprintf(t + n, sizeof(t) - n, "%s.%s.latin-1=DejaVu Sans\n", fam[i], sty[k]);
+    snprintf(t + n, sizeof(t) - n, "filename.DejaVu_Sans=%s/DejaVuSans.ttf\n", sous);
+    snprintf(f, max, "%s/linux/fontconfig.properties", racine); dossiers(f); ecrireFichier(f, t);
+}
+
+/* Avec Forge, ces mods avaient été éteints par l'Atelier faute de savoir charger leur bibliothèque : rallumés une fois. Le joueur peut les éteindre ensuite. */
+static void modsRallumes(const char *jeu) {
+    static const char *const noms[] = { "axiom-", "flashback-", "caxton-", "rsls-", "physics-mod-", "physicsmod-", "distanthorizons-", "modernui-", "mod-loading-screen-" };
+    char p[600], marque[600]; DIR *d; struct dirent *e; unsigned k;
+    snprintf(marque, sizeof(marque), "%s/.mods_linux_ps4", jeu);
+    if(tailleDe(marque) >= 0) return;
+    snprintf(p, sizeof(p), "%s/mods", jeu);
+    if((d = opendir(p)) == NULL) return;
+    while((e = readdir(d)) != NULL) for(k = 0; k < sizeof(noms) / sizeof(*noms); k++) {
+        size_t t = strlen(e->d_name); char a[900], b[900];
+        if(t < 14 || strcmp(e->d_name + t - 13, ".jar.disabled") != 0 || strncasecmp(e->d_name, noms[k], strlen(noms[k])) != 0) continue;
+        snprintf(a, sizeof(a), "%s/%s", p, e->d_name); snprintf(b, sizeof(b), "%.*s", (int)strlen(a) - 9, a);
+        if(tailleDe(b) < 0 && rename(a, b) == 0) printf("launcher: %s, mod rallumé\n", e->d_name);
+        break;
+    }
+    closedir(d);
+    ecrireFichier(marque, "1\n");
+}
+
+/* Language Reload pour NeoForge : sa recherche d'objets en plusieurs langues lit une table jamais remplie, et le monde se ferme à l'entrée
+ * (« separateTranslations is null », Cobblemon NeoForge). On éteint cette recherche dans son réglage, le reste du mod sert toujours. */
+static void languageReload(const char *jeu) {
+    char p[600], t[4096]; DIR *d; struct dirent *e; FILE *f; char *q; size_t n = 0; int oui = 0;
+    snprintf(p, sizeof(p), "%s/mods", jeu);
+    if((d = opendir(p)) == NULL) return;
+    while((e = readdir(d)) != NULL) { size_t l = strlen(e->d_name); if(strncmp(e->d_name, "languagereload-neoforge-", 24) == 0 && strcmp(e->d_name + l - 4, ".jar") == 0) oui = 1; }
+    closedir(d);
+    if(!oui) return;
+    snprintf(p, sizeof(p), "%s/config", jeu); mkdir(p, 0777);
+    snprintf(p, sizeof(p), "%s/config/languagereload-client.toml", jeu);
+    if((f = fopen(p, "r")) != NULL) { n = fread(t, 1, sizeof(t) - 1, f); fclose(f); if(n == sizeof(t) - 1) return; }
+    t[n] = 0;
+    if((q = strstr(t, "multilingualItemSearch = true")) != NULL) { memmove(q + 30, q + 29, strlen(q + 29) + 1); memcpy(q + 25, "false", 5); }
+    else if(strstr(t, "multilingualItemSearch") == NULL) snprintf(t + n, sizeof(t) - n, "%smultilingualItemSearch = false\n", n && t[n - 1] != '\n' ? "\n" : "");
+    else return;
+    if((f = fopen(p, "w")) != NULL) { fputs(t, f); fclose(f); printf("launcher: Language Reload, recherche en plusieurs langues éteinte\n"); }
+}
+
+/* Soft Imprints (traces de pas) recalcule la forme exacte de chaque créature à chaque pas : 42 % du temps du fil qui dessine, mesuré sur PS4
+ * avec Cobblemon NeoForge. Son propre réglage fait la même chose avec un simple rectangle : les traces restent. */
+static void touchesDesMods(const char *g, const char *langue);
+static void tracesDePas(const char *jeu) {
+    static const char *const ou[] = { "config/softimprints", "config/defaultoptions/extra/config/softimprints" };
+    static const char avant[] = "imprint_model_contact = true";
+    char p[600], *t, *q; DIR *d; struct dirent *e; FILE *f; long n; int i, oui = 0;
+    snprintf(p, sizeof(p), "%s/mods", jeu);
+    if((d = opendir(p)) == NULL) return;
+    while((e = readdir(d)) != NULL) { size_t l = strlen(e->d_name); if(strncmp(e->d_name, "softimprints-", 13) == 0 && strcmp(e->d_name + l - 4, ".jar") == 0) oui = 1; }
+    closedir(d);
+    for(i = 0; oui && i < 2; i++) {
+        snprintf(p, sizeof(p), "%s/%s/softimprints-client.toml", jeu, ou[i]);
+        if((n = tailleDe(p)) <= 0 || n > 200000 || (t = malloc(n + 2)) == NULL) continue;
+        if((f = fopen(p, "r")) == NULL) { free(t); continue; }
+        n = fread(t, 1, n, f); fclose(f); t[n] = 0;
+        if((q = strstr(t, avant)) != NULL && (f = fopen(p, "w")) != NULL) {
+            fprintf(f, "%.*simprint_model_contact = false%s", (int)(q - t), t, q + strlen(avant)); fclose(f);
+            printf("launcher: Soft Imprints, traces simplifiées\n");
+        }
+        free(t);
+    }
+}
+
+/* Smooth Boot : des modpacks lui font ouvrir jusqu'à 15 fils de travail, pour un processeur de PC. La console en refuse un de plus vers 86 en tout. */
+static void filsDeTravail(const char *jeu) {
+    char p[600], t[4097], *q, *r; FILE *f; size_t n;
+    snprintf(p, sizeof(p), "%s/config/smoothboot.json", jeu);
+    if((f = fopen(p, "r")) == NULL) return;
+    n = fread(t, 1, sizeof(t) - 1, f); fclose(f); t[n] = 0;
+    if(n == sizeof(t) - 1 || (q = strstr(t, "\"threadCount\"")) == NULL || (q = strstr(q, "\"main\"")) == NULL || (q = strchr(q, ':')) == NULL) return;
+    if(strtol(q + 1, &r, 10) <= 4 || r == q + 1 || (f = fopen(p, "w")) == NULL) return;
+    fprintf(f, "%.*s: 3%s", (int)(q - t), t, r); fclose(f);
+    printf("launcher: Smooth Boot, trois fils de travail\n");
+}
+
+/* Un gros modpack n'ouvre pas sa première partie avec 1536 Mo ; à 2048, il reste environ 700 Mo à la console pour les images. */
+static int modsNombreux(const char *jeu) {
+    char p[400], f[700]; DIR *d; struct dirent *e; int n = 0; long o = 0;
+    snprintf(p, sizeof(p), "%s/mods", jeu);
+    if((d = opendir(p)) == NULL) return 0;
+    while((e = readdir(d)) != NULL) {
+        size_t t = strlen(e->d_name);
+        if(t < 5 || strcmp(e->d_name + t - 4, ".jar") != 0) continue;
+        snprintf(f, sizeof(f), "%s/%s", p, e->d_name); n++; o += tailleDe(f);
+    }
+    closedir(d);
+    return n >= 100 || o >= 150000000;
+}
+/* ModernFix sait ne charger les modèles des blocs qu'au moment de les montrer, mais le laisse éteint. Slimes Adventure (256 mods) gardait 1,9 Go
+ * d'objets dans son monde, 1,3 Go ainsi. Allumé une seule fois par instance, et seulement si l'auteur ou le joueur n'a rien choisi. */
+static void modelesAuBesoin(const char *jeu) {
+    static const char cle[] = "mixin.perf.dynamic_resources=";
+    char f[760], marque[760], *t, *q, *o;
+    snprintf(marque, sizeof(marque), "%s/.modernfix_ps4", jeu);
+    if(tailleDe(marque) >= 0) return;
+    snprintf(f, sizeof(f), "%s/config", jeu); mkdir(f, 0777);
+    snprintf(f, sizeof(f), "%s/config/modernfix-mixins.properties", jeu);
+    t = lire(f);
+    for(q = t; q != NULL && strncmp(q, cle, sizeof(cle) - 1) != 0; q = (q = strchr(q, '\n')) ? q + 1 : NULL) ;
+    if(q == NULL) {
+        if((o = malloc((t ? strlen(t) : 0) + 64)) == NULL) { free(t); return; }
+        sprintf(o, "%s%s%strue\n", t ? t : "", t && *t && t[strlen(t) - 1] != '\n' ? "\n" : "", cle);
+        if(ecrireFichier(f, o) != 0) { free(o); free(t); return; }
+        free(o); printf("launcher: ModernFix, modèles chargés au besoin\n");
+    }
+    free(t); ecrireFichier(marque, "1\n");
+}
+/* C2ME ouvre un fil par dossier du monde (douze, gardés tant que le monde est ouvert) : avec 180 mods, la console refusait le suivant et le monde
+ * d'Aged se fermait à l'entrée. Le jeu sait lire son monde avec ses propres fils, qui se partagent et s'arrêtent. Une seule fois par instance,
+ * et seulement si rien n'a été choisi. */
+static void c2meFils(const char *jeu) {
+    char f[760], marque[760], *t, *q, *v, *o; DIR *d; struct dirent *e; int oui = 0;
+    snprintf(marque, sizeof(marque), "%s/.c2me_ps4", jeu);
+    if(tailleDe(marque) >= 0) return;
+    snprintf(f, sizeof(f), "%s/mods", jeu);
+    if((d = opendir(f)) == NULL) return;
+    while((e = readdir(d)) != NULL) if(strncasecmp(e->d_name, "c2me-", 5) == 0 && strstr(e->d_name, ".jar") != NULL) oui = 1;
+    closedir(d);
+    if(!oui) return;
+    snprintf(f, sizeof(f), "%s/config", jeu); mkdir(f, 0777); snprintf(f, sizeof(f), "%s/config/c2me.toml", jeu);
+    t = lire(f);
+    if(t == NULL || *t == 0) oui = ecrireFichier(f, "version = 3\n[ioSystem]\n\treplaceImpl = false\n") == 0;
+    else if((q = strstr(t, "\n[ioSystem]")) != NULL && (v = strstr(q, "replaceImpl = \"default\"")) != NULL && (o = malloc(strlen(t) + 16)) != NULL) {
+        q = strstr(q + 1, "\n["); oui = 0;
+        if(q == NULL || v < q) { sprintf(o, "%.*sreplaceImpl = false%s", (int)(v - t), t, v + 23); oui = ecrireFichier(f, o) == 0; }
+        free(o);
+    } else oui = 0;
+    free(t); if(oui) printf("launcher: C2ME, fils du monde partagés\n");
+    ecrireFichier(marque, "1\n");
+}
+/* Un mod dont le fichier commence par ce nom est-il allumé ? */
+/* Nombre de mods allumés. Au-delà de 200, les fils qui guettent les fichiers de réglages ne partent pas (point 10 de fils_java/construire.sh) :
+   Homestead en ouvrait treize, et 85 fils avant même d'entrer dans un monde, la limite de la console. */
+static int modsAllumes(const char *jeu) {
+    char p[760]; DIR *d; struct dirent *e; int nb = 0; size_t t;
+    snprintf(p, sizeof(p), "%s/mods", jeu);
+    if((d = opendir(p)) == NULL) return 0;
+    while((e = readdir(d)) != NULL) nb += (t = strlen(e->d_name)) > 4 && strcasecmp(e->d_name + t - 4, ".jar") == 0;
+    closedir(d);
+    return nb;
+}
+static int modAllume(const char *jeu, const char *debutNom) {
+    char p[760]; DIR *d; struct dirent *e; int oui = 0; size_t t;
+    snprintf(p, sizeof(p), "%s/mods", jeu);
+    if((d = opendir(p)) == NULL) return 0;
+    while(!oui && (e = readdir(d)) != NULL) oui = strncasecmp(e->d_name, debutNom, strlen(debutNom)) == 0 && (t = strlen(e->d_name)) > 4 && strcasecmp(e->d_name + t - 4, ".jar") == 0;
+    closedir(d);
+    return oui;
+}
+/* Distant Horizons : une trentaine de fils à lui seul, et les modpacks PC lui en donnent six de calcul. Ramené à deux (un seul : le lointain ne se fabrique plus ; trois : 85 fils ouverts, la console refuse le suivant), une fois par instance. */
+/* Cozy Studios Core (Homestead) relit tous les jars du pack toutes les 5 s pour y chercher les mods FTB que le joueur aurait mis dans
+   « Téléchargements ». Sur le disque de la console une relecture dure des minutes : les fils s'empilaient (19 au menu) jusqu'à la limite. */
+static void rangementFtb(const char *jeu) {
+    static const char cle[] = "\"enableAutoFtbMods\": true";
+    char f[760], *t, *q;
+    snprintf(f, sizeof(f), "%s/config/cozystudioscore/auto_ftb_mods.json", jeu);
+    if((t = lire(f)) == NULL) return;
+    if((q = strstr(t, cle)) != NULL) { size_t l = sizeof(cle) - 1; char *o = malloc(strlen(t) + 4); if(o != NULL) { sprintf(o, "%.*s\"enableAutoFtbMods\": false%s", (int)(q - t), t, q + l); ecrireFichier(f, o); free(o); } }
+    free(t);
+}
+static void horizonsFils(const char *jeu) {
+    static const char cle[] = "numberOfThreads = ";
+    char f[760], marque[760], *t, *q, *o; int n;
+    snprintf(marque, sizeof(marque), "%s/.horizons_ps4", jeu);
+    if(tailleDe(marque) >= 0) return;
+    snprintf(f, sizeof(f), "%s/config/DistantHorizons.toml", jeu);
+    if((t = lire(f)) == NULL) return;             /* écrit par le mod à sa première ouverture : revu au lancement suivant */
+    if((q = strstr(t, cle)) != NULL && (n = atoi(q + sizeof(cle) - 1)) > 2 && (o = malloc(strlen(t) + 4)) != NULL) {
+        char *fin = q + sizeof(cle) - 1; while(*fin >= '0' && *fin <= '9') fin++;
+        sprintf(o, "%.*s%s2%s", (int)(q - t), t, cle, fin);
+        if(ecrireFichier(f, o) == 0) printf("launcher: Distant Horizons, %d fils de calcul ramenés à 2\n", n);
+        free(o);
+    }
+    free(t); ecrireFichier(marque, "1\n");
+}
+static void forgeSommes(const char *installateur);
+/* Le jeu reconstruit par ForgeWrapper est posé à côté de l'installateur. */
+static int forgeConstruit(const char *installateur) {
+    char f[900];
+    const char *s = strstr(installateur, "-installer.jar");
+    if(s == NULL) return 1;
+    snprintf(f, sizeof(f), "%s/libraries/%.*s-client.jar", racine, (int)(s - installateur), installateur);
+    return tailleDe(f) >= 0;
+}
 int instancePreparer(const char *id, const char *joueur, char *args, int max) {
     static char o[24000];
     static char jeton[6000];                 /* « 0 » : en solo */
+    static char session[6100];
     char joueurId[33], compte[32];
     int enligne;
-    char f[700], g[700], mc[32], uid[64], ver[64], *s;
+    char f[700], g[700], vrais[700], mc[32], uid[64], ver[64], *s;
     Pack *p = calloc(1, sizeof(Pack));
     Json *j = paquet(id), *c;
     int rc = -1, i, n, trois, forge13 = 0, coeur3, deux = 0;                        /* trois : LWJGL 3, Minecraft 1.13 et plus */
     if(p == NULL || j == NULL || !nomSur(id)) { free(p); jsonLiberer(j); return erreur("instance illisible : %s", id); }
-    avance.arret = 0; avance.erreur[0] = 0; avance.faits = avance.total = 0; etape("Catalogue");
+    avance.arret = 0; avance.erreur[0] = 0; avance.faits = avance.total = 0; avance.premier = 0; etape("Catalogue");
+    snprintf(f, sizeof(f), "%s/instances/%s/" INACHEVEE, racine, id);
+    if(tailleDe(f) >= 0) { erreur("Installation inachevée : réinstallez ce modpack pour la terminer."); goto fin; }
+    { char noms[200]; if((n = packManquants(id, noms, sizeof(noms))) > 0) { erreur("Fichiers absents de Modrinth : %d. Le jeu ne démarre pas sans eux : %s (liste : fichiers_manquants.txt)", n, noms); goto fin; } }
     if(compteManque()) { erreur("Connectez une fois un compte Microsoft qui possède Minecraft Java pour jouer."); goto fin; }
     decrire(j, mc, uid, ver);
     if(mcImpossible(mc)) { erreur("Minecraft %s demande des bibliothèques que ce launcher n'a pas encore : elle ne peut pas démarrer.", mc); goto fin; }
@@ -654,7 +1083,15 @@ int instancePreparer(const char *id, const char *joueur, char *args, int max) {
     for(c = jsonCle(j, "components"), c = c ? c->fils : NULL; c != NULL; c = c->suiv)
         if(composant(p, jsonTexte(c, "uid"), jsonTexte(c, "version")) != 0) goto fin;
     for(i = 0; i < p->ncomp; i++) fondre(p, p->comp[i]);
-    if(p->java != 8) sansJna(p);
+    if(p->ancien && !p->classe[0]) snprintf(p->classe, sizeof(p->classe), "ps4.Ancien");      /* leur main() veut une fenêtre AWT */
+    if(comparer(mc, "26.2") >= 0 && p->nlib < 160) {     /* 26.2 a les classes de Vulkan sous la main même en OpenGL ; la création échoue ensuite, et le jeu prend OpenGL */
+        Lib *l = &p->lib[p->nlib++];
+        memset(l, 0, sizeof(*l));
+        int sdl = comparer(mc, "26.3") >= 0;
+        maven(sdl ? "org.lwjgl:lwjgl-vulkan:3.4.3" : "org.lwjgl:lwjgl-vulkan:3.4.1", l);
+        snprintf(l->url, sizeof(l->url), "https://libraries.minecraft.net/%s", l->chemin);
+        strcpy(l->sha1, sdl ? "ffdaf1898192059f059d66f9fa37e3debcac10e0" : "d0601fdc38890755e5638048c14cc0f7b990964b"); l->taille = sdl ? 8866042 : 8356700;
+    }
     if(!p->java) { erreur("Minecraft %s demande un Java plus recent que celui de la console", mc); goto fin; }
     if(p->client.url[0] == 0 || p->classe[0] == 0) { erreur("composants incomplets"); goto fin; }
     for(i = 0; i < p->nlib; i++) { snprintf(f, sizeof(f), "%s/libraries/%s", racine, p->lib[i].chemin); tache(p->lib[i].url, f, p->lib[i].sha1, p->lib[i].taille); }
@@ -665,7 +1102,9 @@ int instancePreparer(const char *id, const char *joueur, char *args, int max) {
     etape("Reglages PS4");
     snprintf(g, sizeof(g), "%s/instances/%s/.minecraft", racine, id);
     snprintf(f, sizeof(f), "%s/mods/x", g); dossiers(f);
-    reglages(g);
+    if(assetsNommes(p, g, vrais, sizeof(vrais)) != 0) goto fin;
+    reglagesDuPack(id);
+    reglages(g, mc);
     if((strcmp(uid, "net.minecraftforge") == 0 && comparer(mc, "1.17") >= 0) || strcmp(uid, "net.neoforged") == 0) {       /* sa fenêtre de chargement dessine depuis un autre fil */
         snprintf(f, sizeof(f), "%s/config/fml.toml", g);
         if(tailleDe(f) < 0) ecrireFichier(f, "earlyWindowControl = false\n");
@@ -693,24 +1132,56 @@ int instancePreparer(const char *id, const char *joueur, char *args, int max) {
     deux = duoPossible(mc, uid) && duoActif(id, uid);
     langueJeu(id, mc);
     char moteur[40];
-    int memoire = reglagesLignes(racine, id, mc, (p->java >= 17 && uid[0]) || deux ? 1536 : 1024, moteur, sizeof(moteur));      /* les choix du joueur, voir reglages.h */
+    int memoire = reglagesLignes(racine, id, mc, p->java >= 17 && uid[0] && (modsNombreux(g) || modAllume(g, "distanthorizons")) ? 2304 : (p->java >= 17 && uid[0]) || deux ? 1536 : 1024, moteur, sizeof(moteur));      /* les choix du joueur, voir reglages.h */
+    if(moteur[0] == 0 && p->java >= 17 && modsPourMesa(g)) snprintf(moteur, sizeof(moteur), "-Dps4.gl=mesa\n");
+    if(trois && strstr(moteur, "mesa")) deux = 0;
+    if(comparer(mc, "1.20.5") >= 0 && comparer(mc, "1.21.2") < 0 && strstr(moteur, "mesa") == NULL) flouDesMenus(g);
     n = snprintf(o, sizeof(o), "-Dps4.java=%d\n%s-Duser.dir=%s\n-Xms64m\n-Xmx%dm\n-Dsun.nio.MaxDirectMemorySize=268435456\n", p->java, moteur, g, memoire);
+    /* Un gros modpack garde environ 1,5 Go d'objets durables : sans borne, les objets jeunes prenaient un tiers du tas et tout se nettoyait sans cesse. */
+    if(p->java >= 17 && memoire >= 2048) n += snprintf(o + n, sizeof(o) - n, "-XX:MaxNewSize=%dm\n%s-XX:ActiveProcessorCount=4\n-XX:ParallelGCThreads=4\n", memoire / 6, modAllume(g, "distanthorizons") ? "" : "-XX:+UseStringDeduplication\n");      /* chaque fil compte : la console en refuse vers 85 */
     { char code[8]; langueMinecraft("1.20", code, sizeof(code)); n += snprintf(o + n, sizeof(o) - n, "-Dps4.langue=%s\n", code); }    /* les annonces du côté Java (écran partagé) */
+    if(deux) n += snprintf(o + n, sizeof(o) - n, "-Dps4.duo.mc=%s\n%s", mc, trois && p->java >= 17 ? "--add-opens=java.base/jdk.internal.loader=ALL-UNNAMED\n" : "");
     for(i = 0; i < p->njvm; i++) n += snprintf(o + n, sizeof(o) - n, "%s\n", p->jvm[i]);
+    languageReload(g);
+    tracesDePas(g);
+    { char code[12]; langueMinecraft("1.20", code, sizeof(code)); touchesDesMods(g, code); }
+    horizonsFils(g);
+    rangementFtb(g);
+    filsDeTravail(g);
+    if(p->java >= 17) shadersEteints(g);
+    if(p->java >= 17 && modsNombreux(g)) modelesAuBesoin(g);
+    if(p->java >= 17) c2meFils(g);
+    modsRallumes(g);
+    {   /* au plus près du besoin : les bibliothèques C++ dès qu'il y a des mods, le dessin de texte et les agents pour ceux qui les demandent */
+        static const char *const besoin[] = { "axiom-", "flashback-", "caxton-", "physics-mod-", "physicsmod-", NULL }, *const texte[] = { "modernui-", "mod-loading-screen-", NULL };
+        char sous[300], fc[400]; int dessin = p->java >= 17 && modsCommencent(g, texte), rate;
+        if(uid[0] && (dessin || modsCommencent(g, (const char *const[]){ "", NULL }))) {
+            rate = correctifsPoser(p->java, dessin, sous, sizeof(sous)) != 0;
+            if(avance.arret) goto fin;
+            if(rate && (dessin || modsCommencent(g, besoin))) { erreur("Correctifs introuvables pour les mods de cette instance : vérifiez le réseau, ou installez le PKG complet."); goto fin; }
+            if(!rate && dessin) {
+                policesDecrire(sous, fc, sizeof(fc));
+                n += snprintf(o + n, sizeof(o) - n, "-Dps4.awt=1\n-Dsun.boot.library.path=/app0/jre%d/lib:%s/java%d\n-Dsun.awt.fontconfig=%s\n", p->java, sous, p->java, fc);
+            }
+        }
+    }
+    /* réserves de fils adaptées à la console, voir ps4/fils_java/construire.sh */
+    { char f[500]; if(p->java >= 17 && filsJavaPoser(racine, p->java, f, sizeof(f)) == 0) n += snprintf(o + n, sizeof(o) - n, "--patch-module=java.base=%s\n%s", f, modsAllumes(g) >= 200 ? "-Dps4.guetteurs=non\n" : ""); }
+    { char ids[160]; if(modsEcartes(g, strcmp(uid, FABRIC) == 0 || strcmp(uid, "org.quiltmc.quilt-loader") == 0, ids, sizeof(ids))) n += snprintf(o + n, sizeof(o) - n, "-Dfabric.debug.disableModIds=%s\n", ids); }
     for(i = 0; i < p->nannexe; i++) if(strcmp(p->annexe[i].cle, "net.minecraftforge:forge:installer") == 0 || strcmp(p->annexe[i].cle, "net.neoforged:forge:installer") == 0
             || strcmp(p->annexe[i].cle, "net.neoforged:neoforge:installer") == 0)      /* Forge moderne se construit au premier lancement */
-        forge13 = 1,
+        forge13 = 1, forgeSommes(p->annexe[i].chemin), avance.premier = !forgeConstruit(p->annexe[i].chemin),
         n += snprintf(o + n, sizeof(o) - n, "-Dfml.earlyprogresswindow=false\n-Dforgewrapper.librariesDir=%s/libraries\n-Dforgewrapper.installer=%s/libraries/%s\n-Dforgewrapper.minecraft=%s/libraries/%s\n", racine, racine, p->annexe[i].chemin, racine, p->client.chemin);
-    n += snprintf(o + n, sizeof(o) - n, "%s-Djava.class.path=%s/ps4/ps4.jar%s%s%s%s%s%s", trois ? "-Dorg.lwjgl.system.allocator=system\n" : "", racine, trois ? "" : ":", trois ? "" : racine, trois ? "" : "/ps4/lwjgl-ps4.jar", p->java == 8 ? ":" : "", p->java == 8 ? racine : "", p->java == 8 ? "/ps4/zipfs.jar" : "");       /* zipfs : Fabric et 1.12 ouvrent les jars comme des dossiers */
+    n += snprintf(o + n, sizeof(o) - n, "%s-Djava.class.path=%s/ps4/ps4.jar%s%s%s%s%s%s", trois ? "-Dorg.lwjgl.system.allocator=system\n-Dsodium.checks.issue2561=false\n-Djna.nosys=false\n-Djna.nounpack=true\n-Dveil.disableImgui=true\n" : "", racine, trois ? "" : ":", trois ? "" : racine, trois ? "" : "/ps4/lwjgl-ps4.jar", p->java == 8 ? ":" : "", p->java == 8 ? racine : "", p->java == 8 ? "/ps4/zipfs.jar" : "");       /* zipfs : Fabric et 1.12 ouvrent les jars comme des dossiers */
     if(trois && p->java >= 25) n += snprintf(o + n, sizeof(o) - n, ":%s/ps4/lwjgl3-recent.jar", racine);
     if(trois) n += snprintf(o + n, sizeof(o) - n, ":%s/ps4/lwjgl3-glfw.jar", racine);
     if(forge13 && p->java == 8) n += snprintf(o + n, sizeof(o) - n, ":%s/ps4/nashorn.jar", racine);      /* les mods de Forge 1.13+ se modifient en JavaScript */
     snprintf(f, sizeof(f), "%s/ps4/lwjgl-3.2.2.jar", racine); coeur3 = tailleDe(f) > 0;      /* corrigé, voir ps4/java_lwjgl3/Retenir.java */
     for(i = 0; i < p->nlib && n < (int)sizeof(o) - 1500; i++)      /* deux jars pour un même paquet : refusé par les modules de Forge */
         if(coeur3 && strcmp(p->lib[i].chemin, "org/lwjgl/lwjgl/3.2.2/lwjgl-3.2.2.jar") == 0) n += snprintf(o + n, sizeof(o) - n, ":%s", f);
-        else if(!(trois && p->java >= 17 && strncmp(p->lib[i].cle, "org.lwjgl:lwjgl-glfw", 20) == 0)) n += snprintf(o + n, sizeof(o) - n, ":%s/libraries/%s", racine, p->lib[i].chemin);
+        else if(!(trois && p->java >= 17 && (strncmp(p->lib[i].cle, "org.lwjgl:lwjgl-glfw", 20) == 0 || strncmp(p->lib[i].cle, "org.lwjgl:lwjgl-opengl", 22) == 0))) n += snprintf(o + n, sizeof(o) - n, ":%s/libraries/%s", racine, p->lib[i].chemin);
     n += snprintf(o + n, sizeof(o) - n, ":%s/libraries/%s\n%s%s\n", racine, p->client.chemin,
-                  deux ? "ps4.Duo\n" : strcmp(mc, "1.8.9") == 0 && uid[0] == 0 ? "ps4.Depart\n" : "", p->classe);
+                  deux ? trois ? "ps4.Duo3\n" : "ps4.Duo\n" : strcmp(mc, "1.8.9") == 0 && uid[0] == 0 ? "ps4.Depart\n" : "", p->classe);
     identifiant(joueur, joueurId); snprintf(jeton, sizeof(jeton), "0");
     if(profilActif(compte)) { joueur = compte; identifiant(joueur, joueurId); enligne = -1; }      /* profil hors ligne : aucun réseau */
     else if((enligne = comptePourJeu(compte, joueurId, jeton, sizeof(jeton))) >= 0) joueur = compte; else identifiant(joueur, joueurId);
@@ -721,10 +1192,13 @@ int instancePreparer(const char *id, const char *joueur, char *args, int max) {
     remplacer(p->jeu, sizeof(p->jeu), "${version_type}", "release");
     for(s = strtok(p->jeu, " "); s != NULL; s = strtok(NULL, " ")) {     /* les chemins peuvent contenir des espaces : un argument par ligne */
         const char *v = strcmp(s, "${game_directory}") == 0 ? g : strcmp(s, "${auth_access_token}") == 0 ? jeton : s;
-        if(strcmp(s, "${assets_root}") == 0 || strcmp(s, "${game_assets}") == 0) { snprintf(f, sizeof(f), "%s/assets", racine); v = f; }
+        if(strcmp(s, "${auth_session}") == 0) { if(strcmp(jeton, "0") == 0) v = "-"; else { snprintf(session, sizeof(session), "token:%s:%s", jeton, joueurId); v = session; } }      /* avant 1.7 */
+        if(strcmp(s, "${assets_root}") == 0) { snprintf(f, sizeof(f), "%s/assets", racine); v = f; }
+        if(strcmp(s, "${game_assets}") == 0) v = vrais;
         n += snprintf(o + n, sizeof(o) - n, "%s\n", v);
     }
     n += snprintf(o + n, sizeof(o) - n, "--width\n1280\n--height\n720\n");
+    if(comparer(mc, "26.2") >= 0) n += snprintf(o + n, sizeof(o) - n, "--graphicsBackend\nopengl\n");      /* Vulkan n'existe pas ici */
     for(i = 0; i < p->ntweak; i++) n += snprintf(o + n, sizeof(o) - n, "--tweakClass\n%s\n", p->tweak[i]);
     if(n >= (int)sizeof(o) - 1) { erreur("trop de bibliotheques"); goto fin; }
     snprintf(args, max, "%s/lancement.args", racine);
@@ -1043,47 +1517,231 @@ int modBasculer(const char *id, const char *fichier) { return contenuBasculer(id
 /* ---- modpacks .mrpack : une archive zip avec la liste des fichiers et des réglages ---- */
 #define L2(p) ((p)[0] | (p)[1] << 8)
 #define L4(p) ((unsigned long)(p)[0] | (unsigned long)(p)[1] << 8 | (unsigned long)(p)[2] << 16 | (unsigned long)(p)[3] << 24)
-typedef struct { unsigned char *d; long n, entree; int reste; } Zip;
-static int zipOuvrir(Zip *z, char *t, long n) {
-    long i;
-    z->d = (unsigned char *)t; z->n = n;
-    for(i = n - 22; i >= 0 && i > n - 65600; i--) if(L4(z->d + i) == 0x06054b50) { z->reste = L2(z->d + i + 10); z->entree = L4(z->d + i + 16); return 0; }
+/* L'archive est lue dans son fichier, morceau par morceau : un modpack de 400 Mo ne tiendrait pas dans la mémoire de la console.
+ * m : ou un petit jar rangé dans un autre, déjà en mémoire. */
+#define ZIP_MEMOIRE (16L << 20)         /* la plus grosse entrée rendue en mémoire */
+typedef struct { FILE *f; const unsigned char *m; long n, entree; int reste; } Zip;
+typedef struct { long c, t, debut; int methode; } Entree;
+static int zipLire(const Zip *z, long pos, void *o, long n) {
+    if(pos < 0 || n < 0 || pos > z->n - n) return -1;
+    if(z->m != NULL) { memcpy(o, z->m + pos, n); return 0; }
+    return fseek(z->f, pos, SEEK_SET) == 0 && (long)fread(o, 1, n, z->f) == n ? 0 : -1;
+}
+static void zipFermer(Zip *z) { if(z->f != NULL) fclose(z->f); z->f = NULL; z->m = NULL; }
+static int zipFin(Zip *z) {
+    long n = z->n < 65600 ? z->n : 65600, i;
+    unsigned char *d = n >= 22 ? malloc(n) : NULL;
+    if(d != NULL && zipLire(z, z->n - n, d, n) == 0)
+        for(i = n - 22; i >= 0; i--) if(L4(d + i) == 0x06054b50) { z->reste = L2(d + i + 10); z->entree = L4(d + i + 16); free(d); return 0; }
+    free(d); zipFermer(z);
     return -1;
+}
+static int zipOuvrir(Zip *z, const char *chemin) {
+    memset(z, 0, sizeof(*z));
+    if((z->f = fopen(chemin, "rb")) == NULL) return -1;
+    z->n = tailleDe(chemin);
+    return zipFin(z);
+}
+static int zipMemoire(Zip *z, const char *t, long n) {
+    memset(z, 0, sizeof(*z));
+    z->m = (const unsigned char *)t; z->n = n;
+    return zipFin(z);
+}
+/* L'entrée où est z : son nom, et où sont ses octets (si situer). *suite : la place de la suivante. */
+static int zipEntree(const Zip *z, char *nom, int max, Entree *x, long *suite, int situer) {
+    unsigned char e[46], l[30];
+    long ln, k;
+    if(zipLire(z, z->entree, e, 46) != 0 || L4(e) != 0x02014b50) return -1;
+    x->methode = L2(e + 10); x->c = L4(e + 20); x->t = L4(e + 24); x->debut = L4(e + 42);
+    ln = L2(e + 28); k = ln < max - 1 ? ln : max - 1;
+    if(zipLire(z, z->entree + 46, nom, k) != 0) return -1;
+    nom[k] = 0;
+    *suite = z->entree + 46 + ln + L2(e + 30) + L2(e + 32);
+    if(!situer) return 0;
+    if(zipLire(z, x->debut, l, 30) != 0 || L4(l) != 0x04034b50) return -1;
+    x->debut += 30 + L2(l + 26) + L2(l + 28);
+    return x->debut <= z->n - x->c ? 0 : -1;
+}
+/* Décompresse l'entrée par morceaux, vers d (fichier) ou o (mémoire, x->t octets). Ni plus ni moins que la taille annoncée.
+ * -1 : archive abîmée ; -2 : écriture impossible. */
+static int zipVider(const Zip *z, const Entree *x, FILE *d, char *o) {
+    enum { BLOC = 32768 };
+    unsigned char *entree, *sortie;
+    long lu = 0, fait = 0;
+    int rc = 0, fin = Z_OK;
+    z_stream s;
+    if(x->methode != 8 && (x->methode != 0 || x->c != x->t)) return -1;
+    if((entree = malloc(2 * BLOC)) == NULL) return -1;
+    sortie = entree + BLOC;
+    memset(&s, 0, sizeof(s));
+    if(x->methode == 8 && inflateInit2(&s, -15) != Z_OK) { free(entree); return -1; }
+    while(rc == 0 && fin != Z_STREAM_END) {
+        const unsigned char *p = entree;
+        long k;
+        if(avance.arret && d != NULL) { rc = -2; break; }
+        if(x->methode == 0 || s.avail_in == 0) {
+            k = x->c - lu < BLOC ? x->c - lu : BLOC;
+            if(zipLire(z, x->debut + lu, entree, k) != 0) { rc = -1; break; }
+            lu += k; s.next_in = entree; s.avail_in = k;
+        }
+        if(x->methode == 0) { k = s.avail_in; s.avail_in = 0; if(lu == x->c) fin = Z_STREAM_END; }
+        else {
+            s.next_out = sortie; s.avail_out = BLOC;
+            fin = inflate(&s, Z_NO_FLUSH);
+            k = BLOC - s.avail_out; p = sortie;
+            if((fin != Z_OK && fin != Z_STREAM_END) || (k == 0 && fin != Z_STREAM_END && lu == x->c && s.avail_in == 0)) { rc = -1; break; }
+        }
+        if(k > x->t - fait) rc = -1;
+        else if(d == NULL) memcpy(o + fait, p, k);
+        else if((long)fwrite(p, 1, k, d) != k) rc = -2;
+        fait += k;
+    }
+    if(x->methode == 8) inflateEnd(&s);
+    free(entree);
+    return rc == 0 && fait != x->t ? -1 : rc;
 }
 /* Entrée suivante : son nom, et son contenu décompressé (à libérer). 0 : plus rien ; -1 : archive abîmée. */
 static int zipSuivante(Zip *z, char *nom, int max, char **contenu, long *taille, const char *voulu) {
-    unsigned char *e = z->d + z->entree, *l;
-    long c, t, ln, debut;
-    int m;
+    Entree x;
+    long suite;
+    int veut;
+    *contenu = NULL;
     if(z->reste-- <= 0) return 0;
-    if(z->entree < 0 || z->entree + 46 > z->n || L4(e) != 0x02014b50) return -1;
-    m = L2(e + 10); c = L4(e + 20); t = L4(e + 24); ln = L2(e + 28); debut = L4(e + 42);
-    if(z->entree + 46 + ln > z->n || t > 256L << 20) return -1;
-    snprintf(nom, max, "%.*s", (int)ln, e + 46);
-    z->entree += 46 + ln + L2(e + 30) + L2(e + 32);
-    *contenu = NULL; *taille = t;
-    if(nom[strlen(nom) - (ln > 0)] == '/' || (voulu != NULL && strcmp(voulu, nom) != 0)) return 1;
-    l = z->d + debut;
-    if(debut + 30 > z->n || L4(l) != 0x04034b50 || (debut += 30 + L2(l + 26) + L2(l + 28)) + c > z->n || (*contenu = malloc(t + 1)) == NULL) return -1;
-    if(m == 0 && c == t) memcpy(*contenu, z->d + debut, t);
-    else {
-        z_stream s;
-        int rc;
-        memset(&s, 0, sizeof(s)); s.next_in = z->d + debut; s.avail_in = c; s.next_out = (unsigned char *)*contenu; s.avail_out = t;
-        rc = m == 8 && inflateInit2(&s, -15) == Z_OK ? inflate(&s, Z_FINISH) : Z_DATA_ERROR;
-        inflateEnd(&s);
-        if(rc != Z_STREAM_END || (long)s.total_out != t) { free(*contenu); *contenu = NULL; return -1; }
+    if(zipEntree(z, nom, max, &x, &suite, 0) != 0) return -1;
+    *taille = x.t;
+    veut = !(*nom && nom[strlen(nom) - 1] == '/') && (voulu == NULL || strcmp(voulu, nom) == 0);
+    if(veut) {
+        if(x.t > ZIP_MEMOIRE || zipEntree(z, nom, max, &x, &suite, 1) != 0 || (*contenu = malloc(x.t + 1)) == NULL) return -1;
+        if(zipVider(z, &x, NULL, *contenu) != 0) { free(*contenu); *contenu = NULL; return -1; }
+        (*contenu)[x.t] = 0;
     }
-    (*contenu)[t] = 0;
+    z->entree = suite;
     return 1;
 }
-static int ecrireBrut(const char *f, const char *t, long n) {
+/* Noms des touches ajoutées par les mods, pour le menu rapide de la manette : ps4_touches.txt, « rang<tab>identifiant<tab>nom » (1 : anglais, 2 : langue du joueur).
+ * Refait seulement quand la liste des mods ou la langue change. */
+static void touchesTexte(FILE *o, int rang, char *t, int ancien) {
+    char *l, *q;
+    if(ancien) {       /* .lang : une ligne « identifiant=nom » */
+        for(l = t; l && *l; l = q) { char *e; if((q = strchr(l, '\n')) != NULL) *q++ = 0; if((e = strchr(l, '=')) == NULL || e - l > 90) continue; *e++ = 0; e[strcspn(e, "\r\t")] = 0; if(*e && strlen(e) < 70 && strcasestr(l, "key")) fprintf(o, "%d\t%s\t%s\n", rang, l, e); }
+        free(t); return;
+    }
+    Json *j = jsonLire(t), *v;
+    for(v = j && j->type == '{' ? j->fils : NULL; v != NULL; v = v->suiv)
+        if(v->cle && v->txt && v->txt[0] && strlen(v->cle) < 90 && strlen(v->txt) < 70 && strcasestr(v->cle, "key") && !strpbrk(v->txt, "\n\t") && !strpbrk(v->cle, "\n\t")) fprintf(o, "%d\t%s\t%s\n", rang, v->cle, v->txt);
+    jsonLiberer(j);
+}
+static void touchesDesMods(const char *g, const char *langue) {
+    char d[600], f[900], marque[80], lue[80] = "", a[24], b[24]; struct dirent *e; DIR *dir; FILE *o; unsigned long s = 5381;
+    snprintf(d, sizeof(d), "%s/mods", g);
+    if((dir = opendir(d)) == NULL) return;
+    while((e = readdir(dir)) != NULL) if(finit(e->d_name, ".jar")) { unsigned long h = 5381; const char *c; for(c = e->d_name; *c; c++) h = h * 33 + (unsigned char)*c; s += h; }       /* somme : l'ordre ne compte pas */
+    snprintf(marque, sizeof(marque), "# %lx %s\n", s, langue);
+    snprintf(f, sizeof(f), "%s/ps4_touches.txt", g);
+    if((o = fopen(f, "r")) != NULL) { if(fgets(lue, sizeof(lue), o) == NULL) lue[0] = 0; fclose(o); }
+    if(strcmp(lue, marque) == 0 || (o = fopen(f, "w")) == NULL) { closedir(dir); return; }
+    fputs(marque, o);
+    snprintf(a, sizeof(a), "/lang/%s.", langue); snprintf(b, sizeof(b), "/lang/en_us.");
+    for(rewinddir(dir); (e = readdir(dir)) != NULL;) {
+        char nom[400], *c; long t; Zip z, avant;
+        if(!finit(e->d_name, ".jar")) continue;
+        snprintf(d, sizeof(d), "%s/mods/%s", g, e->d_name);
+        if(zipOuvrir(&z, d) != 0) continue;
+        for(;;) {
+            int rang;
+            avant = z;
+            if(zipSuivante(&z, nom, sizeof(nom), &c, &t, "") <= 0) break;
+            if(strncmp(nom, "assets/", 7) != 0 || t > 2 << 20 || !(finit(nom, ".json") || finit(nom, ".lang"))) continue;
+            rang = strcasestr(nom, a) ? 2 : strcasestr(nom, b) ? 1 : 0;
+            if(!rang) continue;
+            z = avant;
+            if(zipSuivante(&z, nom, sizeof(nom), &c, &t, NULL) <= 0) break;
+            if(c != NULL) touchesTexte(o, rang, c, finit(nom, ".lang"));       /* libère c */
+        }
+        zipFermer(&z);
+    }
+    closedir(dir); fclose(o);
+}
+/* ForgeWrapper prend la somme d'un slim ou d'un extra déjà là pour celle attendue : faux, l'installateur le refabrique puis le juge
+ * mauvais et l'efface, et le premier lancement échoue. On les compare donc aux sommes du profil ; si l'une diffère, les deux sont effacés.
+ * Témoin f.ps4 (somme, taille, date) : un jar déjà vérifié n'est pas relu à chaque lancement. Jamais d'échec ici. */
+static int sommeJuste(const char *f, const char *attendu) {
+    static unsigned char b[1 << 16];
+    unsigned char h[20];
+    char t[700], vu[120] = "", hex[41];
+    struct stat s;
+    Sha1 sha;
+    size_t n;
     FILE *d;
-    int ok;
+    if(stat(f, &s) != 0) return 1;
+    snprintf(t, sizeof(t), "%.640s.ps4", f);
+    snprintf(hex, sizeof(hex), "%s", attendu);
+    char voulu[120];
+    snprintf(voulu, sizeof(voulu), "%s %ld %ld\n", hex, (long)s.st_size, (long)s.st_mtime);
+    if((d = fopen(t, "rb")) != NULL) { n = fread(vu, 1, sizeof(vu) - 1, d); vu[n] = 0; fclose(d); if(strcmp(vu, voulu) == 0) return 1; }
+    if((d = fopen(f, "rb")) == NULL) return 1;
+    sha1Debut(&sha);
+    while((n = fread(b, 1, sizeof(b), d)) > 0) sha1Ajouter(&sha, b, n);
+    int lu = !ferror(d);
+    fclose(d);
+    sha1Fin(&sha, h); enHexa(h, hex);
+    if(!lu) return 1;
+    if(strcasecmp(hex, attendu) != 0) return 0;
+    ecrireFichier(t, voulu);
+    return 1;
+}
+static void forgeSommes(const char *installateur) {
+    static const char *const cles[2] = { "MC_SLIM", "MC_EXTRA" };
+    char f[900], nom[400], *t = NULL;
+    char jar[2][640];
+    long taille;
+    int i, faux = 0;
+    Zip z;
+    Json *j, *donnees;
+    Lib l;
+    snprintf(f, sizeof(f), "%s/libraries/%s", racine, installateur);
+    if(zipOuvrir(&z, f) != 0) return;
+    while(zipSuivante(&z, nom, sizeof(nom), &t, &taille, "install_profile.json") > 0 && t == NULL) ;
+    zipFermer(&z);
+    if(t == NULL || (j = jsonLire(t)) == NULL) return;
+    donnees = jsonCle(j, "data");
+    for(i = 0; i < 2; i++) {
+        char cle[24], sha[41];
+        const char *c = jsonTexte(jsonCle(donnees, cles[i]), "client"), *v;
+        snprintf(cle, sizeof(cle), "%s_SHA", cles[i]);
+        v = jsonTexte(jsonCle(donnees, cle), "client");
+        jar[i][0] = 0;
+        if(c[0] != '[' || v[0] != '\'' || strlen(v) != 42) continue;
+        snprintf(nom, sizeof(nom), "%.*s", (int)strcspn(c + 1, "]"), c + 1);
+        if(maven(nom, &l) != 0) continue;
+        snprintf(jar[i], sizeof(jar[i]), "%s/libraries/%s", racine, l.chemin);
+        snprintf(sha, sizeof(sha), "%.40s", v + 1);
+        if(!sommeJuste(jar[i], sha)) faux = 1;
+    }
+    jsonLiberer(j);
+    for(i = 0; faux && i < 2; i++) if(jar[i][0]) {
+        unlink(jar[i]);
+        snprintf(f, sizeof(f), "%.640s.cache", jar[i]); unlink(f);
+        snprintf(f, sizeof(f), "%.640s.ps4", jar[i]); unlink(f);
+    }
+}
+
+/* L'entrée où est z, écrite dans f : des mods rangés dans les réglages d'un modpack passent 300 Mo. -1 : archive abîmée ;
+ * -2 : écriture impossible ou installation annulée. */
+static int zipExtraire(const Zip *z, const char *f) {
+    char nom[400];
+    Entree x;
+    long suite;
+    FILE *d;
+    int rc;
+    if(zipEntree(z, nom, sizeof(nom), &x, &suite, 1) != 0 || x.t > 1L << 30) return -1;
     dossiers(f);
-    if((d = fopen(f, "wb")) == NULL) return erreur("ecriture impossible : %s", f);
-    ok = (long)fwrite(t, 1, n, d) == n; ok &= fclose(d) == 0;
-    return ok ? 0 : erreur("ecriture impossible : %s", f);
+    if((d = fopen(f, "wb")) == NULL) { erreur("ecriture impossible : %s", f); return -2; }
+    rc = zipVider(z, &x, d, NULL);
+    if(fclose(d) != 0 && rc == 0) rc = -2;
+    if(rc != 0) unlink(f);
+    if(rc == -2) erreur(avance.arret ? "annule" : "ecriture impossible : %s", f);
+    return rc;
 }
 static int hotePermis(const char *u) {      /* liste du format mrpack */
     static const char *const h[] = { "https://cdn.modrinth.com/", "https://github.com/", "https://raw.githubusercontent.com/", "https://gitlab.com/" };
@@ -1115,35 +1773,109 @@ int packsChercher(const char *texte, int tri, const char *categorie, int debut, 
     snprintf(facettes, sizeof(facettes), "[[\"project_type:modpack\"],[\"categories:forge\",\"categories:legacy-fabric\",\"categories:fabric\",\"categories:neoforge\",\"categories:quilt\"]%s]", k);
     return resultats(texte, facettes, tri, debut, l, max);
 }
+/* Octets libres pour le launcher, -1 si on ne sait pas. La console rend parfois des valeurs inventées (voir stockage.c). */
+long long placeEssai = -1;
+static long long placeLibre(void) {
+    struct statvfs d;
+    if(placeEssai >= 0) return placeEssai;
+    if(statvfs(racine, &d) != 0 || (d.f_frsize == 16384 && d.f_blocks == 1 << 19 && d.f_bavail == 1 << 19)) return -1;
+    return (long long)d.f_bavail * d.f_frsize;
+}
+static int assezDePlace(long long octets) {
+    long long libre = placeLibre();
+    if(libre < 0 || libre >= octets + (64 << 20)) return 1;
+    erreur("Pas assez de place libre : il faut %lld Mo.", ((octets + (64 << 20)) >> 20) + 1);
+    return 0;
+}
+/* L'instance inachevée de ce modpack, s'il y en a une, et la version qu'elle attendait. */
+static int reprise(const char *projet, char *id, int max, char vid[24]) {
+    char d[600], f[900], p[80], v[24], *t;
+    struct dirent *e;
+    DIR *o;
+    int la = 0;
+    snprintf(d, sizeof(d), "%s/instances", racine);
+    if((o = opendir(d)) == NULL) return 0;
+    while(!la && (e = readdir(o)) != NULL) {
+        if(e->d_name[0] == '.' || (int)strlen(e->d_name) >= max) continue;
+        snprintf(f, sizeof(f), "%s/%s/" INACHEVEE, d, e->d_name);
+        if((t = lire(f)) == NULL) continue;
+        if(sscanf(t, "%79s %23s", p, v) == 2 && strcmp(p, projet) == 0) { snprintf(id, max, "%s", e->d_name); snprintf(vid, 24, "%s", v); la = 1; }
+        free(t);
+    }
+    closedir(o);
+    return la;
+}
+static void oublier(const char *mrpack) {
+    char p[800];
+    unlink(mrpack); snprintf(p, sizeof(p), "%s.tmp", mrpack); unlink(p);
+}
+/* Les autres .mrpack restés d'une coupure. */
+static void oublierAutres(const char *garde) {
+    char d[600], f[900];
+    struct dirent *e;
+    DIR *o;
+    snprintf(d, sizeof(d), "%s/meta", racine);
+    if((o = opendir(d)) == NULL) return;
+    while((e = readdir(o)) != NULL) {
+        if(strncmp(e->d_name, "modpack", 7) != 0) continue;
+        snprintf(f, sizeof(f), "%s/%s", d, e->d_name);
+        if(strncmp(f, garde, strlen(garde)) != 0) unlink(f);
+    }
+    closedir(o);
+}
+#include "manquants.c"
 int packInstaller(const char *projet, const char *titre, char *id, int max) {
-    char f[1600], nom[400], mc[32], uid[64] = "", ver[64] = "", vid[24], *t = NULL, *c;
+    char f[1600], nom[400], mc[32], uid[64] = "", ver[64] = "", vid[24], ancienne[24] = "", mrpack[600] = "", marque[120], *c;
+    long long besoin;
     Json *j = NULL, *k, *v, *x = NULL;
-    Zip z;
-    long n;
-    int rc = -1, r, creee = 0;
+    Zip z = { 0 };
+    long n, taille;
+    int rc = -1, r, creee = 0, reprendre, plein = 0;
     avance.arret = 0; avance.erreur[0] = 0; etape("Recherche du modpack");
-    if(strlen(projet) > 31 || !nomSur(projet) || strchr(projet, '/')) return erreur("modpack refuse");
-    if((j = packVersions(projet)) == NULL) return -1;
-    v = choisirPack(j);
+    if(strlen(projet) > 64 || !nomSur(projet) || strchr(projet, '/')) return erreur("modpack refuse");      /* un nom de projet Modrinth fait jusqu'à 64 signes */
+    coupures = fautes = 0; id[0] = 0;
+    reprendre = reprise(projet, id, max, ancienne);
+    if((j = packVersions(projet)) == NULL) { id[0] = 0; return -1; }
+    /* une installation coupée reprend sa version, même si une plus récente est sortie */
+    for(v = reprendre && j->type == '[' ? j->fils : NULL; v != NULL && strcmp(jsonTexte(v, "id"), ancienne) != 0; v = v->suiv) ;
+    if(v == NULL) {
+        v = choisirPack(j);
+        if(reprendre) { instanceSupprimer(id); reprendre = 0; id[0] = 0; }
+    }
     snprintf(vid, sizeof(vid), "%s", jsonTexte(v, "id"));
     for(k = jsonCle(v, "files"), k = k ? k->fils : NULL; k != NULL && strstr(jsonTexte(k, "filename"), ".mrpack") == NULL; k = k->suiv) ;
     if(k == NULL) { erreur("ce modpack n'a pas de fichier pour nos versions"); goto fin; }
-    snprintf(f, sizeof(f), "%s/meta/modpack.mrpack", racine); unlink(f);
-    tache(jsonTexte(k, "url"), f, jsonTexte(jsonCle(k, "hashes"), "sha1"), atol(jsonTexte(k, "size")));
+    snprintf(mrpack, sizeof(mrpack), "%s/meta/modpack-%s.mrpack", racine, identifiantSur(vid) ? vid : "x");
+    oublierAutres(mrpack);
+    taille = atol(jsonTexte(k, "size"));
+    snprintf(f, sizeof(f), "%s.tmp", mrpack);
+    n = tailleDe(mrpack) >= 0 ? taille : tailleDe(f);
+    if(!assezDePlace(n > 0 && n < taille ? taille - n : n >= taille ? 0 : taille)) { plein = 1; goto fin; }
+    tache(jsonTexte(k, "url"), mrpack, jsonTexte(jsonCle(k, "hashes"), "sha1"), taille);
+    if(ntaches) taches[ntaches - 1].borne = 1;
     if(lancerTaches("Modpack") != 0) goto fin;
-    n = tailleDe(f); t = lire(f); unlink(f);
-    if(t == NULL || zipOuvrir(&z, t, n) != 0) { erreur("modpack illisible"); goto fin; }
+    if(zipOuvrir(&z, mrpack) != 0) { fautes++; erreur("modpack illisible"); goto fin; }
     while((r = zipSuivante(&z, nom, sizeof(nom), &c, &n, "modrinth.index.json")) > 0 && c == NULL) ;
-    if(r <= 0 || (x = jsonLire(c)) == NULL) { erreur("modpack sans liste"); goto fin; }
+    if(r <= 0 || (x = jsonLire(c)) == NULL) { fautes++; erreur("modpack sans liste"); goto fin; }
     k = jsonCle(x, "dependencies"); snprintf(mc, sizeof(mc), "%s", jsonTexte(k, "minecraft"));
-    if(*jsonTexte(k, "forge")) { snprintf(uid, sizeof(uid), "net.minecraftforge"); snprintf(ver, sizeof(ver), "%s", jsonTexte(k, "forge")); ver[strcspn(ver, "-")] = 0; }
+    if(*jsonTexte(k, "forge")) {      /* « 47.2.0 », « 1.20.1-47.2.0 » ou « 1.7.10-10.13.4.1614-1.7.10 » : le numéro de Forge seul */
+        const char *s = jsonTexte(k, "forge");
+        size_t m = strlen(mc);
+        if(strncmp(s, mc, m) == 0 && s[m] == '-') s += m + 1;
+        snprintf(uid, sizeof(uid), "net.minecraftforge"); snprintf(ver, sizeof(ver), "%s", s); ver[strcspn(ver, "-")] = 0;
+    }
     else if(*jsonTexte(k, "neoforge")) { snprintf(uid, sizeof(uid), "net.neoforged"); snprintf(ver, sizeof(ver), "%s", jsonTexte(k, "neoforge")); }
     else if(*jsonTexte(k, "fabric-loader") || *jsonTexte(k, "legacy-fabric-loader")) { snprintf(uid, sizeof(uid), FABRIC); snprintf(ver, sizeof(ver), "%s", *jsonTexte(k, "fabric-loader") ? jsonTexte(k, "fabric-loader") : jsonTexte(k, "legacy-fabric-loader")); }
     else if(*jsonTexte(k, "quilt-loader")) { snprintf(uid, sizeof(uid), "org.quiltmc.quilt-loader"); snprintf(ver, sizeof(ver), "%s", jsonTexte(k, "quilt-loader")); }
     else if(k != NULL) for(v = k->fils; v != NULL; v = v->suiv) if(v->cle && strcmp(v->cle, "minecraft") != 0) { erreur("chargeur non pris en charge : %s", v->cle); goto fin; }
     if(!packPermis(mc)) { erreur("ce modpack demande Minecraft %s", mc); goto fin; }
-    if(instanceCreer(titre, mc, uid, ver, id, max) != 0) goto fin;
-    creee = 1;
+    { const char *s = titre; while(*s && !((unsigned char)*s < 128 && isalnum((unsigned char)*s))) s++; if(!*s) titre = projet; }      /* titre sans lettre latine : le dossier prend le nom du projet */
+    if(!reprendre) {
+        snprintf(marque, sizeof(marque), "%s %s\n", projet, identifiantSur(vid) ? vid : "x");
+        inacheve = marque; r = instanceCreer(titre, mc, uid, ver, id, max); inacheve = NULL;
+        if(r != 0) goto fin;
+    }
+    creee = 1; besoin = 0;
     for(k = jsonCle(x, "files"), k = k ? k->fils : NULL; k != NULL; k = k->suiv) {
         const char *chemin = jsonTexte(k, "path");
         Json *d = jsonCle(k, "downloads");
@@ -1151,26 +1883,54 @@ int packInstaller(const char *projet, const char *titre, char *id, int max) {
         for(d = d ? d->fils : NULL; d != NULL && (d->txt == NULL || !hotePermis(d->txt)); d = d->suiv) ;
         if(!nomSur(chemin) || d == NULL) { erreur("fichier refuse dans le modpack : %s", chemin); goto fin; }
         snprintf(f, sizeof(f), "%s/instances/%s/.minecraft/%s", racine, id, chemin);
-        tache(d->txt, f, jsonTexte(jsonCle(k, "hashes"), "sha1"), atol(jsonTexte(k, "fileSize")));
+        taille = atol(jsonTexte(k, "fileSize"));
+        if(tailleDe(f) != taille) besoin += taille;
+        n = ntaches;
+        tache(d->txt, f, jsonTexte(jsonCle(k, "hashes"), "sha1"), taille);
+        if(ntaches > n) taches[n].borne = 1;
     }
+    /* la place de ce qui reste à écrire : mods, puis réglages de l'archive */
+    zipFermer(&z);
+    if(zipOuvrir(&z, mrpack) != 0) { erreur("modpack abime"); goto fin; }
+    while(z.reste > 0) {
+        Entree e;
+        long suite;
+        if(zipEntree(&z, nom, sizeof(nom), &e, &suite, 0) != 0) break;
+        if(strncmp(nom, "overrides/", 10) == 0 || strncmp(nom, "client-overrides/", 17) == 0) besoin += e.t;
+        z.entree = suite; z.reste--;
+    }
+    if(!assezDePlace(besoin)) { plein = 1; goto fin; }
     if(lancerTaches("Mods du modpack") != 0) goto fin;
-    etape("Reglages du modpack"); zipOuvrir(&z, t, z.n);
-    while((r = zipSuivante(&z, nom, sizeof(nom), &c, &n, NULL)) > 0) {
-        const char *p = strncmp(nom, "overrides/", 10) == 0 ? nom + 10 : strncmp(nom, "client-overrides/", 17) == 0 ? nom + 17 : NULL;
-        if(c != NULL && p != NULL && (nomSur(p) || (*p == '.' && p[1] != '.' && nomSur(p + 1)))) { snprintf(f, sizeof(f), "%s/instances/%s/.minecraft/%s", racine, id, p); if(ecrireBrut(f, c, n) != 0) r = -2; }
-        free(c);
-        if(r < 0) break;
+    etape("Reglages du modpack"); zipFermer(&z);
+    if(zipOuvrir(&z, mrpack) != 0) { erreur("modpack abime"); goto fin; }
+    for(;;) {
+        Zip ici = z;
+        const char *p;
+        if(avance.arret) { r = -2; erreur("annule"); break; }
+        if((r = zipSuivante(&z, nom, sizeof(nom), &c, &n, "")) <= 0) break;      /* les noms d'abord, sans décompresser */
+        p = strncmp(nom, "overrides/", 10) == 0 ? nom + 10 : strncmp(nom, "client-overrides/", 17) == 0 ? nom + 17 : NULL;
+        if(p == NULL || !*p || p[strlen(p) - 1] == '/' || !(nomSur(p) || (*p == '.' && p[1] != '.' && nomSur(p + 1)))) continue;
+        snprintf(f, sizeof(f), "%s/instances/%s/.minecraft/%s", racine, id, p);
+        if((r = zipExtraire(&ici, f)) != 0) break;
     }
     if(r == -1) erreur("modpack abime");
-    else if(r == 0) { snprintf(f, sizeof(f), "%s/instances/%s/langue_jeu", racine, id); unlink(f); langueJeu(id, mc);      /* le pack a posé son options.txt */ partageNoterPack(racine, id, projet, vid); }
+    else if(r == 0 && (r = completerPack(id, mc, uid)) == 0) { snprintf(f, sizeof(f), "%s/instances/%s/langue_jeu", racine, id); unlink(f); langueJeu(id, mc);      /* le pack a posé son options.txt */ partageNoterPack(racine, id, projet, vid); }
     rc = r;
+    if(rc == 0) { snprintf(f, sizeof(f), "%s/instances/%s/" INACHEVEE, racine, id); unlink(f); }
+    if(rc == 0 && (r = packManquants(id, NULL, 0)) > 0) printf("launcher: %d fichiers manquent au modpack %s\n", r, id);
 fin:
+    zipFermer(&z);
     while(ntaches > 0) { ntaches--; free(taches[ntaches].url); free(taches[ntaches].vers); }
-    if(rc != 0 && creee) {      /* sans tous ses mods elle ne marcherait pas, et un nouvel essai en crée une autre */
+    /* coupé par le réseau : l'archive et l'instance restent, marquées, pour reprendre ; sinon tout part */
+    r = rc != 0 && !avance.arret && fautes == 0 && (coupures > 0 || (plein && reprendre));      /* reprise sans place : on garde pour après le ménage */
+    if(!r && mrpack[0]) oublier(mrpack);
+    if(rc != 0 && !r && (creee || reprendre)) {
+      /* sans tous ses mods elle ne marcherait pas, et un nouvel essai en crée une autre */
         char e[sizeof(avance.erreur)];
         memcpy(e, avance.erreur, sizeof(e)); instanceSupprimer(id); memcpy(avance.erreur, e, sizeof(e)); id[0] = 0;
     }
-    free(t); jsonLiberer(j); jsonLiberer(x);
+    if(rc != 0) id[0] = 0;
+    jsonLiberer(j); jsonLiberer(x);
     return rc;
 }
 /* ---- la fiche d'un mod ou d'un modpack ---- */
@@ -1335,7 +2095,7 @@ int ficheContenu(const char *id, int quoi, const char *projet, const char *auteu
 #include "contenu.c"
 int coeurInit(const char *dossier) {
     char f[300];
-    snprintf(racine, sizeof(racine), "%s", dossier); compteInit(racine);
+    snprintf(racine, sizeof(racine), "%s", dossier); compteInit(racine); githubInit(racine);
     snprintf(f, sizeof(f), "%s/instances/x", racine); dossiers(f);
     return httpsInit() == 0 ? 0 : erreur("chiffrement indisponible");
 }

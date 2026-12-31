@@ -11,7 +11,7 @@ La columna «Uso» indica cómo ha servido el trabajo:
 - **Servicio en línea**: solo se contacta cuando el jugador lo pide.
 - **Descargado**: lo obtiene la consola al usarlo; este proyecto no lo distribuye.
 
-«Ninguna licencia publicada» significa que no encontramos ningún archivo de licencia en el repositorio del proyecto el 24 de diciembre de 2026. «No verificada» significa que no pudimos comprobarla.
+«Ninguna licencia publicada» significa que no encontramos ningún archivo de licencia en el repositorio del proyecto el 24 de diciembre de 2026. «No verificada» significa que no pudimos comprobarla. Las filas sobre las bibliotecas para mods de Linux, y los nuevos mods y modpacks, se añadieron y verificaron el 31 de diciembre de 2026.
 
 Los textos de las licencias de los componentes distribuidos están en [jvm/ps4/licences](jvm/ps4/licences/AVIS.txt).
 
@@ -41,6 +41,17 @@ Los textos de las licencias de los componentes distribuidos están en [jvm/ps4/l
 | [libc++ y libc++abi](https://libcxx.llvm.org/) (vía OpenOrbis) | Proyecto LLVM | Apache-2.0 con excepción LLVM | Incluido | Biblioteca C++ |
 | [Certificados raíz de Mozilla](https://wiki.mozilla.org/CA) | Mozilla | MPL-2.0 | Incluido | Verificación HTTPS |
 
+## Bibliotecas para los mods de Linux
+
+Algunos mods hechos para Linux necesitan estas bibliotecas. Están en `atelier-ps4.pkg`. `atelier-ps4-leger.pkg` las descarga de las «Releases» de este repositorio, solo cuando un mod las necesita. Los archivos no se modifican.
+
+| Proyecto | Autor | Licencia | Uso | Función |
+|---|---|---|---|---|
+| [libstdc++ y libgcc](https://gcc.gnu.org/) (GCC) | Free Software Foundation y los colaboradores de GCC | GPL-3.0 con la GCC Runtime Library Exception | Incluido | Bibliotecas de ejecución de C++ y GCC |
+| [Eclipse Temurin](https://adoptium.net/) 17, 21, 25: `libawt`, `libawt_headless`, `libfontmanager`, `libfreetype`, `libinstrument`, `libjli` | Eclipse Adoptium y los colaboradores de OpenJDK | GPL-2.0 con excepción Classpath | Incluido | Dibujo de texto y agentes Java para algunos mods |
+| [HarfBuzz](https://github.com/harfbuzz/harfbuzz) (dentro de `libfontmanager`) | Los autores de HarfBuzz | «Old MIT» | Incluido | Composición del texto |
+| [FreeType](https://freetype.org/) (`libfreetype`) | David Turner, Robert Wilhelm, Werner Lemberg y colaboradores | Licencia FreeType o GPL-2.0 | Incluido | Renderizado de fuentes |
+
 ## Herramientas de la variante de pruebas, ausentes del paquete publicado
 
 | Proyecto | Autor | Licencia | Uso | Función |
@@ -68,6 +79,7 @@ Los textos de las licencias de los componentes distribuidos están en [jvm/ps4/l
 | [Source Sans Pro](https://github.com/adobe-fonts/source-sans) Semibold | Adobe (Paul D. Hunt) | SIL OFL 1.1 | Incluida (texto del launcher) |
 | [Noto Sans Arabic y Noto Sans CJK](https://github.com/notofonts) | Google y Adobe | SIL OFL 1.1 | Incluidas (textos árabes, chinos, japoneses y coreanos del launcher) |
 | [DejaVu Sans Mono](https://dejavu-fonts.github.io/) | Equipo DejaVu, a partir de Bitstream Vera | Licencia Bitstream Vera y DejaVu | Incluida (pantalla de desarrollo) |
+| [DejaVu Sans](https://dejavu-fonts.github.io/) | Equipo DejaVu, a partir de Bitstream Vera | Licencia Bitstream Vera y DejaVu | Incluida (dibujo de texto de algunos mods) |
 
 ## PS4: herramientas y homebrew
 
@@ -83,6 +95,7 @@ Los textos de las licencias de los componentes distribuidos están en [jvm/ps4/l
 | [ps4debug](https://github.com/GoldHEN/ps4debug) | GoldHEN | ninguna licencia publicada | Referencia | Estudio |
 | [VCFG](https://github.com/Melnikoff07/vcfg) | Melnikoff07 y colaboradores | MIT | Adaptado (principio) | Gestión del archivo de plugins para GnmScale, vista en su launcher |
 | GnmScale | su desarrollador (nombre no confirmado) | no verificada | No incluido | Plugin independiente, instalado por el usuario |
+| [PS4 Developer wiki](https://www.psdevwiki.com/ps4/) | Los colaboradores del wiki | no verificada | Referencia | Documentación del hardware y del sistema |
 
 ## Emulador y herramientas de compilación
 
@@ -133,6 +146,23 @@ Ninguno de estos mods está incluido.
 | [FoamFix](https://github.com/asiekierka/FoamFix) | asie (asiekierka) | ninguna licencia publicada | Mediciones de rendimiento |
 | [Just Enough Items](https://github.com/mezz/JustEnoughItems) | mezz | MIT | Pruebas de mods |
 | [Biomes O' Plenty](https://github.com/Glitchfiend/BiomesOPlenty) | Glitchfiend (Adubbz, Amnet, Cheeserolls, Forstride, ted80) | CC BY-NC-ND 4.0 | Pruebas de mods |
+| [Distant Horizons](https://gitlab.com/distant-horizons-team/distant-horizons) | jeseibel y colaboradores | LGPL-3.0 | Pruebas de las bibliotecas de Linux de los mods |
+| [Axiom](https://modrinth.com/mod/axiom) | Moulberry | Todos los derechos reservados | Pruebas de las bibliotecas de Linux de los mods |
+| [Flashback](https://github.com/Moulberry/Flashback) | Moulberry | Todos los derechos reservados | Pruebas de las bibliotecas de Linux de los mods |
+| [Physics Mod](https://modrinth.com/mod/physicsmod) | haubna | Todos los derechos reservados | Pruebas de las bibliotecas de Linux de los mods y de modpacks |
+| [Caxton](https://gitlab.com/Kyarei/caxton) | flirora | MIT | Pruebas de las bibliotecas de Linux de los mods |
+
+## Modpacks jugados en consola
+
+Ninguno de estos modpacks está incluido. La licencia es la que Modrinth muestra para el paquete; cada mod conserva la suya.
+
+| Modpack | Autor | Licencia | Función |
+|---|---|---|---|
+| [Fabulously Optimized](https://modrinth.com/modpack/fabulously-optimized) | El equipo de Fabulously Optimized (robotkoer y colaboradores) | BSD-3-Clause | Pruebas de compatibilidad |
+| [Remarkably Optimized](https://modrinth.com/modpack/remarkably) | ThatDeeJay | MIT | Pruebas de compatibilidad |
+| [THE DWELLERS](https://modrinth.com/modpack/dwellers-modpack) | Sfenel | CC BY-NC 4.0 | Pruebas de compatibilidad |
+| [Vanilla Perfected](https://modrinth.com/modpack/vanilla-perfected) | demonjoeTV | MIT | Pruebas de compatibilidad |
+| [Distant Horizons & Iris Shaders](https://modrinth.com/modpack/distant-horizons-iris-shaders) | Piotr_Barcz, SquireDot | Todos los derechos reservados | Pruebas de compatibilidad |
 
 ## Jugadores de prueba
 

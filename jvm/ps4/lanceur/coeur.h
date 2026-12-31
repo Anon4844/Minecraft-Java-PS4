@@ -26,13 +26,14 @@ typedef struct {
     int installe; char installeFichier[200];
     char alerte[320];                   /* problème connu sur PS4 ; vide : pas testé */
 } Fiche;
-/* 26.2 charge FreeType au démarrage, et 26.3 remplace GLFW par SDL : notre LWJGL n'a ni l'un ni l'autre, la version ne peut pas
- * démarrer. À retirer quand ils y seront. */
-static inline int mcImpossible(const char *mc) { const char *p = strchr(mc, '.'); int a = atoi(mc); return a > 26 || (a == 26 && p != NULL && atoi(p + 1) >= 2); }
-typedef struct { volatile long octets, attendus; volatile int faits, total, echecs; volatile int arret; char etape[192], erreur[400]; } Avance;
+/* 26.3 et 26.4 remplacent GLFW par SDL et passent leurs shaders par shaderc et SPIRV-Cross : nos classes en tiennent lieu
+ * (ps4/java_lwjgl_sdl). Les suivantes, jamais vues, sont annoncées impossibles. */
+static inline int mcImpossible(const char *mc) { const char *p = strchr(mc, '.'); int a = atoi(mc); return a > 26 || (a == 26 && p != NULL && atoi(p + 1) >= 5); }
+typedef struct { volatile long octets, attendus; volatile int faits, total, echecs; volatile int arret; char etape[192], erreur[400]; int premier; } Avance;     /* premier : Forge va encore construire le jeu */
 extern Avance avance;
 
 int coeurInit(const char *dossier);         /* dossier/{meta,libraries,assets,instances,ps4} */
+extern long long placeEssai, coupureEssai;  /* essais sur PC : octets libres supposés, octets reçus avant que le réseau tombe ; -1 : rien */
 /* Versions de Minecraft jouables avec le Java 8 et l'affichage actuels (LWJGL 2). extra : 1 si essayée. Renvoie le nombre. */
 int versionsMinecraft(Ligne *l, int max);
 /* uid : net.minecraftforge, net.fabricmc.fabric-loader... Les plus récentes d'abord ; extra : 1 si recommandée. */
@@ -75,6 +76,8 @@ int contenuInstaller(const char *id, int quoi, const char *projet);
 void contenuIdentifier(const char *id, int quoi);
 int contenuPresents(const char *id, int quoi, Ligne *l, int max);
 int contenuBasculer(const char *id, int quoi, const char *fichier);
+/* Fichiers que le modpack réclame et qu'il n'a pas pu fournir (mod « Missing Mods Checker »). */
+int packManquants(const char *id, char *noms, int max);
 int contenuRetirer(const char *id, int quoi, const char *fichier);
 int ficheContenu(const char *id, int quoi, const char *projet, const char *auteur, Fiche *f);
 /* Projet et version Modrinth des fichiers actifs d'une sorte, pour le rapport de compatibilité ; *hors : d'autres ne sont pas
@@ -92,6 +95,14 @@ typedef struct { int sorte, gravite, reparable; char mod[100], fichier[128], cib
 int modsVerifier(const char *id, Probleme *p, int max, int *horsLigne);
 /* Installe ce qui manque, rallume ce qui est éteint, ne retire rien. Nombre de réparations ; -1 : il en reste (avance.erreur). */
 int modsReparer(const char *id);
+/* Mods d'optimisation conseillés sur PS4 et absents de l'instance, avec une version pour elle : projet, nom, detail (phrase
+ * française, à traduire). -1 : pas pu le savoir. Vus : l'écran ne les propose plus de lui-même au lancement. */
+int modsConseilles(const char *id, Ligne *l, int max);
+int modsEteints(const char *id, char *noms, size_t max);     /* mods qui ne servent pas sur PS4 : nombre et noms */
+int eteintsVus(const char *id, const char *noms);
+void eteintsMarquer(const char *id, const char *noms);
+int conseilsVus(const char *id);
+void conseilsMarquer(const char *id);
 enum { SHADERS_AUCUN, SHADERS_OPTIFINE, SHADERS_IRIS, SHADERS_OCULUS };
 int shadersChargeur(const char *id);                   /* celui qui est actif dans l'instance */
 const char *shadersAvis(int chargeur);                 /* l'avertissement à montrer sur la page des shaders */

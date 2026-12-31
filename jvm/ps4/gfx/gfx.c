@@ -38,6 +38,7 @@ int sceKernelUsleep(unsigned int us);
 #define ALIGN(v, a) (((v) + (a) - 1) & ~((uint64_t)(a) - 1))
 
 static int video = -1, width, height, pitch, frame, back;
+int gfxNumero(void) { return frame; }      /* images montrées, pour dater une partie enregistrée */
 static uint8_t *color[NBUF], *depth;
 static uint32_t *cmd_base[NBUF], *cmd, *cmd_end;
 static uint8_t *dyn_base[NBUF], *dyn, *dyn_end, *tex_mem;
@@ -87,12 +88,25 @@ static void bufferDesc(uint32_t *d, uint64_t addr, int stride, int count, int df
 /* ---- textures : blocs rangés par adresse, premier trou assez grand ---- */
 /* textures[SCREEN] : l'image en cours de dessin, pour gfxCopyToTex */
 #define SCREEN MAX_TEX
-static struct { uint8_t *mem; size_t size; int w, h, pitch; char used, dying; } textures[MAX_TEX + 1];
+static struct { uint8_t *mem; size_t size; int w, h, pitch, niv; char used, dying; } textures[MAX_TEX + 1];
 static int by_addr[MAX_TEX], nblocks;
 
-int gfxTexCreate(int w, int h) {
+/* Place des niveaux réduits, telle que la puce la calcule elle-même : pas de 16 pixels au moins, taille multiple de 256 octets. */
+static size_t niveau(int w, int h, int n, int *pas) {
+    size_t at = 0;
+    int i, p = 0, l;
+    for(i = 0; i <= n; i++) {
+        l = h >> i ? h >> i : 1; p = ALIGN(w >> i ? w >> i : 1, i ? 16 : 64);
+        while(p * l % 64) p += 16;
+        if(i < n) at += (size_t)p * l * 4;
+    }
+    if(pas) *pas = p;
+    return at;
+}
+int gfxTexCreate(int w, int h) { return gfxTexCreateN(w, h, 0); }
+int gfxTexCreateN(int w, int h, int niv) {
     int p = ALIGN(w, 64), id, i;            /* textures linéaires : pas de 64 pixels */
-    size_t size = ALIGN((size_t)p * h * 4, 256);
+    size_t size = ALIGN(niv > 0 ? niveau(w, h, niv + 1, NULL) : (size_t)p * h * 4, 256);
     uint8_t *at = tex_mem;
 
     for(id = 0; id < MAX_TEX && textures[id].used; id++) ;
@@ -105,7 +119,7 @@ int gfxTexCreate(int w, int h) {
     memmove(by_addr + i + 1, by_addr + i, (nblocks - i) * sizeof(int));
     by_addr[i] = id; nblocks++;
     textures[id].mem = at; textures[id].size = size;
-    textures[id].w = w; textures[id].h = h; textures[id].pitch = p;
+    textures[id].w = w; textures[id].h = h; textures[id].pitch = p; textures[id].niv = niv;
     textures[id].used = 1; textures[id].dying = 0;
     return id;
 }
@@ -114,6 +128,9 @@ uint32_t *gfxTexPixels(int id, int *pitch) {
     if(pitch) *pitch = textures[id].pitch;
     return (uint32_t *)textures[id].mem;
 }
+
+int gfxTexNiveaux(int id) { return id > 0 && id < MAX_TEX ? textures[id].niv : 0; }
+uint32_t *gfxTexNiveau(int id, int n, int *pas) { return (uint32_t *)(textures[id].mem + niveau(textures[id].w, textures[id].h, n, pas)); }
 
 static void texRelease(int id) {
     int i;
@@ -128,12 +145,20 @@ void gfxTexFree(int id) {
     if(in_frame) textures[id].dying = 1; else texRelease(id);
 }
 
+static void filtre(uint32_t *f, int id, int cx, int cy, int grossi, int reduit, int mip) {
+    int n = id >= 0 && id < MAX_TEX && mip ? textures[id].niv : 0;
+    f[0] = (cx ? 2 : 0) | (cy ? 2 << 3 : 0);
+    f[1] = n << 20;                                             /* du niveau 0 au dernier */
+    f[2] = (grossi ? 1 << 20 : 0) | (reduit ? 1 << 22 : 0) | (n ? mip << 26 : 0);
+    f[3] = 0;
+}
 static void textureDesc(uint32_t *t, int id) {
     uint64_t a = (uint64_t)textures[id].mem;
     t[0] = (uint32_t)(a >> 8);
     t[1] = (uint32_t)(a >> 40) | 10u << 20;                     /* 8_8_8_8 unorm */
     t[2] = (textures[id].w - 1) | (textures[id].h - 1) << 14 | 4u << 28;
     t[3] = (id == SCREEN ? 6 | 5 << 3 | 4 << 6 : 4 | 5 << 3 | 6 << 6) | 7 << 9 | 8 << 20 | 9u << 28;   /* linéaire, 2D */
+    if(textures[id].niv > 0) t[3] |= textures[id].niv << 16 | 1 << 25;      /* dernier niveau, rangés par puissances de deux */
     t[4] = (textures[id].pitch - 1) << 13;
     t[5] = t[6] = t[7] = 0;
 }
@@ -178,13 +203,15 @@ GfxVertex *gfxFixedAlloc(int count) {
 }
 void gfxFixedFree(GfxVertex *v) { if(v != NULL) push(&fix_dying, v); }
 
+void (*gfxAvantJeu)(void);
+uint32_t *gfxFige;
 int gfxInit(int w, int h) {
     uint8_t attr[64] = {0}, *mem;
     void *bufs[NBUF];
     size_t fb;
     int i, rc;
 
-    if(video >= 0) return 0;
+    if(video >= 0) { if(gfxAvantJeu) gfxAvantJeu(); free(gfxFige); gfxFige = NULL; return 0; }
     width = w; height = h; pitch = ALIGN(w, 128);
     fb = ALIGN((size_t)pitch * h * 4, 0x10000);
 
@@ -250,6 +277,7 @@ static void fixes(void) {
 void gfxCeder(uint32_t *(*capturer)(int *w, int *h)) {
     int i;
     if(autre != NULL) return;
+    if(gfxAvantJeu) gfxAvantJeu();
     autre = capturer;
     if(video < 0) return;
     for(i = 0; i < 500 && sceVideoOutIsFlipPending(video) > 0; i++) sceKernelUsleep(200);
@@ -382,8 +410,7 @@ int gfxDraw(const GfxState *s, int prim, const GfxVertex *v, int count, const fl
         uint32_t *f = d + 16 + 4 * i;
         int t = s->tex[i];
         textureDesc(d + 8 * i, t >= 0 && t <= SCREEN && textures[t].used ? t : 0);
-        f[0] = (s->clamp[i][0] ? 2 : 0) | (s->clamp[i][1] ? 2 << 3 : 0);
-        f[1] = 0; f[2] = s->linear[i] ? 1 << 20 | 1 << 22 : 0; f[3] = 0;
+        filtre(f, t, s->clamp[i][0], s->clamp[i][1], s->linear[i], s->reduit[i], s->mip[i]);
     }
     k = (float *)(d + 32);
     bufferDesc(d + 24, (uint64_t)k, 16, 4, 14, 7);
@@ -482,8 +509,7 @@ int gfxDrawProg(const GfxState *s, GfxProg *g, const GfxAttr *attr, const uint32
         uint32_t *t = d + GLSL_T_TEX(i);
         int id = tex[i].tex;
         textureDesc(t, id >= 0 && id <= SCREEN && textures[id].used ? id : 0);
-        t[8] = (tex[i].clamp[0] ? 2 : 0) | (tex[i].clamp[1] ? 2 << 3 : 0);
-        t[9] = 0; t[10] = tex[i].linear ? 1 << 20 | 1 << 22 : 0; t[11] = 0;
+        filtre(t + 8, id, tex[i].clamp[0], tex[i].clamp[1], tex[i].linear, tex[i].reduit, tex[i].mip);
     }
     sh(0x4C, 2, (uint32_t[]){ (uint32_t)(uint64_t)d, (uint32_t)((uint64_t)d >> 32) });
     sh(0x0C, 2, (uint32_t[]){ (uint32_t)(uint64_t)d, (uint32_t)((uint64_t)d >> 32) });

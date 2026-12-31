@@ -28,7 +28,7 @@ JNIEXPORT jint JNICALL Java_ps4_Gfx_draw(JNIEnv *env, jclass c, jint prim, jobje
     if((o = gfxReserve(count)) == NULL) return -1;
     for(i = 0; i < count; i++) { memcpy(o + i, v + 24 * i, 24); o[i].u2 = o[i].v2 = 0; }
     gfxDefaults(&s);
-    s.tex[0] = tex; s.alpha_ref = alpha; s.linear[0] = (flags & 8) != 0;
+    s.tex[0] = tex; s.alpha_ref = alpha; s.linear[0] = s.reduit[0] = (flags & 8) != 0;
     if((s.blend = flags & 1)) { s.src = s.srca = 4; s.dst = s.dsta = 5; }
     s.depth_test = (flags & 2) != 0; s.depth_write = (flags & 4) != 0; s.depth_func = 3;
     return gfxDraw(&s, prim, o, count, m);

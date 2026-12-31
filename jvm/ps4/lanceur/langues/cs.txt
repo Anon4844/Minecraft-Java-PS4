@@ -566,4 +566,53 @@ Nic nepřichází: spojení je možná přerušené.
 Pokračovat bez aktualizace
 Nevypínejte konzoli ani nezavírejte aplikaci.
 Při přerušení zůstane současná verze.
-Dva hráči na jedné konzoli, s Minecraftem 1.8.9. Platí pro všechny instance; každá může mít v možnostech vlastní volbu.
+Dva hráči na jedné konzoli, s Minecraftem 1.7.10 až 1.21.1. Platí pro všechny instance; každá může mít v možnostech vlastní volbu.
+Instalace není dokončena: nainstalujte tento modpack znovu, aby se dokončila.
+Soubory, které na Modrinth nejsou: %d. Bez nich se hra nespustí: %s (seznam: fichiers_manquants.txt)
+Modpack je nainstalován, ale chybí soubory, které na Modrinth nejsou: %d (viz fichiers_manquants.txt)
+Instalaci je třeba dokončit
+První spuštění: Forge připravuje hru na konzoli. Trvá to několik minut, jen jednou. Nezavírejte aplikaci.
+Příprava hry
+Hra se otevře sama.
+Hra se ukončila dřív, než se otevřela
+Nic se neztratilo: spusťte ji znovu. Pokud se to bude opakovat, Atelier nabídne hlášení.
+Spouštění Javy
+Forge: příprava Minecraftu
+Forge: přizpůsobení Minecraftu
+Forge: aplikace oprav
+Hledání modů
+Načítání modů
+Otevírání hry
+Hra se načítá. Tento obraz může zůstat dvě minuty nehybný, je to normální.
+Doporučené mody
+Lehké mody, které pomáhají PS4: paměť, spouštění a snímky za sekundu.
+Instalovat a hrát
+Nainstaluje zaškrtnuté mody a pak spustí hru.
+Hrát bez nich
+Spustí hru tak, jak je. Tato stránka zůstává v možnostech instance.
+Snižuje paměť, kterou zabírají bloky a modely.
+Kratší spouštění a méně paměti.
+Odlehčuje výpočty světa: tvorové, bloky a fyzika.
+Nekreslí to, co je skryté za zdí.
+Zrychluje zobrazování textů, nabídek a tvorů.
+Vyhýbá se zbytečným výpočtům obrazu.
+Není co přidat: tato instance už má to hlavní.
+automatický test
+Mody vypnuté na PS4
+Na PS4 zatím nefungují: hra se spustí bez nich a nebude úplná.
+Opravy pro mody
+Opravy pro mody této instance nebyly nalezeny: zkontrolujte síť nebo nainstalujte úplný PKG.
+Účet GitHub
+Účet GitHub je propojen. Vaše výsledky se budou odesílat samy.
+Účet GitHub byl z konzole odebrán.
+Propojit
+Automatické odesílání
+Tichý režim
+Výsledky se odesílají bez jakéhokoli zobrazení. Jejich počet je vidět zde.
+Po každém odeslání vás upozorní zpráva.
+Odeslané výsledky
+GitHub odmítl poslední odeslání. Odeberte účet a propojte ho znovu.
+Vaše výsledky jsou veřejné pod jménem tohoto účtu.
+Propojte svůj účet GitHub a technický výsledek každé hry se odešle sám, bez QR kódu.
+GitHub požadavek tohoto launcheru odmítá.
+Váš výsledek byl odeslán na GitHub. Díky za ostatní hráče!

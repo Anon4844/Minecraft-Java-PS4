@@ -35,6 +35,6 @@ ajouter() {     # fichier, destination
 }
 ajouter "$P" nouveau.elf
 for n in 17 17m 21 21m 25 25m; do ajouter "$ENTREE/pkg/java$n.elf" "java$n.elf"; done
-for j in "$ENTREE"/pkg/lanceur/*.jar; do ajouter "$j" "launcher/ps4/$(basename "$j")"; done
+for j in "$ENTREE"/pkg/lanceur/*.jar; do case "$j" in */ps4-fils*) continue;; esac; ajouter "$j" "launcher/ps4/$(basename "$j")"; done
 openssl pkeyutl -sign -rawin -inkey "$CLE" -in "$M" -out "$SORTIE/maj.sig"
 echo "OK : $SORTIE, version $V ($(du -sm "$SORTIE" | cut -f1) Mo). Publier TOUS ses fichiers dans une release de tag v$V."

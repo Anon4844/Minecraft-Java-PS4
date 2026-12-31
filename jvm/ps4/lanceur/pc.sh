@@ -12,7 +12,7 @@ else
 fi
 mkdir -p "$O/o"; bash ps4/lanceur/racines.sh "$O/racines.h"
 Z=tools/jdk8u-bsd/jdk/src/share/native/java/util/zip/zlib      # celle du JDK, comme sur la console
-F=(-I"$Z" -O2 -g -D_GNU_SOURCE "${C[@]}" -Ips4/lanceur -I"$O")
+F=(-I"$Z" -O2 -g -D_GNU_SOURCE "${C[@]}" -Ips4/lanceur -Ibuild/lanceur_jars -I"$O")
 if [ ! -e "$LIB" ] || [ "$TEMOIN" -nt "$LIB" ]; then
     rm -f "$O"/o/*.o "$LIB"
     for f in "${S[@]}"; do
@@ -20,4 +20,4 @@ if [ ! -e "$LIB" ] || [ "$TEMOIN" -nt "$LIB" ]; then
         gcc "${F[@]}" -w -c "$f" -o "$O/o/$(basename "$f" .c).o" &
     done; wait; ar rcs "$LIB" "$O"/o/*.o
 fi
-gcc "${F[@]}" -Wall ps4/lanceur/{json,https,coeur,compte,texte,langues,partage,greffon,reglages,pc}.c "$Z"/{zadler32,zcrc32,inflate,inffast,inftrees,zutil}.c "$LIB" -lpthread -lm -o "$O/lanceur.neuf"; mv "$O/lanceur.neuf" "$O/lanceur"; echo "OK : $O/lanceur"
+gcc "${F[@]}" -Wall ps4/lanceur/{json,https,coeur,compte,github,texte,langues,partage,greffon,reglages,fils_java,pc}.c "$Z"/{zadler32,zcrc32,inflate,inffast,inftrees,zutil}.c "$LIB" -lpthread -lm -o "$O/lanceur.neuf"; mv "$O/lanceur.neuf" "$O/lanceur"; echo "OK : $O/lanceur"

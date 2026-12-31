@@ -79,6 +79,7 @@ int main(int argc, char **argv) {
     OK(!strncmp(l, "v=2~", 4) && strstr(l, "~modif=0~mot=0~plg=0~gs=0~mods="));
     r.moteur = PARTAGE_MOTEUR_MESA; r.plugins = 3; r.gnmscale = 1;
     OK(partageLigne(&r, l, sizeof(l)) == 0 && strstr(l, "~mot=2~plg=3~gs=1~"));
+    r.eteints = 2; OK(partageLigne(&r, l, sizeof(l)) == 0 && strstr(l, "~gs=1~ete=2~")); r.eteints = 0;
     r.moteur = 77; r.plugins = -50; r.gnmscale = 0; OK(partageLigne(&r, l, sizeof(l)) == 0 && strstr(l, "~mot=0~plg=-1~gs=0~"));
     r.moteur = -1; r.plugins = 100000; OK(partageLigne(&r, l, sizeof(l)) == 0 && strstr(l, "~mot=0~plg=99~gs=0~"));
     r.plugins = 0; r.gnmscale = 7; OK(partageLigne(&r, l, sizeof(l)) == 0 && strstr(l, "~plg=1~gs=1~"));
@@ -167,7 +168,7 @@ int main(int argc, char **argv) {
       OK(partageChercher(&b, SORTE_MODPACK, "1KVo5zza", "abcdEFGH", "1.21.1", "Fabric 0.16", o, vu) == COMPAT_COMMUNAUTE && vu[COMPAT_COMMUNAUTE] == 1 && o[COMPAT_COMMUNAUTE].niveau == 3);
       OK(partageChercher(&b, SORTE_MODPACK, "1KVo5zza", "ZZZZZZZZ", "1.21.1", "fabric", o, vu) == COMPAT_COMMUNAUTE && vu[COMPAT_COMMUNAUTE] == 2);
       OK(partageChercher(&b, SORTE_MODPACK, "1KVo5zza", "abcdEFGH", "1.20.1", "fabric", o, vu) == -1);
-      OK(partageChercher(&b, SORTE_VERSION, "", "", "1.20.1", "", o, vu) == COMPAT_CONSOLE && vu[COMPAT_CONSOLE] && vu[COMPAT_EMULATEUR] && o[COMPAT_CONSOLE].niveau == 5 && !strcmp(compatNom(5), "Platine") && !strcmp(compatSourceNom(COMPAT_EMULATEUR), "on shadPS4"));
+      OK(partageChercher(&b, SORTE_VERSION, "", "", "1.20.1", "", o, vu) == COMPAT_CONSOLE && vu[COMPAT_CONSOLE] && vu[COMPAT_EMULATEUR] && o[COMPAT_CONSOLE].niveau == 4 && !o[COMPAT_CONSOLE].joueur && !strcmp(compatNom(5), "Platine") && !strcmp(compatSourceNom(COMPAT_EMULATEUR), "on shadPS4"));
       OK(partageChercher(NULL, SORTE_VERSION, "", "", "1.8.9", "Forge 11.15", o, vu) == COMPAT_CONSOLE);
       partageLiberer(&b);
 

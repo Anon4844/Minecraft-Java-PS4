@@ -1,0 +1,40 @@
+# monde créé avec les commandes autorisées, puis menu rapide, page Triche : créatif
+attendre menu
+attendre 25000
+viser 640 353
+attendre 600
+appui croix
+attendre 6000
+viser 640 425
+attendre 600
+appui croix
+attendre 800
+dire commandes
+viser 354 666
+attendre 600
+appui croix
+attendre jeu
+attendre 15000
+appui droite
+attendre 400
+appui r1
+attendre 400
+dire page
+droite 0 -100 400
+appui croix
+attendre 3000
+dire creatif
+appui droite
+attendre 400
+appui r1
+attendre 400
+droite 0 100 400
+appui croix
+attendre 3000
+dire retour
+appui haut
+attendre 2500
+dire discussion
+appui rond
+attendre 1500
+dire fin

@@ -17,6 +17,8 @@ cp "$M/eboot.bin" .
 mkdir -p ../pkg_maj; "$ROOT/tools/llvm/bin/llvm-strip" --strip-all -o ../pkg_maj/nouveau.elf "$M/nouveau.elf"      # programme des mises à jour, voir lanceur/signer_maj.sh
 for v in 17 21 25; do for x in "" _mesa; do "$ROOT/tools/llvm/bin/llvm-strip" --strip-all -o "java$v${x:+m}.elf" "$ROOT/build/ps4_hotspot$v$P/nouveau$x.elf"; done; done
 cp -r "$ROOT/build/jre17" "$ROOT/build/jre21" "$ROOT/build/jre25" .; mkdir lanceur; cp "$ROOT"/build/lanceur_jars/*.jar lanceur/
+for v in 17 21 25; do : > jre$v/lib/libsyslookup.so; done      # java.lang.foreign exige que ce fichier existe ; notre programme répond à sa place
+cp -r "$ROOT/build/linux/libs" linux        # correctifs des mods, voir ps4/linux/correctifs.sh ; absents du paquet léger, qui les télécharge
 ! grep -laF "$ROOT" eboot.bin java*.elf ../pkg_maj/nouveau.elf || { echo "ECHEC : le dossier du projet est lisible dans ces programmes"; exit 1; }
 { cat eboot.bin java*.elf lanceur/*.jar | sha1sum | cut -c1-16; ls lanceur; } > paquet.txt        # voir paquetNeuf, ps4/ssh/chargeur.c
 cp "$EX/sce_sys/about/right.sprx" sce_sys/about/
@@ -31,15 +33,20 @@ cp "$ROOT"/ps4/icone/{icon0,pic1}.png sce_sys/
 "$ROOT/tools/llvm/bin/llvm-nm" -D --undefined-only "$M/java.elf" | awk '{print $NF}' | sort -u > imports.txt
 sfo() { "$B/PkgTool.Core" sfo_setentry sce_sys/param.sfo "$1" --type "$2" --maxsize "$3" --value "$4" > /dev/null; }
 "$B/PkgTool.Core" sfo_new sce_sys/param.sfo
-sfo APP_TYPE Integer 4 1; sfo APP_VER Utf8 8 "$VERSION"; sfo ATTRIBUTE Integer 4 0
+sfo APP_TYPE Integer 4 1; sfo APP_VER Utf8 8 "$VERSION"; sfo ATTRIBUTE Integer 4 65536      # bit 16 : 7 cœurs du processeur au lieu de 6
 sfo CATEGORY Utf8 4 gd; sfo CONTENT_ID Utf8 48 "$CONTENT_ID"; sfo DOWNLOAD_DATA_SIZE Integer 4 0
 sfo SYSTEM_VER Integer 4 0; sfo TITLE Utf8 128 "Atelier Minecraft PS4"
 sfo TITLE_ID Utf8 12 "$TITLE_ID"; sfo VERSION Utf8 8 "$VERSION"
-"$B/create-gp4" -out pkg.gp4 --content-id="$CONTENT_ID" --files "$(find * -type f | paste -sd' ')" > gp4.txt
-# create-gp4 se trompe au-delà d'un niveau de dossiers : on réécrit l'arbre
 dirs() { local d; for d in "$1"/*/; do [ -d "$d" ] || continue; d="${d%/}"; printf '<dir targ_name="%s">' "${d##*/}"; dirs "$d"; printf '</dir>\n'; done; }
-{ sed "/<rootdir/,\$d" pkg.gp4; echo "<rootdir>"; dirs .; echo "</rootdir></psproject>"; } > arbre.gp4
-"$B/PkgTool.Core" pkg_build arbre.gp4 . > pkg.txt 2>&1 || { tail -5 pkg.txt; exit 1; }
-"$B/PkgTool.Core" pkg_validate "$CONTENT_ID.pkg" > valide.txt 2>&1 || true
-mv "$CONTENT_ID.pkg" "$B_/atelier-ps4.pkg"
+faire() {      # nom du paquet
+    "$B/create-gp4" -out pkg.gp4 --content-id="$CONTENT_ID" --files "$(find * -type f | paste -sd' ')" > gp4.txt
+    # create-gp4 se trompe au-delà d'un niveau de dossiers : on réécrit l'arbre
+    { sed "/<rootdir/,\$d" pkg.gp4; echo "<rootdir>"; dirs .; echo "</rootdir></psproject>"; } > arbre.gp4
+    "$B/PkgTool.Core" pkg_build arbre.gp4 . > pkg.txt 2>&1 || { tail -5 pkg.txt; exit 1; }
+    "$B/PkgTool.Core" pkg_validate "$CONTENT_ID.pkg" > valide.txt 2>&1 || true
+    mv "$CONTENT_ID.pkg" "$B_/$1.pkg"; rm -f pkg.gp4 arbre.gp4 gp4.txt pkg.txt valide.txt
+}
+faire atelier-ps4
+[ -z "$P" ] || { mv linux ../linux_hors; faire atelier-ps4-leger; mv ../linux_hors linux; }
 echo "OK : ${B_#"$ROOT/"}/atelier-ps4.pkg ($(du -m "$B_/atelier-ps4.pkg" | cut -f1) Mo)"
+[ -z "$P" ] || echo "OK : ${B_#"$ROOT/"}/atelier-ps4-leger.pkg ($(du -m "$B_/atelier-ps4-leger.pkg" | cut -f1) Mo)"

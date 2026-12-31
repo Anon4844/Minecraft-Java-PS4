@@ -566,4 +566,53 @@ Der kommer ikke mere: forbindelsen er måske afbrudt.
 Fortsæt uden at opdatere
 Sluk ikke konsollen, og luk ikke appen.
 Ved afbrydelse bevares den nuværende version.
-To spillere på samme konsol, med Minecraft 1.8.9. Gælder alle instanser; hver af dem kan have sit eget valg i indstillingerne.
+To spillere på samme konsol, med Minecraft 1.7.10 til 1.21.1. Gælder alle instanser; hver af dem kan have sit eget valg i indstillingerne.
+Installationen er ikke færdig: installer denne modpakke igen for at gøre den færdig.
+Filer, der ikke findes på Modrinth: %d. Spillet starter ikke uden dem: %s (liste: fichiers_manquants.txt)
+Modpakken er installeret, men der mangler filer, som ikke findes på Modrinth: %d (se fichiers_manquants.txt)
+Installationen skal afsluttes
+Første start: Forge klargør spillet på konsollen. Det tager flere minutter, kun én gang. Luk ikke appen.
+Klargør spillet
+Spillet åbner af sig selv.
+Spillet stoppede, før det åbnede
+Intet er tabt: start det igen. Hvis det sker igen, foreslår Atelier en rapport.
+Starter Java
+Forge: klargøring af Minecraft
+Forge: tilpasning af Minecraft
+Forge: anvendelse af rettelser
+Søger efter mods
+Indlæser mods
+Åbner spillet
+Spillet indlæses. Dette billede kan stå stille i to minutter, det er normalt.
+Anbefalede mods
+Lette mods, der hjælper PS4: hukommelse, opstart og billeder i sekundet.
+Installer og spil
+Installerer de afkrydsede mods og starter derefter spillet.
+Spil uden
+Starter spillet, som det er. Denne side bliver i instansindstillingerne.
+Mindsker den hukommelse, som blokke og modeller bruger.
+Kortere opstart og mindre hukommelse.
+Letter verdenens beregninger: væsner, blokke og fysik.
+Tegner ikke det, der er skjult bag en væg.
+Gør visningen af tekst, menuer og væsner hurtigere.
+Undgår unødvendige billedberegninger.
+Intet at tilføje: denne instans har allerede det vigtigste.
+automatisk test
+Mods slået fra på PS4
+De virker endnu ikke på PS4: spillet åbner uden dem og er ufuldstændigt.
+Rettelser til mods
+Rettelser til denne instans' mods blev ikke fundet: tjek netværket, eller installer den fulde PKG.
+GitHub-konto
+GitHub-kontoen er tilknyttet. Dine resultater sendes af sig selv.
+GitHub-kontoen er fjernet fra konsollen.
+Tilknyt
+Automatisk afsendelse
+Lydløs tilstand
+Resultater sendes uden at vise noget. Antallet kan stadig ses her.
+En besked giver dig besked efter hver afsendelse.
+Sendte resultater
+GitHub afviste den seneste afsendelse. Fjern kontoen, og tilknyt den igen.
+Dine resultater er offentlige under denne kontos navn.
+Tilknyt din GitHub-konto, så det tekniske resultat af hver session sendes af sig selv, uden QR-kode.
+GitHub afviser denne launchers anmodning.
+Dit resultat er sendt til GitHub. Tak på de andre spilleres vegne!

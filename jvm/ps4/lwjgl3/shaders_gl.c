@@ -6,6 +6,7 @@
 #include <unistd.h>
 #include "../gfx/gfx.h"
 #include "lwjgl3.h"
+#include "duo.h"
 
 /* ---- objets ---- */
 #define NOBJ 4096
@@ -18,7 +19,9 @@ typedef struct {
     uint32_t *u; int unite[GLSL_MAXS];
 } Objet;
 static Objet *obj[NOBJ];
+DUO
 static int prog;                        /* programme en cours */
+DUO_FIN
 int gl3Programme(void) { return prog; }
 static Objet *lire(int n, int genre) { return n > 0 && n < NOBJ && obj[n] && obj[n]->genre == genre ? obj[n] : NULL; }
 static int nouveau(int genre) {
@@ -203,8 +206,12 @@ L3(void, glUniformMatrix4fv)(int p, int nb, uint8_t t, int64_t v) { poser(p, nb,
 typedef struct { char mis, norme, entier; int n, type, pas, tampon; int64_t ou; } Attr;
 typedef struct { Attr a[GLSL_MAXA]; int index; } Vao;
 #define NVAO (1 << 17)
-static Vao *vaos[NVAO], vao0;
-static int vao, premier = 1;
+static Vao *vaos[NVAO];
+static int premier = 1;
+DUO
+static Vao vao0;
+static int vao;
+DUO_FIN
 int gl3Vao(void) { return vao; }
 static Vao *courant(void) { return vao ? vaos[vao] : &vao0; }
 L3(void, glGenVertexArrays)(int n, int64_t out) {
@@ -274,7 +281,9 @@ static void dessiner(int mode, int count, int first, int type, const uint8_t *in
 }
 L3(void, glDrawElements)(int mode, int count, int type, int64_t p) {
     int64_t taille; const uint8_t *b = glTampon(glTamponLie(1), &taille); int t = type == 0x1405 ? 4 : type == 0x1401 ? 1 : 2;
-    if(b == NULL || p < 0 || p + (int64_t)count * t > taille) { glUnsupported("numeros de sommets hors du tampon"); return; }
+    if(b == NULL || p < 0 || p >= taille) { glUnsupported("numeros de sommets hors du tampon"); return; }
+    /* le tri de l'eau et du verre peut avoir une image de retard sur le decor : on dessine ce qui existe, comme les pilotes d'un PC, au lieu de faire disparaitre le morceau entier */
+    if(p + (int64_t)count * t > taille) { glUnsupported("numeros de sommets hors du tampon, dessin raccourci"); count = (int)((taille - p) / t); if(mode == 4) count -= count % 3; }
     dessiner(mode, count, 0, type, b + p);
 }
 L3(void, glDrawRangeElements)(int mode, int a, int z, int count, int type, int64_t p) { l3_glDrawElements(mode, count, type, p); }
@@ -290,3 +299,15 @@ L3(void, glDeleteSync)(int64_t s) { }
 L3(void, glGetBufferParameteriv)(int cible, int q, int64_t out) { int64_t t = 0; glTampon(glTamponLie(cible == 0x8893), &t); *(int *)out = q == 0x8764 ? (int)t : 0; }
 L3(uint8_t, glUnmapBuffer)(int cible) { return 1; }
 L3(const char *, glGetStringi)(int q, int i) { return ""; }
+
+/* ---- objets d'échantillonnage (OpenGL 3.3) ----
+ * Iris et Minecraft 1.21.11 en créent au démarrage : sans ces fonctions, la machine Java s'arrête
+ * (functionMissingAbort). Leurs réglages ne sont pas encore appliqués au dessin : ceux de la texture restent. */
+L3(void, glGenSamplers)(int n, int64_t out) { static int dernier; int *o = (int *)out; while(n-- > 0) *o++ = ++dernier; }
+L3(void, glDeleteSamplers)(int n, int64_t in) { }
+L3(uint8_t, glIsSampler)(int n) { return n > 0; }
+L3(void, glBindSampler)(int unite, int n) { if(n) glUnsupported("objet d'échantillonnage lié, réglages ignorés"); }
+L3(void, glSamplerParameteri)(int s, int p, int v) { }
+L3(void, glSamplerParameterf)(int s, int p, float v) { }
+L3(void, glSamplerParameterfv)(int s, int p, int64_t v) { }
+L3(void, glSamplerParameteriv)(int s, int p, int64_t v) { }

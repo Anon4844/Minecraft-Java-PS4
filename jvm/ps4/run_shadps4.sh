@@ -72,7 +72,7 @@ UFFD=false; case $MOTEUR in hotspot*) UFFD=true ;; esac
 NET=false; [ -z "${RESEAU:-}" ] || NET=true
 echo "{\"GPU\":{\"userfaultfd\":$UFFD},\"Network\":{\"connected_to_network\":$NET}}" > "$RUN/home/shadPS4/config.json"
 XDG_CACHE_HOME="$ROOT/tools/shadps4/cache" XDG_DATA_HOME="$RUN/home" \
-    timeout -k 5 "${TIMEOUT:-60}" "${SCREEN[@]}" "$SHAD" "$GAME/eboot.bin" < /dev/null > "$RUN/log.txt" 2>&1
+    timeout -k 5 "${TIMEOUT:-60}" "${SCREEN[@]}" ${WRAP:-} "$SHAD" "$GAME/eboot.bin" < /dev/null > "$RUN/log.txt" 2>&1
 kill "$WATCH" ${CAPTURE:-} 2>/dev/null
 RC="$(grep -ao "Exiting with status code [0-9]*" "$RUN/log.txt" | head -1 | grep -o "[0-9]*$")"
 RC="${RC:-aucun (plantage ou délai dépassé)}"

@@ -2,6 +2,6 @@
 #ifndef VERSION_H
 #define VERSION_H
 #ifndef VERSION_LANCEUR      /* les essais de mise à jour partent toujours de 01.00 */
-#define VERSION_LANCEUR "01.02"
+#define VERSION_LANCEUR "01.03"
 #endif
 #endif

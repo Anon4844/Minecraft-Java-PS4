@@ -3,10 +3,13 @@
  * l'écran, et la recopie n'est pas faite. Les autres tampons (effets à shaders, absents) ne reçoivent rien. */
 #include <string.h>
 #include "lwjgl3.h"
+#include "duo.h"
 int gl3Programme(void); int gl3Vao(void);
 #define NFB 256
 static struct { char pris; int couleur; } fb[NFB];
+DUO
 static int lie, ecran_fb, ecran_tex, larg, haut;
+DUO_FIN
 
 void l3Taille(int w, int h) { larg = w; haut = h; }
 void l3Ecran(int t[2]) { t[0] = larg; t[1] = haut; }

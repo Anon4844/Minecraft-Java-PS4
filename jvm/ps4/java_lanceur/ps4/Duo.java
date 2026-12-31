@@ -7,7 +7,7 @@ import java.nio.file.*;
 import java.util.*;
 import jdk.internal.org.objectweb.asm.*;
 
-/** Écran partagé de Minecraft 1.8.9 : Duo CLASSE ARGUMENTS... lance le jeu deux fois, chacun avec ses classes et son dossier. */
+/** Écran partagé de Minecraft 1.7.10 à 1.12.2 : Duo CLASSE ARGUMENTS... lance le jeu deux fois, chacun avec ses classes et son dossier. */
 public class Duo {
     /** Le jeu ne doit pas dormir pendant son tour, et un seul des deux a le son : les deux règlent la même sortie. */
     private static void corriger(ClassLoader l, final boolean muet) throws Exception {
@@ -37,7 +37,10 @@ public class Duo {
     }
     /** Forge pose un gardien (contre System.exit) et refuse qu'il y en ait un second dans la machine Java : aucun des deux. */
     private static void sansGardien(ClassLoader l) throws Exception {
-        String nom = "net.minecraftforge.fml.common.launcher.FMLTweaker";
+        sansGardien(l, "net.minecraftforge.fml.common.launcher."); sansGardien(l, "cpw.mods.fml.common.launcher.");      // jusqu'à la 1.7.10
+    }
+    private static void sansGardien(ClassLoader l, String paquet) throws Exception {
+        String nom = paquet + "FMLTweaker";
         ByteArrayOutputStream o = new ByteArrayOutputStream();
         try (InputStream i = l.getResourceAsStream(nom.replace('.', '/') + ".class")) { if (i == null) return; byte[] t = new byte[8192]; for (int k; (k = i.read(t)) > 0; ) o.write(t, 0, k); }
         ClassWriter w = new ClassWriter(0);
@@ -51,7 +54,7 @@ public class Duo {
             }
         }, 0);
         byte[] b = w.toByteArray();
-        java.security.ProtectionDomain p = Class.forName("net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker", false, l).getProtectionDomain();
+        java.security.ProtectionDomain p = Class.forName(paquet + "FMLInjectionAndSortingTweaker", false, l).getProtectionDomain();
         Method d = ClassLoader.class.getDeclaredMethod("defineClass", String.class, byte[].class, int.class, int.class, java.security.ProtectionDomain.class);
         d.setAccessible(true); d.invoke(l, nom, b, 0, b.length, p);
     }
@@ -84,11 +87,18 @@ public class Duo {
         n.add("renderDistance:6");
         Files.write(o.toPath(), n);
     }
+    /** L'adresse d'un fichier pour le joueur 2, écrite autrement (/./dossier/nom) : Java garde ouvert un seul exemplaire par adresse, et l'un des
+     * deux jeux le fermait pendant que l'autre le lisait (« Stream closed », Forge 1.12.2). */
+    private static URL aPart(File f) throws IOException {
+        String s = f.toURI().toURL().toString();
+        return new URL(s.endsWith("/") || !s.startsWith("file:/") ? s : "file:/." + s.substring(5));
+    }
     public static void main(String[] a) throws Throwable {
         List<URL> u = new ArrayList<>();
-        for (String s : System.getProperty("java.class.path").split(":")) if (!s.isEmpty()) u.add(new File(s).toURI().toURL());
+        for (String s : System.getProperty("java.class.path").split(":")) if (!s.isEmpty()) u.add(aPart(new File(s)));
         final ClassLoader un = Duo.class.getClassLoader(), deux = new URLClassLoader(u.toArray(new URL[0]), un.getParent());
         corriger(un, false); corriger(deux, true); sansGardien(un); sansGardien(deux);
+        ZipADeux.installer();
         choisir(un, 0); choisir(deux, 1);
         final String[] b = a.clone();
         for (int i = 1; i + 1 < b.length; i++) {
@@ -98,7 +108,7 @@ public class Duo {
             else if (b[i].equals("--accessToken")) b[++i] = "0";       // le compte est celui du joueur 1
             else if (b[i].equals("--uuid")) b[++i] = UUID.nameUUIDFromBytes(("OfflinePlayer:" + System.getProperty("ps4.joueur2", "Joueur2")).getBytes("UTF-8")).toString().replace("-", "");
         }
-        Thread t = new Thread(null, new Runnable() { public void run() {
+        Thread t = new Thread(new ThreadGroup(ZipADeux.GROUPE), new Runnable() { public void run() {
             try { lancer(deux, b); } catch (Throwable e) {
                 System.out.println("duo: le jeu du joueur 2 s'est arrete"); e.printStackTrace();
                 try { Class.forName("org.lwjgl.opengl.Partage", true, deux).getMethod("parti").invoke(null); } catch (Exception f) { f.printStackTrace(); }

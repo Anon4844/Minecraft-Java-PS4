@@ -16,7 +16,7 @@ El juego y el launcher se ejecutan en la consola:
 
 - un launcher escrito en C, que se maneja con el mando;
 - una máquina virtual Java con compilación en tiempo de ejecución (Java 8, 17, 21 y 25);
-- una traducción de OpenGL al chip gráfico de la PS4;
+- **HalfBaked**: una traducción de OpenGL al chip gráfico de la PS4;
 - el controlador Mesa, usado por defecto a partir de Minecraft 1.21.2, y como reserva cuando se rechaza un shader.
 
 El paquete (PKG) no contiene ningún archivo de Minecraft. El launcher los descarga de Mojang.
@@ -36,8 +36,9 @@ El paquete (PKG) no contiene ningún archivo de Minecraft. El launcher los desca
 - Tras un fallo, preparar un informe para compartir: un enlace y un código QR, o una copia en una memoria USB. No se envía nada sin tu consentimiento.
 - Compartir, si quieres, los datos técnicos de una partida para alimentar los niveles de compatibilidad. Hace falta una cuenta de GitHub, y no se envía nada sin tu consentimiento.
 - Activar el plugin GnmScale para el juego, si lo has instalado tú. La compatibilidad con este launcher no se ha verificado.
+- Cargar mods que contienen bibliotecas de Linux, como Axiom, Flashback y Distant Horizons.
 
-## Pantalla dividida para dos (Minecraft 1.8.9, con o sin Forge)
+## Pantalla dividida para dos
 
 Como en la edición Bedrock:
 
@@ -46,9 +47,18 @@ Como en la edición Bedrock:
 3. La PS4 le pide que elija su cuenta.
 4. La pantalla se divide en dos y el jugador 2 entra en el mundo, sin pasar por los menús.
 
-El sonido sale del jugador 1. El jugador 2 empieza con una distancia de renderizado más corta. No hace falta ningún servidor ni una segunda cuenta: todo queda dentro de la consola. El jugador 2 puede salir desde su menú y volver cuando quiera; el jugador 1 recupera entonces toda la pantalla.
+El sonido sale del jugador 1. El jugador 2 empieza con una distancia de renderizado más corta. No hace falta ningún servidor ni una segunda cuenta de Minecraft: todo queda dentro de la consola. El jugador 2 puede salir desde su menú y volver cuando quiera; el jugador 1 recupera entonces toda la pantalla.
 
-Hacen falta dos mandos y dos usuarios conectados en la PS4. El ajuste está en las opciones de la instancia: activado por defecto en Vanilla, y lo activas tú con Forge, porque entonces los mods se cargan dos veces.
+Hacen falta dos mandos y dos usuarios conectados en la PS4. El interruptor está en los ajustes del launcher, para todas las instancias; al principio está apagado. Después, cada instancia puede tener su propia elección.
+
+| Minecraft | Pantalla dividida |
+|---|---|
+| 1.7.10, 1.8.9, 1.9.4, 1.10.2, 1.12.2 | Vanilla o Forge |
+| 1.13.x | Vanilla |
+| 1.14 a 1.21.1 | Vanilla, Forge, NeoForge o Fabric |
+| 1.21.2 y siguientes, Quilt o instancia con Mesa | Todavía no |
+
+En una consola real, a partir de la 1.13, solo se ha probado Vanilla con dos jugadores. Con mods solo se ha probado en el emulador: los mods se cargan dos veces y a un modpack grande le puede faltar memoria.
 
 ## Escribir sin teclado
 
@@ -56,8 +66,8 @@ No necesitas ningún teclado. El teclado de la PS4 se abre solo cuando haces cli
 
 | En partida | Acción |
 |---|---|
-| Panel táctil (clic) | Escribir en el chat |
-| Cruceta derecha | Escribir un comando: la «/» ya está puesta |
+| Cruceta arriba | Chat |
+| Cruceta derecha | Menú rápido: comando, F3, captura, trucos… |
 
 En un menú, un clic en el panel táctil abre el teclado en cualquier momento, por ejemplo para escribir en un libro. Si la consola rechaza el suyo, lo sustituye un teclado dibujado por el juego.
 
@@ -95,6 +105,9 @@ Necesitas:
 Las consolas probadas usan el software de sistema 12.00 y 14.00.
 
 1. Descarga el PKG desde la página «Releases» de este repositorio.
+   Hay dos versiones. El juego y el launcher son idénticos en ambas:
+   - `atelier-ps4.pkg` (unos 530 MB): lo incluye todo, también las correcciones que necesitan algunos mods. Elige esta si dudas o si la consola no siempre está en línea.
+   - `atelier-ps4-leger.pkg` (unos 520 MB): más ligera. Las correcciones se descargan una sola vez desde este repositorio, solo cuando un mod las necesita.
 2. Cópialo en una memoria USB, o en `/data/pkg` en la consola.
 3. Instálalo con el Package Installer de GoldHEN.
 4. Inicia «Atelier Minecraft PS4».
@@ -135,31 +148,36 @@ El juego recibe el mando como un teclado y un ratón.
 | R2 | Golpear, romper |
 | L2 | Usar, colocar |
 | L1 y R1 | Cambiar de objeto en la barra |
-| Triángulo o Cuadrado | Inventario |
-| Círculo | Tirar el objeto |
-| L3 | Correr |
-| R3 | Agacharse (activar y desactivar) |
-| Cruceta arriba | Cambiar de vista |
-| Cruceta izquierda | Lista de jugadores |
-| Cruceta abajo | Coger el bloque apuntado |
-| Cruceta derecha | Comando («/») |
-| Panel táctil (clic) | Chat |
+| Triángulo | Inventario |
+| Cuadrado | Pasar el objeto a la otra mano |
+| L3 | Correr (activar y desactivar) |
+| R3 | Agacharse (activar y desactivar, o mientras se mantiene) |
+| Cruceta arriba | Chat |
+| Cruceta abajo | Tirar el objeto, mantener para toda la pila |
+| Cruceta izquierda | Coger el bloque apuntado |
+| Cruceta derecha | Menú rápido: comando, F3, captura, trucos… |
+| Panel táctil (clic) | Cambiar de vista, mantener para la lista de jugadores |
 | OPTIONS | Pausa |
 
 | En los menús | Acción |
 |---|---|
-| Stick izquierdo | Mover el puntero |
-| Cruceta | Avanzar una casilla |
+| Stick izquierdo | Ir de botón en botón; en un inventario, mover el puntero, que se ajusta a las casillas |
+| Cruceta | Ir al botón o casilla de al lado |
 | Cruz | Clic izquierdo |
 | Cuadrado | Clic derecho |
 | Triángulo | Mover un objeto de golpe |
-| L1, R1 o stick derecho | Desplazar |
+| L1 y R1 | Pestaña anterior o siguiente; en un inventario, desplazar |
+| L2 y R2 | Desplazar una página |
+| Stick derecho | Desplazar |
+| L3 | Liberar el puntero |
 | Panel táctil (clic) | Abrir el teclado |
 | Círculo u OPTIONS | Cerrar |
 
+Los trucos necesitan un mundo creado con los comandos permitidos.
+
 ## Versiones y cargadores
 
-Versiones jugadas en consola: 1.7.10, 1.8.9, 1.12.2, 1.14.4, 1.15.2, 1.16.5, 1.17.1, 1.18.2, 1.19.4, 1.20.1, 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.11 y 26.1.2.
+Versiones jugadas en consola: 1.7.10, 1.8.9, 1.12.2, 1.13.2, 1.14.4, 1.15.2, 1.16.5, 1.17.1, 1.18.2, 1.19.4, 1.20.1, 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.11, 26.1.2, 26.2, 26.3 y 26.4.1.
 
 El launcher ofrece otras versiones finales, marcadas como sin probar.
 
@@ -175,44 +193,79 @@ Que una versión esté «jugada» no quiere decir que funcionen todos sus cargad
 
 | Versión | Cargador | Resultado | ms por imagen |
 |---|---|---|---|
-| 1.21.1 | fabric | Plata | 37.3 |
-| 1.21.1 | neoforge | Plata | 50.6 |
-| 1.21.1 | forge | Plata | 41.5 |
-| 1.21.11 | fabric | Plata | 37.4 |
-| 1.21.11 | neoforge | Plata | 50.9 |
-| 1.20.1 | quilt | Oro | 25.4 |
-| 1.20.1 | fabric | Platino | 24.1 |
-| 1.20.1 | forge | Oro | 31.7 |
-| 1.20.1 | neoforge | Bronce | 55.2 |
-| 1.20.4 | neoforge | Platino | 22.8 |
-| 1.20.6 | fabric | Bronce | 60.9 |
-| 1.8.9 | forge | Platino | 16.8 |
-| 1.12.2 | forge | Platino | 17.6 |
-| 1.12.2 | Vanilla | Platino | 16.9 |
-| 1.7.10 | forge | Plata | 51.2 |
-| 1.7.10 | Vanilla | Platino | 20.5 |
-| 1.8.9 | Vanilla | Oro | 33.4 |
-| 1.8.9 | fabric | Platino | 17.3 |
+| 1.21.1 | fabric | Oro | 17.2 |
+| 1.21.1 | neoforge | Oro | 18.2 |
+| 1.21.1 | forge | Oro | 18.1 |
+| 1.21.11 | fabric | Oro | 17.1 |
+| 1.21.11 | neoforge | Oro | 17.2 |
+| 1.20.1 | quilt | Oro | 17.1 |
+| 1.20.1 | fabric | Oro | 17.1 |
+| 1.20.1 | forge | Oro | 17.0 |
+| 1.20.1 | neoforge | Oro | 17.2 |
+| 1.20.4 | neoforge | Oro | 17.1 |
+| 1.20.6 | fabric | Oro | 17.2 |
+| 1.8.9 | forge | Oro | 16.7 |
+| 1.12.2 | forge | Oro | 16.7 |
+| 1.12.2 | Vanilla | Oro | 16.8 |
+| 1.7.10 | forge | Oro | 16.7 |
+| 1.7.10 | Vanilla | Oro | 16.8 |
+| 1.8.9 | Vanilla | Oro | 16.7 |
+| 1.8.9 | fabric | Oro | 16.7 |
 | 1.16.5 | Vanilla | Oro | 31.5 |
-| 1.16.5 | forge | Oro | 26.7 |
-| 1.16.5 | fabric | Platino | 21.5 |
-| 1.16.5 | quilt | Platino | 18.1 |
+| 1.16.5 | forge | Oro | 17.3 |
+| 1.16.5 | fabric | Oro | 17.3 |
+| 1.16.5 | quilt | Oro | 17.4 |
 | 1.14.4 | Vanilla | Plata | 20.5 |
 | 1.14.4 | forge | Plata | 22.3 |
-| 1.15.2 | Vanilla | Plata | 19.6 |
+| 1.15.2 | Vanilla | Plata | 17.3 |
 | 1.15.2 | forge | Plata | 23.4 |
-| 1.17.1 | Vanilla | Platino | 24.1 |
-| 1.18.2 | Vanilla | Platino | 21.8 |
-| 1.19.4 | Vanilla | Platino | 20.0 |
-| 1.20.1 | Vanilla | Platino | 21.2 |
-| 1.20.4 | Vanilla | Bronce | 52.9 |
-| 1.20.6 | Vanilla | Plata | 44.1 |
-| 1.21.1 | Vanilla | Bronce | 55.4 |
-| 1.21.4 | Vanilla | Plata | 39.0 |
-| 1.21.11 | Vanilla | Bronce | 79.9 |
-| 26.1.2 | Vanilla | Oro | 32.0 |
+| 1.17.1 | Vanilla | Oro | 17.2 |
+| 1.18.2 | Vanilla | Oro | 17.0 |
+| 1.19.4 | Vanilla | Oro | 17.0 |
+| 1.20.1 | Vanilla | Oro | 17.1 |
+| 1.20.4 | Vanilla | Oro | 17.1 |
+| 1.20.6 | Vanilla | Oro | 17.5 |
+| 1.21.1 | Vanilla | Plata | 19 |
+| 1.21.4 | Vanilla | Oro | 17.0 |
+| 1.21.11 | Vanilla | Oro | 17.3 |
+| 26.1.2 | Vanilla | Oro | 17.1 |
+| 1.18.2 | forge | Oro | 17.8 |
+| 1.19.2 | Vanilla | Oro | 17.1 |
+| 26.4.1 | Vanilla | Oro | 16.9 |
+| 26.3 | Vanilla | Oro | 16.8 |
+| 1.21.8 | Vanilla | Oro | 17.0 |
+| 1.21.10 | Vanilla | Oro | 17.2 |
+| 1.7.2 | Vanilla | Oro | 17.1 |
+| 1.8 | Vanilla | Oro | 16.7 |
+| 1.9.4 | Vanilla | Oro | 16.8 |
+| 1.10.2 | Vanilla | Oro | 16.8 |
+| 1.11.2 | Vanilla | Oro | 16.7 |
+| 1.13.2 | Vanilla | Oro | 17.2 |
+| 1.16.1 | Vanilla | Oro | 17.2 |
+| 1.20.2 | Vanilla | Oro | 17.5 |
+| 1.21.3 | Vanilla | Oro | 17.1 |
+| 1.21.5 | Vanilla | Oro | 17.5 |
+| 1.21.2 | Vanilla | Oro | 17.1 |
+| 1.21.6 | Vanilla | Oro | 17.5 |
+| 1.21.9 | Vanilla | Oro | 17.3 |
+| 1.21 | Vanilla | Oro | 17.4 |
+| 1.20.5 | Vanilla | Oro | 17.3 |
+| 26.1 | Vanilla | Oro | 16.9 |
+| 1.19 | Vanilla | Oro | 17.4 |
+| 1.19.3 | Vanilla | Oro | 17.4 |
+| 1.18 | Vanilla | Oro | 17.1 |
+| 1.16 | Vanilla | Oro | 18.2 |
+| 1.16.3 | Vanilla | Oro | 17.5 |
+| 1.13 | Vanilla | Oro | 17.3 |
+| 1.12 | Vanilla | Oro | 16.8 |
+| 1.11 | Vanilla | Oro | 16.7 |
+| 1.10 | Vanilla | Oro | 16.8 |
+| 1.9 | Vanilla | Oro | 16.8 |
+| 1.8.1 | Vanilla | Oro | 16.8 |
+| 1.7.4 | Vanilla | Oro | 16.9 |
+| 1.7.6 | Vanilla | Oro | 17.7 |
 
-Mediciones hechas el 24 de diciembre de 2026 en dos PS4 (software de sistema 12.00 y 14.00): una partida nueva por prueba, tiempo medio por imagen girando la cámara, justo después de llegar al mundo. Niveles como en ProtonDB. Platino: 40 imágenes por segundo o más, sin cambiar nada. Oro: 30 o más, o perfecto tras cambiar ajustes. Plata: defectos menores, 20 o más. Bronce: jugable pero molesto, 10 o más, o cierres inesperados. Roto: no arranca o es injugable. «on shadPS4»: probado solo en el emulador, no en una PS4 real. Una versión que no aparece en la tabla no se ha medido.
+Mediciones hechas el 24 al 28 de diciembre de 2026 en dos PS4 (software de sistema 12.00 y 14.00): una partida nueva por prueba, tiempo medio por imagen girando la cámara, justo después de llegar al mundo. Niveles como en ProtonDB. Platino: 40 imágenes por segundo o más, sin cambiar nada, y jugado de verdad por una persona (las pruebas automáticas llegan como máximo a Oro). Oro: 30 o más, o perfecto tras cambiar ajustes. Plata: defectos menores, 20 o más. Bronce: jugable pero molesto, 10 o más, o cierres inesperados. Roto: no arranca o es injugable. «on shadPS4»: probado solo en el emulador, no en una PS4 real. Una versión que no aparece en la tabla no se ha medido.
 
 ## Equipo de pruebas
 
@@ -227,16 +280,15 @@ La PS4 Pro nunca se ha probado.
 ## Límites conocidos
 
 - El inicio de sesión con una cuenta de Microsoft está escrito pero todavía no está abierto: falta un identificador de aplicación aceptado por Mojang. Por eso el juego es de un jugador, con un nombre local.
-- La pantalla dividida está limitada a dos jugadores y a Minecraft 1.8.9.
+- Pantalla dividida: dos jugadores como máximo, y no en todas las versiones (véase la tabla de arriba).
 - No hay CurseForge.
-- Shaders: necesitan OptiFine, Iris u Oculus. Ninguno se ha probado en PS4, e Iris y Oculus probablemente no funcionarán.
+- Shaders: necesitan OptiFine, Iris u Oculus. Iris arranca en la consola con el motor Mesa; todavía no se ha validado ningún paquete de shaders. Los de los modpacks están apagados al principio, porque están hechos para un PC de juegos.
 - Un shader o un paquete de recursos instalado se elige después en las opciones del juego.
 - Minecraft 1.14.4 y 1.15.2: falta el contorno luminoso de las entidades.
 - El primerísimo inicio con Forge puede detenerse durante la instalación. Si pasa, vuelve a iniciar la instancia.
-- Sodium y Embeddium necesitan OpenGL 4.5 y no son compatibles.
-- Minecraft 26.2 y las versiones siguientes nunca se han probado.
-- Los modpacks grandes solo se han probado en el emulador: algunos funcionan, otros fallan.
-- Los ajustes por instancia y las correcciones de modpacks de la versión 01.01 solo se han probado en un ordenador y en el emulador.
+- Sodium y Embeddium necesitan OpenGL 4.5: solo funcionan con el motor Mesa. El launcher lo elige solo con los mods que conoce; si no, elígelo en los ajustes de la instancia.
+- Modpacks: cinco se han jugado en consola con todos sus mods (Fabulously Optimized, Remarkably, Dwellers, Vanilla Perfected, Distant Horizons & Iris Shaders). Tienen el nivel Plata. Muchos otros todavía no funcionan.
+- Con los modpacks más grandes, la consola puede quedarse sin memoria o sin hilos: el juego se detiene o se congela al entrar en el mundo.
 - Algunas combinaciones de versión y cargador no arrancan.
 - El primer inicio necesita la red.
 
@@ -258,6 +310,7 @@ Las rutas parten de la carpeta `jvm/`.
 | `ps4/gfx/`, `ps4/gl/` | Dibujo en el chip gráfico y OpenGL de funciones fijas |
 | `ps4/glsl/` | Traductor de shaders GLSL |
 | `ps4/mesa/` | Compilación y enlazado del controlador Mesa |
+| `ps4/linux/` | Carga de las bibliotecas de Linux de algunos mods |
 | `ps4/lwjgl3/`, `ps4/java_lwjgl*/` | Ventana, mando, sonido y OpenGL tal como los ve LWJGL |
 | `ps4/son/` | Mezclador de audio |
 | `ps4/ssh/`, `ps4/payload/` | Comandos del programa y acceso de desarrollo |
@@ -273,10 +326,12 @@ La compilación se hace en Linux. No está automatizada de principio a fin.
 Las fuentes de terceros y las herramientas no están en el repositorio. Los scripts las esperan en `tools/`: toolchain OpenOrbis, LLVM, JDK Temurin 8, 17, 21 y 25, fuentes de OpenJDK del port BSD, Mbed TLS 3.6, TweetNaCl, libwebp, stb, LWJGL, Mesa. La variante de pruebas necesita además wolfSSL, wolfSSH y tu propia clave pública SSH (mira `ps4/build_ps4.sh`).
 
 1. `ps4/mesa/construire.sh`: controlador Mesa.
-2. `PUBLIC=1 MOTEUR=hotspot ps4/build_ps4.sh`, y luego `hotspot17`, `hotspot21` y `hotspot25`.
-3. `ps4/jre17.sh`, `ps4/jre21.sh` y `ps4/jre25.sh`: clases Java reducidas.
-4. `ps4/lanceur/jars.sh`: archivos Java del launcher.
-5. `PUBLIC=1 ps4/build_pkg.sh`: el PKG, en `build/public/`.
+2. `ps4/fils_java/construire.sh`: las reservas de hilos integradas en el launcher.
+3. `ps4/linux/correctifs.sh`: las correcciones para los mods de Linux. Antes, pon `libstdc++.so.6`, `libgcc_s.so.1` y `DejaVuSans.ttf` en `build/linux/libs/`.
+4. `PUBLIC=1 MOTEUR=hotspot ps4/build_ps4.sh`, y luego `hotspot17`, `hotspot21` y `hotspot25`.
+5. `ps4/jre17.sh`, `ps4/jre21.sh` y `ps4/jre25.sh`: clases Java reducidas.
+6. `ps4/lanceur/jars.sh`: archivos Java del launcher.
+7. `PUBLIC=1 ps4/build_pkg.sh`: el PKG, en `build/public/`.
 
 ## Créditos
 

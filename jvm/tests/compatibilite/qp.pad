@@ -1,0 +1,12 @@
+# monde déjà prêt, ouvert par --quickPlaySingleplayer (1.20 et plus)
+attendre jeu
+dire creation
+dire monde
+attendre 12000
+dire mesure
+droite 40 0 20000
+dire fini
+appui options
+attendre 1500
+dire pause
+fin

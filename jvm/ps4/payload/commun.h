@@ -29,6 +29,10 @@ void sysEtat(char *out, size_t n);
 int sysLancer(const char *titre, char *out, size_t n);
 int sysFermer(const char *titre, char *out, size_t n);
 int sysTourne(const char *titre);       /* pid, 0 : non, -1 : impossible à savoir */
+int sysTuer(char *out, size_t n);
+int sysClore(char *out, size_t n);
+int sysReprendre(char *out, size_t n);
+void sysProcessus(Sortie *o);
 void sysPreparerSocket(int fd);
 long sysMaintenant(void);               /* secondes d'horloge, pour repérer une veille */
 

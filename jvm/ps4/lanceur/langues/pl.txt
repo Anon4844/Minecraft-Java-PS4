@@ -566,4 +566,53 @@ Nic nie dociera: połączenie mogło zostać przerwane.
 Kontynuuj bez aktualizacji
 Nie wyłączaj konsoli ani nie zamykaj aplikacji.
 W razie przerwania obecna wersja pozostanie.
-Dwie osoby na jednej konsoli, z Minecraft 1.8.9. Dotyczy wszystkich instancji; każda może mieć własny wybór w swoich opcjach.
+Dwie osoby na jednej konsoli, z Minecraft od 1.7.10 do 1.21.1. Dotyczy wszystkich instancji; każda może mieć własny wybór w swoich opcjach.
+Instalacja niedokończona: zainstaluj ten modpack ponownie, aby ją dokończyć.
+Pliki niedostępne w Modrinth: %d. Bez nich gra się nie uruchomi: %s (lista: fichiers_manquants.txt)
+Paczka zainstalowana, ale brakuje plików niedostępnych w Modrinth: %d (zobacz fichiers_manquants.txt)
+Instalacja do dokończenia
+Pierwsze uruchomienie: Forge przygotowuje grę na konsoli. Trwa to kilka minut, tylko raz. Nie zamykaj aplikacji.
+Przygotowywanie gry
+Gra otworzy się sama.
+Gra zatrzymała się, zanim się otworzyła
+Nic nie zginęło: uruchom ją ponownie. Jeśli to się powtórzy, Atelier zaproponuje raport.
+Uruchamianie Javy
+Forge: przygotowywanie Minecrafta
+Forge: dostosowywanie Minecrafta
+Forge: nakładanie poprawek
+Szukanie modów
+Wczytywanie modów
+Otwieranie gry
+Gra się wczytuje. Ten obraz może być nieruchomy przez dwie minuty, to normalne.
+Polecane mody
+Lekkie mody, które pomagają PS4: pamięć, uruchamianie i klatki na sekundę.
+Zainstaluj i graj
+Instaluje zaznaczone mody, a potem uruchamia grę.
+Graj bez nich
+Uruchamia grę taką, jaka jest. Ta strona zostaje w opcjach instancji.
+Zmniejsza pamięć zajmowaną przez bloki i modele.
+Krótsze uruchamianie i mniej pamięci.
+Odciąża obliczenia świata: stworzenia, bloki i fizyka.
+Nie rysuje tego, co jest ukryte za ścianą.
+Przyspiesza wyświetlanie tekstów, menu i stworzeń.
+Unika zbędnych obliczeń obrazu.
+Nie ma czego dodać: ta instancja ma już to, co najważniejsze.
+test automatyczny
+Mody wyłączone na PS4
+Nie działają jeszcze na PS4: gra uruchomi się bez nich i będzie niekompletna.
+Poprawki do modów
+Nie znaleziono poprawek do modów tej instancji: sprawdź sieć lub zainstaluj pełny PKG.
+Konto GitHub
+Konto GitHub połączone. Twoje wyniki będą wysyłane same.
+Usunięto konto GitHub z konsoli.
+Połącz
+Automatyczne wysyłanie
+Tryb cichy
+Wyniki są wysyłane bez wyświetlania czegokolwiek. Ich liczbę widać tutaj.
+Po każdym wysłaniu pojawi się komunikat.
+Wysłane wyniki
+GitHub odrzucił ostatnie wysłanie. Usuń konto i połącz je ponownie.
+Twoje wyniki są publiczne, pod nazwą tego konta.
+Połącz konto GitHub, aby wynik techniczny każdej gry wysyłał się sam, bez kodu QR.
+GitHub odrzuca żądanie tego launchera.
+Twój wynik wysłano na GitHub. Dziękujemy w imieniu innych graczy!

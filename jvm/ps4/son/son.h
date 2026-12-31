@@ -20,6 +20,13 @@ void sonQueue(int id, int n, const int *b);     void sonUnqueue(int id, int n, i
 void sonListener(int quoi, const float *v);
 void sonModele(int m);
 void sonModeleVoix(int id, int m);              /* pour une seule voix, 0 : aucun */
+/* contextes : chacun sa position d'écoute, son volume et ses voix */
+int  sonContexte(void);    void sonFinContexte(int c);     int sonChoisir(int c, int fil);     int sonCourant(int fil);
+/* extension EFX : filtres et réverbérations */
+enum { SON_EFFET, SON_FILTRE, SON_PIECE };
+void sonGenEfx(int genre, int n, int *ids);     void sonDeleteEfx(int genre, int n, const int *ids);     int sonIsEfx(int genre, int id);
+void sonEfx(int genre, int id, int quoi, float v);      float sonGetEfx(int genre, int id, int quoi);
+void sonEnvoi(int id, int piece, int envoi, int filtre);
 /* son_ps4.c */
 int  sonOuvrir(void);                           /* démarre la sortie ; 0 : prête */
 #endif

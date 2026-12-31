@@ -37,6 +37,7 @@ typedef struct {
     int moteur;                     /* moteur graphique : PARTAGE_MOTEUR_... */
     int plugins;                    /* greffons GoldHEN actifs pour le jeu ; -1 : on ne sait pas (0 affirme « aucun ») */
     int gnmscale;                   /* 1 : GnmScale est parmi eux */
+    int eteints;                    /* mods de l'instance qui ne servent pas sur PS4 : le niveau s'arrête à Argent */
     PartageRef pack, shader, mods[PARTAGE_MODS];     /* mods : laisser vide pour un modpack non modifié */
     int nmods;
 } PartageRapport;
@@ -67,7 +68,7 @@ int partageLirePack(const char *racine, const char *instance, PartageRef *pack, 
 
 /* ---- compat.json ---- */
 typedef struct {
-    int sorte, source, niveau, rapports, ips, ancien;        /* source : COMPAT_CONSOLE... ; niveau 1 à 5 */
+    int sorte, source, niveau, rapports, ips, ancien, joueur;        /* source : COMPAT_CONSOLE... ; niveau 1 à 5 */
     char projet[16], version[16], mc[16], chargeur[16], lanceur[8], date[11];
     int moteur;                 /* celui de tous les rapports : ATELIER ou MESA ; INCONNU si mélangé ou non dit */
 } PartageEntree;

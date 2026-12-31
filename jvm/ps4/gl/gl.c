@@ -14,7 +14,7 @@ typedef struct { GfxVertex g; float n[3]; } Vtx;
 /* ---- état ---- */
 #define NTEX 4096
 #define NUNIT 16
-typedef struct { int gfx, w, h, minf, magf, wraps, wrapt; char used; } Tex;
+typedef struct { int gfx, w, h, minf, magf, wraps, wrapt; char used; int nmax; } Tex;      /* nmax : dernier niveau réduit annoncé (GL_TEXTURE_MAX_LEVEL), + 1 */
 static Tex texs[NTEX];                      /* 0 : texture par défaut */
 
 typedef struct {
@@ -129,6 +129,11 @@ static void dansZone(int *decoupe, int *sc) {
     *decoupe = 1; sc[0] = zone[0] + x0; sc[1] = zone[1] + y0; sc[2] = x1 > x0 ? x1 - x0 : 0; sc[3] = y1 > y0 ? y1 - y0 : 0;
 }
 
+/* Le décor lointain se lit dans des versions réduites de la planche ; sans elles, il grouille à chaque mouvement. */
+static void reduction(const Tex *t, uint8_t *lisse, uint8_t *mip) {
+    *mip = t->minf >= 0x2700 && t->gfx > 0 && gfxTexNiveaux(t->gfx) ? t->minf >= 0x2702 ? 2 : 1 : 0;
+    *lisse = *mip ? t->minf & 1 : t->minf >= 0x2700 ? t->magf == 0x2601 : t->minf == 0x2601;
+}
 static void fillState(GfxState *s) {
     int i;
     gfxDefaults(s);
@@ -136,7 +141,7 @@ static void fillState(GfxState *s) {
         Tex *t = &texs[st.bound[i]];
         if(!st.en_tex[i] || t->gfx <= 0) continue;
         s->tex[i] = t->gfx;
-        s->linear[i] = t->magf == 0x2601;
+        s->linear[i] = t->magf == 0x2601; reduction(t, &s->reduit[i], &s->mip[i]);
         s->clamp[i][0] = t->wraps != 0x2901; s->clamp[i][1] = t->wrapt != 0x2901;
     }
     if(st.en_blend) {
@@ -631,14 +636,14 @@ static uint32_t texel(const uint8_t *p, int format, int type) {
     if(format == 0x1906) return 0xFFFFFF | (uint32_t)p[0] << 24;
     return p[0] | p[0] << 8 | p[0] << 16 | a << 24;         /* luminance, rouge */
 }
-static void upload(Tex *t, int x, int y, int w, int h, int format, int type, const uint8_t *p) {
+static void upload(Tex *t, int n, int x, int y, int w, int h, int format, int type, const uint8_t *p) {
     int bpp = format == 0x80E1 || format == 0x1908 ? 4 : format == 0x1907 || format == 0x80E0 ? 3 : 1;
     int row = ((unpack_row ? unpack_row : w) * bpp + unpack_align - 1) / unpack_align * unpack_align;
     int pitch, i, j;
     uint32_t *to;
     if(type != 0x1401 && type != 0x8367) { glUnsupported("format des texels"); return; }
-    if(t->gfx <= 0 || x < 0 || y < 0 || w > t->w - x || h > t->h - y) return;
-    to = gfxTexPixels(t->gfx, &pitch) + y * pitch + x;
+    if(t->gfx <= 0 || x < 0 || y < 0 || n > gfxTexNiveaux(t->gfx) || w > (t->w >> n ? t->w >> n : 1) - x || h > (t->h >> n ? t->h >> n : 1) - y) return;
+    to = gfxTexNiveau(t->gfx, n, &pitch); to += y * pitch + x;
     p += (size_t)unpack_skip_rows * row + unpack_skip_px * bpp;
     for(j = 0; j < h; j++, to += pitch, p += row)
         for(i = 0; i < w; i++) to[i] = texel(p + i * bpp, format, type);
@@ -646,19 +651,24 @@ static void upload(Tex *t, int x, int y, int w, int h, int format, int type, con
 void gl_TexImage2D(int target, int level, int ifmt, int w, int h, int border, int format, int type, int64_t data) {
     Tex *t = &texs[st.bound[unit]];
     if(target == 0x8064) { proxy_w = w <= 8192 ? w : 0; proxy_h = h <= 8192 ? h : 0; return; }
-    if(target != 0xDE1 || level != 0) return;       /* niveaux réduits : pas encore employés */
-    if(t->gfx > 0 && (t->w != w || t->h != h)) { gfxTexFree(t->gfx); t->gfx = 0; }
+    if(target != 0xDE1) return;
+    if(level > 0) { if(data) upload(t, level, 0, 0, w, h, format, type, (const uint8_t *)data); return; }
+    if(t->gfx > 0 && (t->w != w || t->h != h || (t->nmax > 1 && t->nmax <= 13 && !gfxTexNiveaux(t->gfx) && w >= 64))) { gfxTexFree(t->gfx); t->gfx = 0; }
     if(t->gfx <= 0) {
         int pitch, y;
-        if((t->gfx = gfxTexCreate(w, h)) < 0) { t->gfx = 0; glUnsupported("texture refusee"); return; }
+        int n = t->nmax - 1, max = 0;
+        while(max < 12 && (w >> (max + 1) || h >> (max + 1))) max++;
+        if(n < 0 || n > 12 || w < 64 || (w & (w - 1)) || (h & (h - 1))) n = 0;
+        if((t->gfx = gfxTexCreateN(w, h, n > max ? max : n)) < 0) { t->gfx = 0; glUnsupported("texture refusee"); return; }
         t->w = w; t->h = h;
         uint32_t *p = gfxTexPixels(t->gfx, &pitch);
         for(y = 0; y < h; y++) memset(p + (size_t)y * pitch, 0, w * 4);
+        for(int k = 1; k <= gfxTexNiveaux(t->gfx); k++) { p = gfxTexNiveau(t->gfx, k, &pitch); memset(p, 0, (size_t)pitch * (h >> k ? h >> k : 1) * 4); }
     }
-    if(data) upload(t, 0, 0, w, h, format, type, (const uint8_t *)data);
+    if(data) upload(t, 0, 0, 0, w, h, format, type, (const uint8_t *)data);
 }
 void gl_TexSubImage2D(int target, int level, int x, int y, int w, int h, int format, int type, int64_t data) {
-    if(target == 0xDE1 && level == 0 && data) upload(&texs[st.bound[unit]], x, y, w, h, format, type, (const uint8_t *)data);
+    if(target == 0xDE1 && level >= 0 && data) upload(&texs[st.bound[unit]], level, x, y, w, h, format, type, (const uint8_t *)data);
 }
 void gl_CopyTexSubImage2D(int target, int level, int xo, int yo, int x, int y, int w, int h) {
     if(target == 0xDE1 && level == 0 && gfxCopyToTex(texs[st.bound[unit]].gfx, xo, yo, w, h, zone[0] + x, zone[1] + y) != 0)
@@ -666,7 +676,7 @@ void gl_CopyTexSubImage2D(int target, int level, int xo, int yo, int x, int y, i
 }
 void gl_TexParameteri(int target, int p, int v) {
     Tex *t = &texs[st.bound[unit]];
-    switch(p) { case 0x2800: t->magf = v; break; case 0x2801: t->minf = v; break; case 0x2802: t->wraps = v; break; case 0x2803: t->wrapt = v; break; }
+    switch(p) { case 0x2800: t->magf = v; break; case 0x2801: t->minf = v; break; case 0x2802: t->wraps = v; break; case 0x2803: t->wrapt = v; break; case 0x813D: t->nmax = v + 1; break; }
 }
 void gl_TexParameterf(int target, int p, float v) { gl_TexParameteri(target, p, (int)v); }
 void gl_PixelStorei(int p, int v) {
@@ -768,7 +778,7 @@ const uint8_t *glTampon(int b, int64_t *taille) { if(b <= 0 || b >= nbufs || buf
 int glTexUnite(int u, GfxTexture *g) {
     int b = u >= 0 && u < NUNIT ? st.bound[u] : 0;
     Tex *t = &texs[b];
-    g->tex = t->gfx; g->linear = t->magf == 0x2601; g->clamp[0] = t->wraps != 0x2901; g->clamp[1] = t->wrapt != 0x2901;
+    g->tex = t->gfx; g->linear = t->magf == 0x2601; reduction(t, &g->reduit, &g->mip); g->clamp[0] = t->wraps != 0x2901; g->clamp[1] = t->wrapt != 0x2901;
     return b;
 }
 int glEtat(GfxState *s) { fillState(s); return !(st.en_cull && st.cull_face == 0x408); }
@@ -874,6 +884,7 @@ void gl_GetIntegerv(int p, int64_t out) {
         case 0x8869: *o = 16; break;
         case 0x8B49: case 0x8B4A: case 0x8B4C: case 0x88FF: *o = 0; break;     /* shaders : absents */
         case 0x84E2: *o = 4; break;
+        case 0x8A34: *o = 256; break;          /* alignement des tampons d uniformes : 0 fait une division par zéro (Minecraft 1.21.5+) */
         case 0x8069: *o = st.bound[unit]; break;
         case 0x0BA0: *o = matrix_mode; break;
         case 0x8B4D: case 0x8872: *o = 16; break;

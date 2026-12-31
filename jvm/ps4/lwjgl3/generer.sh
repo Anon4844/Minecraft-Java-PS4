@@ -15,11 +15,13 @@ done
     for c in GL11 GL12 GL13 GL14 GL15 GL20 GL21 GL30 GL31 GL32 ARBFramebufferObject; do for f in "$G/$c.java" "$G/${c}C.java"; do [ ! -f "$f" ] || grep -ohE 'caps\.gl[A-Z]\w+' "$f" || true; done; done | sed 's/caps\.//'
     "$R/tools/jdk8/bin/javap" -p -c -cp "$J/lwjgl.jar:$J/lwjgl-glfw.jar:$J/lwjgl-openal.jar" 'org.lwjgl.glfw.GLFW$Functions' org.lwjgl.openal.ALCapabilities org.lwjgl.openal.ALCCapabilities | grep -oE 'String (glfw|alc?[A-Z])\w+' | cut -d' ' -f2
     grep -ohE '\bgl_[A-Z]\w+' "$D/../gl/gl.h" | sed 's/gl_/gl/'
+    grep -ohE '^L3\([^,]+,\s*gl\w+' "$D/ecran_gl.c" "$D/shaders_gl.c" | grep -oE 'gl\w+$'      # et tout ce qui est écrit pour LWJGL 3 seul (OpenGL 3.3 : échantillonneurs)
 } | LC_ALL=C sort -u > "$1/lwjgl3_noms.txt"
 perl -e '
     my ($noms, $gl, @src) = @ARGV; my %a;
     open F, $gl; while(<F>) { $a{"gl$1"} = "gl_$1" while /\bgl_([A-Z]\w+)\s*\(/g; } close F;
     for my $s (@src) { open F, $s; while(<F>) { $a{$1} = "l3_$1" if /^L3\([^,]+,\s*(\w+)\)/; } close F; }
+    for my $o (qw(Effect Filter AuxiliaryEffectSlot)) { $a{$_} = "l3_$_" for "alGen${o}s", "alDelete${o}s", "alIs$o", map { ("al$o$_", "alGet$o$_") } qw(i iv f fv); }      # audio.c, écrites par une macro
     open F, $noms; chomp(my @n = <F>); my @manque = grep { !$a{$_} } @n;
     print "/* Écrit par generer.sh */\n#include <stdint.h>\ntypedef struct { const char *nom; void *f; } L3Nom;\nint glUnsupported(const char *);\n";
     print "extern void $_(void);\n" for map { $a{$_} } grep { $a{$_} } @n;

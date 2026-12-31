@@ -566,4 +566,53 @@ Er komt niets meer binnen: de verbinding is misschien verbroken.
 Doorgaan zonder bijwerken
 Zet de console niet uit en sluit de app niet.
 Bij een onderbreking blijft de huidige versie behouden.
-Met z'n tweeën op één console, met Minecraft 1.8.9. Geldt voor alle instanties; elke instantie kan in de opties een eigen keuze hebben.
+Met z'n tweeën op één console, met Minecraft 1.7.10 tot 1.21.1. Geldt voor alle instanties; elke instantie kan in de opties een eigen keuze hebben.
+Installatie niet voltooid: installeer dit modpack opnieuw om haar af te maken.
+Bestanden die niet op Modrinth staan: %d. Zonder deze start het spel niet: %s (lijst: fichiers_manquants.txt)
+Modpack geïnstalleerd, maar er ontbreken bestanden die niet op Modrinth staan: %d (zie fichiers_manquants.txt)
+Installatie af te ronden
+Eerste start: Forge bereidt het spel voor op de console. Dat duurt enkele minuten, eenmalig. Sluit de app niet.
+Het spel wordt voorbereid
+Het spel opent vanzelf.
+Het spel is gestopt voordat het openging
+Er is niets verloren: start het opnieuw. Als dit weer gebeurt, stelt Atelier een rapport voor.
+Java wordt gestart
+Forge: Minecraft voorbereiden
+Forge: Minecraft aanpassen
+Forge: correcties toepassen
+Mods zoeken
+Mods laden
+Het spel openen
+Het spel wordt geladen. Dit beeld kan twee minuten stilstaan, dat is normaal.
+Aanbevolen mods
+Lichte mods die de PS4 helpen: geheugen, opstarten en beelden per seconde.
+Installeren en spelen
+Installeert de aangevinkte mods en start dan het spel.
+Spelen zonder
+Start het spel zoals het is. Deze pagina blijft in de instantieopties.
+Vermindert het geheugen dat blokken en modellen innemen.
+Sneller opstarten en minder geheugen.
+Verlicht de berekeningen van de wereld: wezens, blokken en fysica.
+Tekent niet wat achter een muur verborgen is.
+Versnelt de weergave van teksten, menu's en wezens.
+Vermijdt nutteloze beeldberekeningen.
+Niets toe te voegen: deze instantie heeft al het nodige.
+automatische test
+Mods uitgeschakeld op PS4
+Ze werken nog niet op PS4: het spel start zonder deze mods en is onvolledig.
+Correcties voor de mods
+Correcties voor de mods van deze instantie niet gevonden: controleer het netwerk of installeer de volledige PKG.
+GitHub-account
+GitHub-account gekoppeld. Je resultaten worden vanzelf verstuurd.
+GitHub-account van de console verwijderd.
+Koppelen
+Automatisch versturen
+Stille modus
+Resultaten worden verstuurd zonder iets te tonen. Het aantal blijft hier zichtbaar.
+Na elke verzending krijg je een bericht.
+Verstuurde resultaten
+GitHub heeft de laatste verzending geweigerd. Verwijder het account en koppel het opnieuw.
+Je resultaten zijn openbaar, onder de naam van dit account.
+Koppel je GitHub-account, dan wordt het technische resultaat van elke sessie vanzelf verstuurd, zonder QR-code.
+GitHub weigert het verzoek van deze launcher.
+Je resultaat is naar GitHub verstuurd. Bedankt namens de andere spelers!

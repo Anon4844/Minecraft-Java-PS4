@@ -8,6 +8,7 @@
 #include <unistd.h>
 #include "coeur.h"
 #include "ecran.h"
+#include "attente.h"
 #include "gfx.h"
 #include "https.h"
 #include "compte.h"
@@ -241,6 +242,17 @@ int modsVerifier(const char *id, Probleme *p, int max, int *hl) {
     return apres(n);
 }
 int modsReparer(const char *id) { (void)id; snprintf(avance.etape, sizeof(avance.etape), "Mods"); avance.total = 2; avance.faits = 1; reparations++; verifAvec = 0; return apres(2); }
+/* mods conseillés : 0 tout y est, -1 hors ligne */
+static int conseilsNb = 3, conseilsDits = 1;
+int modsConseilles(const char *id, Ligne *l, int max) {
+    static const char *const t[][2] = { { "FerriteCore", "Réduit la mémoire prise par les blocs et les modèles." }, { "ModernFix", "Démarrage plus court et moins de mémoire." }, { "Lithium", "Allège les calculs du monde : créatures, blocs et physique." } };
+    int i; (void)id; (void)max;
+    for(i = 0; i < conseilsNb; i++) { memset(&l[i], 0, sizeof(*l)); snprintf(l[i].nom, sizeof(l[i].nom), "%s", t[i][0]); snprintf(l[i].detail, sizeof(l[i].detail), "%s", t[i][1]); snprintf(l[i].projet, sizeof(l[i].projet), "c%d", i); snprintf(l[i].id, sizeof(l[i].id), "c%d", i); l[i].installe = 1; }
+    return apres(conseilsNb);
+}
+int conseilsVus(const char *id) { (void)id; return conseilsDits; }
+void conseilsMarquer(const char *id) { (void)id; conseilsDits = 1; }
+int packManquants(const char *id, char *noms, int max) { (void)id; if(noms && max > 0) noms[0] = 0; return 0; }
 int shadersChargeur(const char *id) { (void)id; return SHADERS_AUCUN; }
 const char *shadersAvis(int c) { return c == SHADERS_AUCUN ? _T("Aucun chargeur de shaders installé : il faut OptiFine, Iris ou Oculus.") : c == SHADERS_OPTIFINE ? _T("OptiFine n'a pas été essayé sur PS4 : rien n'est garanti.")
                                   : _T("Iris et Oculus reposent sur Sodium ou Embeddium (OpenGL 4.5) : ils ne marcheront sans doute pas sur PS4."); }
@@ -318,6 +330,25 @@ static void taper(const char *s) {
     appuyer("triangle");
     for(; *s; s++) for(j = 0; j < 4; j++) { const char *p = strchr(r[j], *s); if(!p) continue; k = p - r[j];
         while(y != j) { appuyer("bas"); y = (y + 1) % 4; } while(x != k) { appuyer("droite"); x = (x + 1) % 10; } appuyer("croix"); break; }
+}
+/* L'écran de préparation, du premier signe de Java à l'arrêt du jeu. */
+static void photoAttente(const char *nom, int echec) {
+    char f[600]; FILE *d; int x, y, k;
+    peindre = 1; ecranAttente(echec); peindre = 0;
+    snprintf(f, sizeof(f), "%s/%s.ppm", dossier, nom);
+    d = fopen(f, "wb"); fprintf(d, "P6\n1280 720\n255\n");
+    for(y = 0; y < 720; y++) for(x = 0; x < 1280; x++) for(k = 0; k < 3; k++) fputc((int)(fminf(1, fmaxf(0, image[y][x][k])) * 255 + .5f), d);
+    fclose(d);
+}
+static void preparation(void) {
+    int i, r = 0;
+    ecranAttenteOuvrir(); photoAttente("preparation_java", 0);
+    attenteLigne("  MainClass: net.minecraftforge.fart.Main"); for(i = 0; i < 4000; i++) attenteLigne("  net/minecraft/x.class");
+    horloge += 143000000; photoAttente("preparation_forge", 0); verifier(attentePourcent() > 20 && attentePourcent() < 35, "Forge : part de l'étape");
+    ecranTouche("croix"); verifier(ecranAttente(0) == 0, "croix ne quitte pas la préparation");
+    attenteLigne("Setting user: Joueur"); verifier(!strcmp(attenteEtape(), "Ouverture du jeu"), "dernière étape");
+    photoAttente("preparation_figee", 2); photoAttente("preparation_echec", 1); ecranTouche("croix"); for(i = 0; i < 3 && !r; i++) r = ecranAttente(1); verifier(r == 1, "après un échec, croix revient au launcher");
+    ecranAttenteFermer();
 }
 static void accueilNeuf(void) {      /* la grille, la recherche, les touches et le carrousel */
     int i;
@@ -538,7 +569,7 @@ static void reglagesInstance(void) {
     appuyer("r1"); photo("reglages_jeu_son"); appuyer("carre"); verifier(dansFichier(O, "renderDistance:8\n"), "valeurs conseillées"); photo("reglages_jeu_conseilles");
     appuyer("rond"); verifier(strstr(ecranOu(), "Réglages du jeu") != NULL, "retour sur la même ligne");
     verifier(aller("Réglages avancés"), "réglages avancés"); appuyer("croix"); photo("reglages_avances"); verifier(strstr(ecranOu(), "valeur Automatique") != NULL, "automatique au départ");
-    appuyer("droite"); photo("reglages_moteur"); verifier(strstr(ecranOu(), "valeur Atelier") != NULL, "moteur Atelier"); appuyer("droite"); verifier(strstr(ecranOu(), "valeur Automatique") != NULL, "1.8.9 : pas de Mesa");
+    appuyer("droite"); photo("reglages_moteur"); verifier(strstr(ecranOu(), "valeur HalfBaked") != NULL, "moteur Atelier"); appuyer("droite"); verifier(strstr(ecranOu(), "valeur Automatique") != NULL, "1.8.9 : pas de Mesa");
     appuyer("bas"); appuyer("droite"); photo("reglages_memoire"); appuyer("bas"); appuyer("croix"); photo("reglages_plugin"); verifier(strstr(ecranOu(), "valeur Oui") != NULL, "plugin choisi");
     appuyer("rond"); while(!strstr(ecranOu(), "« Jouer »")) appuyer("haut"); appuyer("croix"); photo("reglages_rouvrir"); verifier(strstr(ecranOu(), "rouvrez-la") != NULL, "plugin changé : rouvrir l'application");
     appuyer("croix"); attendre(300); verifier(strstr(ecranOu(), "rouvrez-la") == NULL, "ensuite, la partie se lance");
@@ -600,10 +631,10 @@ int main(int c, char **a) {
     attendre(350); verifier(strstr(ecranOu(), "instances, 2/20") != NULL, "pas de répétition trop tôt"); attendre(300); verifier(strstr(ecranOu(), "instances, 2/20") == NULL, "répétition"); stickX = 128; attendre(100);
     /* nom long, options, suppression */
     accueilAvec(20); for(i = 0; i < 25 && !strstr(ecranOu(), "Une instance au nom"); i++) appuyer("droite"); photo("accueil_nom_long");
-    appuyer("carre"); photo("options_nom_long"); verifier(!strncmp(ecranOu(), "options, 1/8 « Jouer »", 22), "options");
+    appuyer("carre"); photo("options_nom_long"); verifier(!strncmp(ecranOu(), "options, 1/9 « Jouer »", 22), "options");
     appuyer("haut"); photo("options_supprimer");
     appuyer("croix"); photo("suppression"); verifier(strstr(ecranOu(), "choix « Annuler »") != NULL, "Annuler par défaut");
-    appuyer("croix"); verifier(!strncmp(ecranOu(), "options, 8/8", 12), "Annuler ne supprime pas"); verifier(ninst == 20, "rien d'effacé");
+    appuyer("croix"); verifier(!strncmp(ecranOu(), "options, 9/9", 12), "Annuler ne supprime pas"); verifier(ninst == 20, "rien d'effacé");
     appuyer("croix"); appuyer("droite"); photo("suppression_choisie"); appuyer("rond"); verifier(ninst == 20, "Rond annule");
     appuyer("croix"); appuyer("droite"); appuyer("croix"); attendre(200); photo("supprimee"); verifier(ninst == 19 && strstr(ecranOu(), "Instance supprimée") != NULL, "suppression");
     /* mods */
@@ -702,9 +733,16 @@ int main(int c, char **a) {
     appuyer("haut"); redemarrages = 0; fausse.automatique = 1; fausse.etat = MAJ_PRETE; attendre(3000); verifier(!redemarrages && strstr(ecranOu(), "redémarrer ?") == NULL, "automatique : pas de question");
     appuyer("droite"); attendre(3500); verifier(!redemarrages, "manette en main : attend"); attendre(4000); verifier(redemarrages == 1, "automatique : redémarre au repos");
     attendre(8000); verifier(redemarrages == 1, "une seule fois"); fausse.automatique = 0; fausse.etat = MAJ_RIEN;
+    /* mods conseillés : proposés une fois au lancement, puis dans les options */
+    accueilAvec(2); lent = 0; conseilsDits = 0; appuyer("croix"); attendre(300); photo("conseils"); verifier(!strncmp(ecranOu(), "conseils, 1/5 « Installer et jouer »", 38), "proposés au lancement");
+    appuyer("bas"); appuyer("bas"); photo("conseils_mod"); appuyer("croix"); photo("conseils_decoche"); verifier(!strncmp(ecranOu(), "conseils, 3/5", 13) && !conseilsDits, "un mod se décoche");
+    appuyer("rond"); verifier(!strncmp(ecranOu(), "options,", 8), "Rond : retour aux options");
+    conseilsNb = 0; appuyer("haut"); { int q; for(q = 0; q < 12 && !strstr(ecranOu(), "« Mods conseillés »"); q++) appuyer("bas"); verifier(q < 12, "dans les options"); } photo("conseils_options"); appuyer("croix"); attendre(300); photo("conseils_rien"); verifier(!strncmp(ecranOu(), "options,", 8) && conseilsDits, "rien à ajouter"); conseilsNb = 3;
+    accueilAvec(2);
     /* jouer : annuler puis réussir ; la texture est rendue */
     accueilAvec(2); lent = 1; ecranTouche("croix"); attendre(300); photo("telechargement_jeu"); appuyer("rond"); lent = 0; attendre(300);
     lent = 0; ecranTouche("croix"); for(i = 0; i < 200 && dessiner() != 1; i++) usleep(1000); verifier(i < 200 && textures == 0 && !strcmp(args, "essai.args"), "lancement et texture rendue");
+    preparation();
     accueilNeuf();
     sections();
     choixDeLangue();

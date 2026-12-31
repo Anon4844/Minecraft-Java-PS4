@@ -12,6 +12,8 @@ D="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/secret_ssh"
 if [ "${1:-}" = adresse ]; then echo "$2" > "$D/adresse"; echo "console : $2"; exit; fi
 HOTE="${HOTE:-$(cat "$D/adresse" 2>/dev/null || true)}"
 [ -n "$HOTE" ] || { echo "Adresse inconnue : atelier.sh adresse IP"; exit 2; }
+# Consoles à ménager (secret_ssh/fragiles) : ni arrêt forcé ni ouverture à distance, qui figent l'interface et obligent à couper le courant. FRAGILE=oui pour passer outre.
+if [ "${FRAGILE:-}" != oui ] && grep -qxF "$HOTE" "$D/fragiles" 2>/dev/null; then case "${1:-}" in tuer|lancer|fermer|clore|reprendre) echo "console à ménager : « $1 » refusé"; exit 3 ;; esac; fi
 # Chemins avec espaces : passés par un fichier de configuration, entre guillemets
 CONF="$(mktemp)"; trap 'rm -f "$CONF"' EXIT
 cat > "$CONF" <<C

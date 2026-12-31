@@ -96,6 +96,7 @@ my ($AT, $ME, $AU, $RAP) = ('Atelier', 'Mesa', 'Autre, à préciser / Other, ple
 ok(seul(v2())->{mot} eq 'atelier' && seul(v2(mot => 2))->{mot} eq 'mesa', 'moteur indiqué');
 ok(!exists seul(v2(mot => 0))->{mot} && !exists seul(ligne(fin => $P))->{mot} && seul(ligne(fin => $P))->{niv} == 5, 'inconnu et v=1 : sans mot');
 ok(seul(v2(plg => -1))->{niv} == 5, 'greffons inconnus : compté');
+(my $ete = v2()) =~ s/~gs=0/~gs=0~ete=2/; ok(seul($ete)->{niv} == 3, 'mods éteints : Argent au plus'); (my $ete0 = v2()) =~ s/~gs=0/~gs=0~ete=0/; ok(!seul($ete0), 'ete=0 refusé');
 ok(!seul(v2(mot => 3)) && !seul(v2(plg => 2)) && !seul(v2(gs => 1)) && !seul(v2(plg => -1, gs => 1)), 'autre moteur ou greffons : pas compté');
 my ($jm) = rassembler([ issue(1, v2()), issue(2, v2(mot => 2)), issue(3, v2(plg => 1, ips => 5)), issue(4, v2(mot => 3, ips => 5)) ]);
 ok(pack_de($jm)->{n} == 2 && pack_de($jm)->{niv} == 5 && !exists pack_de($jm)->{mot}, 'Atelier et Mesa ensemble, mélangés');

@@ -1,11 +1,13 @@
 /* Trois pages des Paramètres, incluses par ecran.c : rapport de plantage, stockage, compte Microsoft. Les lenteurs (disque,
  * réseau) sont dans un fil ; l'écran ne lit que des états. Racine des données : MAJ_RACINE. */
 #include "compte.h"
+#include "github.h"
 #include "qr.h"
 #include "rapport.h"
 #include "stockage.h"
+static void partageChoisir(int oui);       /* ecran_partage.c */
 
-enum { O_RIEN, O_COMPOSER, O_ENVOYER, O_USB, O_MESURER, O_VIDER, O_COMPTE };
+enum { O_RIEN, O_COMPOSER, O_ENVOYER, O_USB, O_MESURER, O_VIDER, O_COMPTE, O_GITHUB };
 static volatile int outil, outilFini, outilArret;       /* tâche en cours ; finie, à relever par l'écran */
 static int outilBon;
 static char *rapportTexte;                              /* prêt à partager ; NULL : pas encore préparé */
@@ -33,6 +35,7 @@ static void *outilTravail(void *a) {
         /* fallthrough */
         case O_MESURER: bon = stockageMesurer(MAJ_RACINE, &stockage, &outilArret) == 0; prevoirMenage(); break;
         case O_COMPTE: bon = compteConnecter() == 0; break;
+        case O_GITHUB: bon = githubConnecter() == 0; break;
     }
     outilBon = bon; __sync_synchronize(); outilFini = 1;
     return NULL;
@@ -46,7 +49,7 @@ static void outilLancer(int quoi) {
     if(pthread_create(&f, &at, outilTravail, NULL) != 0) outil = O_RIEN;
     pthread_attr_destroy(&at);
 }
-static void outilArreter(void) { outilArret = 1; if(outil == O_COMPTE) compteAnnuler(); }
+static void outilArreter(void) { outilArret = 1; if(outil == O_COMPTE) compteAnnuler(); else if(outil == O_GITHUB) githubAnnuler(); }
 /* À chaque image : relève la tâche finie. */
 static void outilRelever(void) {
     int quoi = outil;
@@ -54,6 +57,7 @@ static void outilRelever(void) {
     outil = O_RIEN;
     if(quoi == O_VIDER || quoi == O_MESURER) stockageLu = outilBon;
     if(outilArret) return;
+    if(quoi == O_GITHUB) { if(outilBon) { if(!partageAllume) partageChoisir(1); snprintf(message, sizeof(message), "%s", _T("Compte GitHub relié. Vos résultats partiront tout seuls.")); messageRouge = 0; } return; }
     messageRouge = !outilBon;
     if(!outilBon && (quoi == O_VIDER || quoi == O_MESURER)) snprintf(message, sizeof(message), "%s", _T("Rien à afficher ici."));
     else if(!outilBon && (quoi == O_COMPOSER || quoi == O_ENVOYER || quoi == O_USB)) snprintf(message, sizeof(message), "%s", rapport.erreur[0] ? _T(rapport.erreur) : _T("Le rapport n'a pas pu être partagé."));
@@ -77,9 +81,10 @@ static int accident(void) {
 
 static int accidentVu;             /* à proposer, une fois */
 
-static int estOutil(const char *id) { return !strcmp(id, "rapport") || !strcmp(id, "stockage") || !strcmp(id, "compte"); }
+static int estOutil(const char *id) { return !strcmp(id, "rapport") || !strcmp(id, "stockage") || !strcmp(id, "compte") || !strcmp(id, "github"); }
 static void entreesOutils(int p) {
     if(compteDisponible()) entree(p, "compte", _T("Compte Microsoft"), "");
+    if(githubDisponible()) entree(p, "github", _T("Compte GitHub"), "");
     stockageLu = 0;
     entree(p, "rapport", _T("Rapport de plantage"), "");
     entree(p, "stockage", _T("Stockage"), "");
@@ -96,6 +101,15 @@ static int agirOutil(const char *id, int b) {
     } else if(!strcmp(id, "stockage")) {
         if(b & TRIANGLE) outilLancer(O_MESURER);
         else if((b & CROIX) && stockageLu && menage > 0) outilLancer(O_VIDER);
+    } else if(!strcmp(id, "github")) {
+        Github g;
+        githubLire(&g);
+        if(!g.relie) { if(b & CROIX) outilLancer(O_GITHUB); }
+        else if(b & (CROIX | CARRE)) {
+            message[0] = 0;
+            if(githubRegler(b & CROIX ? !g.automatique : g.automatique, b & CARRE ? !g.silencieux : g.silencieux) != 0) { snprintf(message, sizeof(message), "%s", _T("Impossible d'écrire : vérifiez la place libre de la console.")); messageRouge = 1; }
+            else if((b & CROIX) && !g.automatique && !partageAllume) partageChoisir(1);
+        } else if(b & TRIANGLE) { githubOublier(); snprintf(message, sizeof(message), "%s", _T("Compte GitHub retiré de la console.")); messageRouge = 0; }
     } else if(b & CROIX) {
         Compte c;
         compteLire(&c);
@@ -115,6 +129,11 @@ static float boutonsOutil(float x, const char *id) {
     } else if(!strcmp(id, "stockage")) {
         if(stockageLu && menage > 0) x = bouton(x, y, CROIX, _T("Faire le ménage"));
         x = bouton(x, y, TRIANGLE, _T("Vérifier à nouveau"));
+    } else if(!strcmp(id, "github")) {
+        Github g;
+        githubLire(&g);
+        if(!g.relie) x = bouton(x, y, CROIX, _T("Relier"));
+        else { x = bouton(x, y, CROIX, _T("Envoi automatique")); x = bouton(x, y, CARRE, _T("Mode silencieux")); x = bouton(x, y, TRIANGLE, _T("Retirer")); }
     } else {
         Compte c;
         compteLire(&c);
@@ -191,6 +210,45 @@ static void panneauStockage(float x, float w) {
     rect(x, y + 2, w, 2, RELIEF); y += 14;
     for(i = 0; i < stockage.ninstances && i < 3; i++) { char t[32]; enOctets(t, sizeof(t), stockage.inst[i].total); texte(x, y, 22, GRIS, w - 130, stockage.inst[i].id); droite(x + w, y, 22, GRIS, t); y += 29; }
     paragraphe(x, 520, 22, GRIS, w, 2, _T("Tout est sur le disque de la console. Le ménage ne touche ni aux mondes, ni aux mods."));
+}
+static void interrupteur(float x, float y, float w, int oui, const char *t) {
+    rect(x, y, 64, 32, oui ? VERT : RELIEF); disque(oui ? x + 48 : x + 16, y + 16, 12, CLAIR);
+    texte(x + 80, y + 2, 26, CLAIR, w - 80, t);
+}
+static void panneauGithub(float x, float w) {
+    Github g;
+    char s[200];
+    float y;
+    githubLire(&g);
+    texte(x, 118, 40, CLAIR, w, _T("Compte GitHub"));
+    if(g.etat == GITHUB_CODE) {
+        int cote = qrCote = qrFaire(g.adresse, qr);
+        paragraphe(x, 184, 28, CLAIR, w, 2, _T("Sur un téléphone ou un ordinateur, ouvrez cette adresse et tapez le code :"));
+        texte(x, 262, 28, VERT, w, g.adresse);
+        rect(x, 312, 330, 84, FOND); centre(x + 165, 328, 52, CLAIR, 310, g.code);
+        if(cote) dessinerQr(x + 360, 306, 200);
+        snprintf(s, sizeof(s), _T("Encore %d min"), (g.reste + 59) / 60);
+        texte(x, 414, 24, GRIS, 330, s);
+        return;
+    }
+    if(g.etat == GITHUB_DEMANDE) { paragraphe(x, 184, 28, CLAIR, w, 2, _T("Connexion...")); return; }
+    if(g.relie) {
+        rect(x, 180, 8, 44, VERT); texte(x + 24, 184, 32, CLAIR, w - 24, g.nom);
+        interrupteur(x, 244, w, g.automatique, _T("Envoi automatique"));
+        interrupteur(x, 288, w, g.silencieux, _T("Mode silencieux"));
+        rect(x, 338, w, 2, RELIEF); y = 352;
+        y += paragraphe(x, y, 23, GRIS, w, 3, g.silencieux ? _T("Les résultats partent sans rien afficher. Leur nombre reste visible ici.") : _T("Un message vous prévient après chaque envoi.")) + 8;
+        snprintf(s, sizeof(s), "%s : %d%s%s", _T("Résultats envoyés"), g.envoyes, *g.dernier ? "  ·  " : "", g.dernier);
+        texte(x, y, 24, CLAIR, w, s); y += 38;
+        if(g.echec) paragraphe(x, y, 23, ROUGE, w, 3, _T("GitHub a refusé le dernier envoi. Retirez le compte puis reliez-le de nouveau."));
+        else paragraphe(x, y, 23, GRIS, w, 3, _T("Vos résultats sont publics, sous le nom de ce compte."));
+        return;
+    }
+    y = 184; y += paragraphe(x, y, 26, CLAIR, w, 4, _T("Reliez votre compte GitHub pour que le résultat technique de chaque partie parte tout seul, sans code QR.")) + 12;
+    y += paragraphe(x, y, 24, CLAIR, w, 3, _T("Vos résultats sont publics, sous le nom de ce compte.")) + 12;
+    y += paragraphe(x, y, 22, GRIS, w, 5, _T(partage_phrases[4])) + 10;
+    y += paragraphe(x, y, 22, GRIS, w, 2, _T("Votre mot de passe n'est jamais tapé sur la console.")) + 10;
+    if(g.etat == GITHUB_ECHEC) paragraphe(x, y, 25, ROUGE, w, 3, g.erreur);
 }
 static void panneauCompte(float x, float w) {
     Compte c;

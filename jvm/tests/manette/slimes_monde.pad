@@ -1,0 +1,48 @@
+# Slimes Adventure : création d'un monde et premiers pas
+attendre menu
+attendre 190000
+dire message
+# Xaero annonce ses mises à jour : « Don't show again »
+viser 640 582
+attendre 600
+appui croix
+attendre 4000
+dire menu
+viser 636 314
+attendre 600
+appui croix
+attendre 9000
+dire creation
+viser 354 666
+attendre 600
+appui croix
+attendre 6000
+dire apres
+attendre 225000
+dire entree
+viser 487 569
+attendre 600
+appui croix
+attendre 6000
+dire race
+attendre jeu
+attendre 5000
+dire monde
+gauche 0 -100 6000
+attendre 1000
+dire marche
+droite 0 60 900
+appui r2 5000
+attendre 1500
+dire creuse
+droite 60 -40 2500
+gauche 0 -100 12000
+attendre 30000
+dire jeu1
+appui triangle
+attendre 3000
+dire rapide
+appui rond
+attendre 20000
+dire fin
+fin

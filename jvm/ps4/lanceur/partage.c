@@ -87,7 +87,7 @@ int partageRegler(const char *racine, int oui) {
 }
 
 /* ---- la ligne et le lien ---- */
-/* v=2~l=01.00~mc=1.20.1~ch=fabric~c=ps4~ips=34~min=25~pl=0~av=4~reg=0~hors=0~modif=0~mot=1~plg=0~gs=0[~pack=P.V][~sh=P.V][~mods=P.V_P.V][~plus=N]
+/* v=2~l=01.00~mc=1.20.1~ch=fabric~c=ps4~ips=34~min=25~pl=0~av=4~reg=0~hors=0~modif=0~mot=1~plg=0~gs=0[~ete=N][~pack=P.V][~sh=P.V][~mods=P.V_P.V][~plus=N]
  * Aucune lettre à coder dans une adresse, aucun texte libre. */
 #define PLACE_LIGNE (PARTAGE_LIEN - 1 - (int)sizeof(PARTAGE_FORMULAIRE) + 1)
 int partageLigne(const PartageRapport *r, char *o, size_t max) {
@@ -103,6 +103,7 @@ int partageLigne(const PartageRapport *r, char *o, size_t max) {
     n = snprintf(t, sizeof(t), "v=2~l=%s~mc=%s~ch=%s~c=%s~ips=%d~min=%d~pl=%d~av=%d~reg=%d~hors=%d~modif=%d~mot=%d~plg=%d~gs=%d", VERSION_LANCEUR, mc, chargeurDe(ch),
                  r->emulateur ? "emu" : r->pro ? "pro" : "ps4", borne(r->ips, 240), borne(r->minutes, 999), borne(r->plantage, 8), borne(r->avis, 5), !!r->reglages, hors, !!r->modifie,
                  moteur, plugins, !!r->gnmscale);
+    if(r->eteints > 0) n += snprintf(t + n, sizeof(t) - n, "~ete=%d", borne(r->eteints, 99));
     if(refSure(&r->pack)) n += snprintf(t + n, sizeof(t) - n, "~pack=%s.%s", r->pack.projet, r->pack.version);
     if(refSure(&r->shader)) n += snprintf(t + n, sizeof(t) - n, "~sh=%s.%s", r->shader.projet, r->shader.version);
     for(i = 0; i < r->nmods && i < PARTAGE_MODS; i++) {
@@ -472,7 +473,7 @@ int partageChercher(const PartageBase *b, int sorte, const char *projet, const c
         const Compat *c = compatDe(mc, ch);
         if(c != NULL && !vu[s = c->emulateur ? COMPAT_EMULATEUR : COMPAT_CONSOLE]) {
             PartageEntree *e = &o[s];
-            e->source = s; e->niveau = c->niveau; e->ips = c->ips; e->rapports = c->joues; vu[s] = 1;
+            e->source = s; e->niveau = c->niveau; e->ips = c->ips; e->rapports = c->joues; e->joueur = c->joueur; vu[s] = 1;
             snprintf(e->mc, sizeof(e->mc), "%s", mc); snprintf(e->chargeur, sizeof(e->chargeur), "%s", ch);
         }
     }

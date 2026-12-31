@@ -566,4 +566,53 @@ Ingenting kommer inn: forbindelsen kan være brutt.
 Fortsett uten å oppdatere
 Ikke slå av konsollen eller lukk appen.
 Ved avbrudd beholdes den nåværende versjonen.
-To spillere på samme konsoll, med Minecraft 1.8.9. Gjelder alle instanser; hver av dem kan ha sitt eget valg i alternativene.
+To spillere på samme konsoll, med Minecraft 1.7.10 til 1.21.1. Gjelder alle instanser; hver av dem kan ha sitt eget valg i alternativene.
+Installasjonen er ikke ferdig: installer denne modpakken på nytt for å fullføre den.
+Filer som ikke finnes på Modrinth: %d. Spillet starter ikke uten dem: %s (liste: fichiers_manquants.txt)
+Modpakken er installert, men det mangler filer som ikke finnes på Modrinth: %d (se fichiers_manquants.txt)
+Installasjonen må fullføres
+Første oppstart: Forge klargjør spillet på konsollen. Det tar flere minutter, bare én gang. Ikke lukk appen.
+Klargjør spillet
+Spillet åpner seg av seg selv.
+Spillet stoppet før det åpnet seg
+Ingenting er tapt: start det på nytt. Hvis det skjer igjen, foreslår Atelier en rapport.
+Starter Java
+Forge: klargjør Minecraft
+Forge: tilpasser Minecraft
+Forge: legger på rettelser
+Søker etter mods
+Laster mods
+Åpner spillet
+Spillet lastes inn. Dette bildet kan stå stille i to minutter, det er normalt.
+Anbefalte modder
+Lette modder som hjelper PS4: minne, oppstart og bilder per sekund.
+Installer og spill
+Installerer de avkryssede moddene og starter så spillet.
+Spill uten
+Starter spillet slik det er. Denne siden blir værende i instansvalgene.
+Reduserer minnet som blokker og modeller bruker.
+Kortere oppstart og mindre minne.
+Letter beregningene i verdenen: skapninger, blokker og fysikk.
+Tegner ikke det som er skjult bak en vegg.
+Gjør visningen av tekst, menyer og skapninger raskere.
+Unngår unødvendige bildeberegninger.
+Ingenting å legge til: denne instansen har allerede det viktigste.
+automatisk test
+Modder slått av på PS4
+De virker ikke på PS4 ennå: spillet åpnes uten dem og blir ufullstendig.
+Rettelser for moddene
+Fant ikke rettelser for moddene i denne instansen: sjekk nettverket, eller installer hele PKG-en.
+GitHub-konto
+GitHub-kontoen er koblet til. Resultatene dine sendes av seg selv.
+GitHub-kontoen er fjernet fra konsollen.
+Koble til
+Automatisk sending
+Stille modus
+Resultater sendes uten å vise noe. Antallet vises fortsatt her.
+En melding varsler deg etter hver sending.
+Sendte resultater
+GitHub avviste den siste sendingen. Fjern kontoen og koble den til igjen.
+Resultatene dine er offentlige, under navnet til denne kontoen.
+Koble til GitHub-kontoen din, så sendes det tekniske resultatet fra hver økt av seg selv, uten QR-kode.
+GitHub avviser forespørselen fra denne launcheren.
+Resultatet ditt er sendt til GitHub. Takk på vegne av de andre spillerne!

@@ -128,7 +128,7 @@ static int enregistrer(Fichier *f) {
 }
 
 /* ---- les valeurs conseillées : celles de reglages(), écrites dans la forme que le fichier a déjà ---- */
-static int conseiller(Fichier *f, int ajouter) {
+static int conseiller(Fichier *f, int ajouter, int demande) {       /* demande : le joueur les réclame */
     static const char *const r[][2] = { { "maxFps", "60" }, { "enableVsync", "true" }, { "renderDistance", "8" }, { "fancyGraphics", "false" }, { "ao", "1" },
         { "particles", "1" }, { "renderClouds", "false" }, { "entityShadows", "false" }, { "snooperEnabled", "false" }, { "pauseOnLostFocus", "false" } };
     static const char *const plus[][2] = { { "graphicsMode", "0" }, { "graphicsPreset", "fast" }, { "cutoutLeaves", "false" },
@@ -141,6 +141,11 @@ static int conseiller(Fichier *f, int ajouter) {
         if(!la && !ajouter) continue;
         if(la && strcmp(r[i][0], "ao") == 0 && (strcmp(v, "true") == 0 || strcmp(v, "false") == 0)) val = "true";
         if(poser(f, r[i][0], val, 0) != 0) return -1;
+    }
+    /* à partir de 1.18 seulement ; sans demande du joueur, une valeur déjà là reste */
+    if(f->mineur >= 18) {
+        int la = trouver(f, "simulationDistance", v, sizeof(v)) >= 0;
+        if((la ? demande : ajouter) && poser(f, "simulationDistance", "6", 0) != 0) return -1;
     }
     for(i = 0; i < sizeof(plus) / sizeof(plus[0]); i++)
         if(trouver(f, plus[i][0], v, sizeof(v)) >= 0 && poser(f, plus[i][0], plus[i][1], 0) != 0) return -1;
@@ -310,7 +315,7 @@ static int avancer(Fichier *f, const Reglage *r, int sens) {
 /* Tant que la marque manque, le premier lancement posera les valeurs conseillées : on les montre et on part d'elles. */
 static int ouvrir(const char *racine, const char *instance, const char *mc, Fichier *f) {
     if(charger(racine, instance, mc, f) != 0) return -1;
-    if(!f->marque && conseiller(f, 1) != 0) { free(f->t); return -1; }
+    if(!f->marque && conseiller(f, 1, 0) != 0) { free(f->t); return -1; }
     return 0;
 }
 int optionsJeuLire(const char *racine, const char *instance, const char *mc, OptionJeu *o, int max) {
@@ -336,7 +341,7 @@ int optionsJeuConseillees(const char *racine, const char *instance, const char *
     Fichier f;
     int rc = -1;
     if(charger(racine, instance, mc, &f) != 0) return -1;
-    if(conseiller(&f, !f.marque || !f.joue) == 0) rc = enregistrer(&f);
+    if(conseiller(&f, !f.marque || !f.joue, 1) == 0) rc = enregistrer(&f);
     free(f.t);
     return rc;
 }

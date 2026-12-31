@@ -13,13 +13,14 @@ const char *sceKernelGetFsSandboxRandomWord(void);
 /* chargeur.c : les fonctions liées au programme installé ; vide dans une mise à jour, car le PKG peut ne pas les connaître. */
 extern void *const son_lien[3];
 
+uint64_t sceKernelGetProcessTime(void);
 static int (*aInit)(void), (*aOpen)(int, int, int, unsigned, unsigned, unsigned), (*aOut)(int, const void *);
 static int port = -1;
 
 static void *trouver(const char *nom, int k) {
     int mods[128];
     size_t n = 0, i;
-    void *p = son_lien[k];
+    void *p = k < 3 ? son_lien[k] : NULL;
     if(p != NULL) return p;
     if(sceKernelGetModuleList(mods, 128, &n) != 0) n = 0;
     for(i = 0; i < n; i++) if(sceKernelDlsym(mods[i], nom, &p) == 0 && p != NULL) return p;
@@ -27,10 +28,17 @@ static void *trouver(const char *nom, int k) {
 }
 static void *sortie(void *a) {
     static int16_t b[2][SON_BLOC * 2] __attribute__((aligned(64)));
-    int i, k = 0, dit = 0, rc;
+    int i, k = 0, dit = 0, rc, trous = 0;
+    uint64_t avant = 0, t;
+    /* avant tous les fils du jeu : sous une forte charge, le son attendait son tour et se hachait */
+    int (*prio)(void *, int) = trouver("scePthreadSetprio", 3);
+    rc = prio ? prio((void *)pthread_self(), 300) : -1;
+    printf("son: priorite 0x%x\n", rc); fflush(stdout);
     for(;; k ^= 1) {
         sonMelanger(b[k], SON_BLOC);
         if(!dit) for(i = 0; i < SON_BLOC * 2; i++) if(b[k][i] > 200 || b[k][i] < -200) { dit = 1; printf("son: premier son audible\n"); fflush(stdout); break; }
+        /* deux blocs d'avance font 21 ms : au-delà, la sortie a manqué de son */
+        t = sceKernelGetProcessTime(); if(avant && t - avant > 21000 && ++trous <= 40) { printf("son: trou %d, %d ms\n", trous, (int)((t - avant) / 1000)); fflush(stdout); } avant = t;
         if((rc = aOut(port, b[k])) < 0) { printf("son: sortie perdue 0x%x\n", rc); fflush(stdout); return NULL; }     /* attend la fin du bloc précédent */
     }
 }

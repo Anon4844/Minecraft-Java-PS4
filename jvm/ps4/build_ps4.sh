@@ -134,7 +134,7 @@ for f in "$SRC"/*.c "$SRC"/interp/{direct,inlining}.c \
     compile vm "$f" "${VM[@]}" "${extra[@]}"
 done
 else
-    compile vm "$ROOT/ps4/hotspot/systeme.c" "${BASE[@]}" "${MOT[@]}"
+    compile vm "$ROOT/ps4/hotspot/systeme.c" "${BASE[@]}" "${MOT[@]}" ${GARDE:-}
 fi
 while IFS= read -r pat; do
     case "$pat" in ''|'#'*) continue ;; esac
@@ -143,6 +143,7 @@ while IFS= read -r pat; do
             */libmanagement_ext/*) compile jdk "$f" "${NAT[@]}" -Djmm_interface=ext_jmm_interface -Djmm_version=ext_jmm_version -Djvm=ext_jvm -Dthrow_internal_error=ext_internal_error -DJNI_OnLoad="JNI_OnLoad_impl_$(basename "$f" .c)"; continue ;;
             */sun/security/ec/impl/*.c) compile jdk "$f" "${NAT[@]}" -I"$JDK/share/native/sun/security/ec" -DMP_API_COMPATIBLE -DNSS_ECC_MORE_THAN_SUITE_B; continue ;;
             *.cpp) compile jdk "$f" "${NAT[@]}" -std=gnu++14 -fno-rtti -fno-exceptions -fno-threadsafe-statics -isystem "$TC/include/c++/v1" -isystem "$TC/include"; continue ;;
+            */nio/ch/Net.c|*/libnio/ch/Net.c) f="$ROOT/ps4/net_options.c" ;;
             */UnixNativeDispatcher.c) sed -f "$ROOT/ps4/nio_ps4.sed" "$f" > "$OUT/gen/UnixNativeDispatcher.c"; f="$OUT/gen/UnixNativeDispatcher.c" ;; esac
         # Un JNI_OnLoad par bibliothèque : noms distincts, voir jni_onload.c
         compile jdk "$f" "${NAT[@]}" -DJNI_OnLoad="JNI_OnLoad_impl_$(basename "$f" .c)"
@@ -150,31 +151,33 @@ while IFS= read -r pat; do
 done < "$LISTE"
 bash "$ROOT/ps4/gfx/build_shaders.sh" "$OUT/gen/shaders.h"
 bash "$ROOT/ps4/gl/gen_jni.sh" "$ROOT/tools/mc189/lib/lwjgl-2.9.4-nightly-20150209.jar" "$OUT/gen/lwjgl_gl.c"
-for f in "$ROOT"/ps4/{jni_onload,jdk_ps4,net_ps4,main}.c "${PROPRES[@]}" "$ROOT"/ps4/gfx/{gfx,gfx_jni}.c "$ROOT"/ps4/gl/{gl,lwjgl_jni,pad_jni,clavier,ime}.c "$ROOT"/ps4/glsl/{lecture,calcul,gcn}.c "$ROOT"/ps4/son/{son,son_ps4}.c "$OUT/gen/lwjgl_gl.c"; do
+for f in "$ROOT"/ps4/{jni_onload,jna_ps4,jdk_ps4,net_ps4,main,heure}.c "${PROPRES[@]}" "$ROOT"/ps4/gfx/{gfx,gfx_jni}.c "$ROOT"/ps4/gl/{gl,lwjgl_jni,pad_jni,clavier,ime,roue}.c "$ROOT"/ps4/glsl/{lecture,calcul,gcn}.c "$ROOT"/ps4/son/{son,salle,son_ps4}.c "$OUT/gen/lwjgl_gl.c"; do
     [ -e "$f" ] && compile jdk "$f" "${NAT[@]}" "${MOT[@]}" ${EXTRA:-} -I"$OUT/gen" -I"$ROOT/ps4/gl"
 done
 # LWJGL 3 (Minecraft 1.14 et plus) : liens officiels, et notre fenêtre, notre son, notre OpenGL
 bash "$ROOT/ps4/lwjgl3/generer.sh" "$OUT/gen"
 L3M="$ROOT/tools/lwjgl3/lwjgl3/modules/lwjgl"
 L3=("${NAT[@]}" -fgnu89-inline -DLWJGL_LINUX -Djvm=l3_jvm -Dpthread_key_create=l3_cle_creer -Dpthread_key_delete=l3_cle_oter -Dpthread_getspecific=l3_cle_lire -Dpthread_setspecific=l3_cle_ecrire -DJNI_OnLoad=JNI_OnLoad_impl_lwjgl3 -DJNI_OnUnload=JNI_OnUnload_impl_lwjgl3 -I"$L3M/core/src/main/c" -I"$L3M/core/src/main/c/linux" -I"$L3M/core/src/main/c/dyncall" -I"$L3M/opengl/src/main/c" -I"$L3M/stb/src/main/c" -I"$ROOT/ps4/lwjgl3")
-for f in "$L3M"/core/src/main/c/*.c "$L3M"/core/src/generated/c/org_lwjgl_system_{JNI,MemoryAccessJNI,dyncall_DynCallback,jni_JNINativeInterface,libc_LibCErrno,libc_LibCStdlib,libc_LibCString}.c "$L3M"/stb/src/generated/c/*.c "$OUT"/gen/l3/*.c "$OUT/gen/lwjgl3_table.c" "$ROOT"/ps4/lwjgl3/{rappels,fenetre,audio,ecran_gl,shaders_gl,nanovg}.c; do
+for f in "$L3M"/core/src/main/c/*.c "$L3M"/core/src/generated/c/org_lwjgl_system_{JNI,MemoryAccessJNI,dyncall_DynCallback,jni_JNINativeInterface,libc_LibCErrno,libc_LibCStdlib,libc_LibCString}.c "$L3M"/stb/src/generated/c/*.c "$OUT"/gen/l3/*.c "$OUT/gen/lwjgl3_table.c" "$ROOT"/ps4/lwjgl3/{rappels,rappels_un,rappels_deux,fenetre,duo,audio,ecran_gl,shaders_gl,nanovg}.c; do
+    [ "${f##*/}" = org_lwjgl_system_Callback.c ] && continue      # deux fois, une par joueur : rappels_un.c et rappels_deux.c
+    [ "${f##*/}" = org_lwjgl_stb_STBImage.c ] && { mkdir -p "$OUT/gen/stb"; python3 "$ROOT/ps4/lwjgl3/images_geantes.py" "$f" "$OUT/gen/stb/org_lwjgl_stb_STBImage.c"; f="$OUT/gen/stb/org_lwjgl_stb_STBImage.c"; }
     compile jdk "$f" "${L3[@]}"
 done
 bash "$ROOT/ps4/lanceur/racines.sh" "$OUT/gen/racines.h"
 if [ "${PUBLIC:-}" = 1 ]; then
-    WS=("${BASE[@]}" -DPUBLIC -DMBEDTLS_USER_CONFIG_FILE='"mbed_config.h"' -I"$ROOT/ps4/lanceur" -I"$ROOT/ps4/gfx" -I"$ROOT/ps4/ssh" -I"$ROOT/tools/mbedtls/include" -I"$ROOT/tools/mbedtls/library" -I"$ROOT/tools/tweetnacl" -I"$OUT/gen")
+    WS=("${BASE[@]}" -DPUBLIC ${EXTRA:-} -DMBEDTLS_USER_CONFIG_FILE='"mbed_config.h"' -I"$ROOT/ps4/lanceur" -I"$ROOT/ps4/gfx" -I"$ROOT/ps4/ssh" -I"$ROOT/tools/mbedtls/include" -I"$ROOT/tools/mbedtls/library" -I"$ROOT/tools/tweetnacl" -I"$OUT/gen" -I"$ROOT/build/lanceur_jars")
     CHIFFRE=("$ROOT"/tools/mbedtls/library/*.c "$ROOT/tools/tweetnacl/tweetnacl.c" "$ROOT"/ps4/lanceur/{hasard,signature}.c)
     ATELIER=("$ROOT/ps4/ssh/commandes.c")
 else
 # Atelier SSH : wolfSSL et wolfSSH réduits (user_settings.h), et la clé autorisée
 { echo "static const unsigned char cle_autorisee[] = {"
   cut -d" " -f2 "$ROOT/secret_ssh/cle.pub" | base64 -d | od -An -v -tu1 | sed "s/  */,/g; s/^,//; s/\$/,/"; echo "};"; } > "$OUT/gen/cle_autorisee.h"
-    WS=("${BASE[@]}" -DWOLFSSL_USER_SETTINGS -I"$ROOT/ps4/lanceur" -I"$ROOT/ps4/gfx" -I"$ROOT/ps4/ssh" -I"$ROOT/tools/wolfssl" -I"$ROOT/tools/wolfssh" -I"$OUT/gen")
+    WS=("${BASE[@]}" -DWOLFSSL_USER_SETTINGS -I"$ROOT/ps4/lanceur" -I"$ROOT/ps4/gfx" -I"$ROOT/ps4/ssh" -I"$ROOT/tools/wolfssl" -I"$ROOT/tools/wolfssh" -I"$OUT/gen" -I"$ROOT/build/lanceur_jars")
     CHIFFRE=("$ROOT"/tools/wolfssl/wolfcrypt/src/{aes,asn,chacha,chacha20_poly1305,poly1305,rsa,coding,curve25519,ed25519,ecc,error,fe_operations,ge_operations,hash,hmac,kdf,logging,memory,random,sha,sha256,sha512,signature,sp_int,wc_encrypt,wc_port,wolfmath,cpuid}.c \
              "$ROOT"/tools/wolfssh/src/{internal,io,keygen,log,ossh,port,ssh,wolfsftp}.c "$ROOT"/tools/wolfssl/src/{internal,keys,ssl,tls,tls13,wolfio}.c)
     ATELIER=("$ROOT"/ps4/ssh/{ssh_ps4,commandes,jpeg}.c)
 fi
-for f in "${CHIFFRE[@]}" "$ROOT"/ps4/lanceur/{json,https,coeur,compte,ecran,texte,images,greffon,maj,langues,rapport,qr,stockage,partage,options_jeu,reglages}.c "${ATELIER[@]}"; do
+for f in "${CHIFFRE[@]}" "$ROOT"/ps4/lanceur/{json,https,coeur,compte,github,ecran,texte,images,greffon,maj,langues,rapport,qr,stockage,partage,options_jeu,reglages,fils_java}.c "${ATELIER[@]}"; do
     compile ssh "$f" -I"$ZLIB" "${WS[@]}" "${MOT[@]}"
 done
 # Images du launcher (tous les moteurs) : libwebp, décodeur seul (BSD), et stb_image (domaine public)
@@ -207,15 +210,17 @@ report() {   # erreurs groupées, sans les chemins
     echo '};'
     echo 'const int jni_table_count = sizeof(jni_table) / sizeof(jni_table[0]);'
 } > "$OUT/gen/jni_table.c"
-for f in "$OUT/gen/jni_table.c" "$ROOT/ps4/os_ps4.c" "$ROOT/ps4/fichiers_ps4.c"; do
-    compile vm "$f" "${VM[@]}" "${MOT[@]}"
+# Bibliothèques Linux des mods : la table des fonctions de la libc, et ce qui diffère de Linux
+bash "$ROOT/ps4/linux/generer.sh" "$OUT/gen/linux_table.c"
+for f in "$OUT/gen/jni_table.c" "$OUT/gen/linux_table.c" "$ROOT/ps4/os_ps4.c" "$ROOT/ps4/fichiers_ps4.c" "$ROOT"/ps4/linux/{charger,linux,java}.c; do
+    compile vm "$f" "${VM[@]}" "${MOT[@]}" $([ "${PUBLIC:-}" = 1 ] || echo -DNATIF)
 done
 wait
 [ ! -s "$FAILED" ] || report
 
 [ "$MOTEUR" = jamvm ] || VMLIB=(--whole-archive "$ROOT/build/${MOTEUR}_ps4/libjvm.a" --no-whole-archive -lc++ -lc++abi)
 lier() {     # sortie, objets en plus
-"$BIN/ld.lld" -m elf_x86_64 -pie --wrap=fopen --wrap=read --wrap=pread --wrap=readv --wrap=lseek --wrap=fstat --wrap=dup2 --wrap=mmap --wrap=munmap --wrap=stat --wrap=lstat --wrap=mkdir --wrap=rmdir --wrap=unlink --wrap=chmod --wrap=truncate --wrap=rename --wrap=close --wrap=open --wrap=pthread_create --wrap=poll --wrap=exit --wrap=abort --wrap=ioctl --wrap=_write --wrap=write --wrap=_writev --wrap=pipe --wrap=getsockname --wrap=getrlimit --wrap=fcntl --wrap=access --wrap=getaddrinfo --wrap=getnameinfo --script "$TC/link.x" --eh-frame-hdr \
+"$BIN/ld.lld" -m elf_x86_64 -pie $([ "${PUBLIC:-}" = 1 ] || echo --wrap=scePthreadCreate) --wrap=pthread_set_name_np --wrap=fopen --wrap=read --wrap=pread --wrap=readv --wrap=lseek --wrap=fstat --wrap=dup2 --wrap=mmap --wrap=munmap --wrap=realloc --wrap=__mmap --wrap=__munmap --wrap=sceGnmSubmitCommandBuffers --wrap=stat --wrap=lstat --wrap=mkdir --wrap=rmdir --wrap=unlink --wrap=chmod --wrap=truncate --wrap=rename --wrap=close --wrap=open --wrap=pthread_create --wrap=poll --wrap=exit --wrap=abort --wrap=ioctl --wrap=_write --wrap=write --wrap=_writev --wrap=pipe --wrap=getsockname --wrap=getrlimit --wrap=fcntl --wrap=access --wrap=getaddrinfo --wrap=getnameinfo --wrap=clock_gettime --wrap=pthread_cond_timedwait --wrap=pthread_mutex_timedlock --wrap=sceKernelGettimeofday --script "$TC/link.x" --eh-frame-hdr \
     --error-limit=0 -L"$TC/lib" "$TC/lib/crt1.o" "$OUT"/obj/*.o "${@:2}" \
     "${VMLIB[@]}" -lc -lkernel -lSceNet -lSceNetCtl -lSceSystemService -lScePad -lSceUserService -lSceVideoOut -lSceAudioOut -lSceGnmDriver -o "$1" 2> "$OUT/log/link.txt" \
     || { grep -oE 'undefined symbol: .*|duplicate symbol: .*|error: .*' "$OUT/log/link.txt" | sort | uniq -c; exit 1; }
@@ -232,9 +237,10 @@ echo "OK : $OUT/eboot.bin ($(wc -l < "$OUT/gen/jni.txt") fonctions JNI)"
 # Le même moteur avec le pilote Mesa à la place de notre OpenGL (ps4/mesa/construire.sh) : nouveau_mesa.elf
 if [ -n "$JV" ] && [ -e "$ROOT/build/mesa/mesa.o" ]; then
     mkdir -p "$OUT/mesa"; : > "$FAILED"; cp "$OUT"/obj/*.o "$OUT/mesa/"; mv "$OUT/obj" "$OUT/obj_gnm"; mv "$OUT/mesa" "$OUT/obj"
-    compile jdk "$ROOT/ps4/lwjgl3/fenetre.c" "${L3[@]}" -DPS4_MESA; compile jdk "$ROOT/ps4/lwjgl3/rappels.c" "${L3[@]}" -DPS4_MESA
+    compile jdk "$ROOT/ps4/lwjgl3/fenetre.c" "${L3[@]}" -DPS4_MESA; compile jdk "$ROOT/ps4/lwjgl3/duo.c" "${L3[@]}" -DPS4_MESA; compile jdk "$ROOT/ps4/lwjgl3/rappels.c" "${L3[@]}" -DPS4_MESA
     compile ssh "$ROOT/ps4/ssh/commandes.c" -I"$ZLIB" "${WS[@]}" "${MOT[@]}" -DPS4_MESA
     compile jdk "$ROOT/ps4/mesa/egl_ps4.c" "${BASE[@]}" -std=gnu11 -DEGL_NO_X11 -DMESA_EGL_NO_X11_HEADERS -I"$ROOT/tools/mesa/src/include"
+    compile jdk "$ROOT/ps4/mesa/rangement.c" "${BASE[@]}" -std=gnu11 -I"$ZLIB"
     wait; [ ! -s "$FAILED" ] || report
     lier "$OUT/nouveau_mesa.elf" "$OUT/chargeur_maj.o" "$ROOT/build/mesa/mesa.o"
     echo "OK : nouveau_mesa.elf"

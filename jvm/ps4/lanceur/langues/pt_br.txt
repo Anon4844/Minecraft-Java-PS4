@@ -566,4 +566,53 @@ Nada mais está chegando: a conexão pode ter caído.
 Continuar sem atualizar
 Não desligue o console nem feche o aplicativo.
 Se houver interrupção, a versão atual é mantida.
-Dois jogadores no mesmo console, com Minecraft 1.8.9. Vale para todas as instâncias; cada uma pode ter sua própria escolha nas opções.
+Dois jogadores no mesmo console, com Minecraft 1.7.10 a 1.21.1. Vale para todas as instâncias; cada uma pode ter sua própria escolha nas opções.
+Instalação incompleta: instale este modpack novamente para concluí-la.
+Arquivos que não estão no Modrinth: %d. O jogo não inicia sem eles: %s (lista: fichiers_manquants.txt)
+Modpack instalado, mas faltam arquivos que não estão no Modrinth: %d (veja fichiers_manquants.txt)
+Instalação a concluir
+Primeira vez: o Forge prepara o jogo no console. Leva alguns minutos, só uma vez. Não feche o aplicativo.
+Preparando o jogo
+O jogo vai abrir sozinho.
+O jogo parou antes de abrir
+Nada foi perdido: inicie de novo. Se isso acontecer outra vez, o Atelier oferece um relatório.
+Iniciando o Java
+Forge: preparando o Minecraft
+Forge: adaptando o Minecraft
+Forge: aplicando correções
+Procurando mods
+Carregando mods
+Abrindo o jogo
+O jogo está carregando. Esta imagem pode ficar parada por dois minutos, é normal.
+Mods recomendados
+Mods leves que ajudam o PS4: memória, inicialização e quadros por segundo.
+Instalar e jogar
+Instala os mods marcados e depois inicia o jogo.
+Jogar sem eles
+Inicia o jogo como está. Esta página continua nas opções da instância.
+Reduz a memória usada pelos blocos e modelos.
+Inicialização mais curta e menos memória.
+Alivia os cálculos do mundo: criaturas, blocos e física.
+Não desenha o que está escondido atrás de uma parede.
+Acelera a exibição de textos, menus e criaturas.
+Evita cálculos de imagem inúteis.
+Nada a adicionar: esta instância já tem o essencial.
+teste automático
+Mods desativados no PS4
+Eles ainda não funcionam no PS4: o jogo abre sem eles e ficará incompleto.
+Correções para os mods
+Correções para os mods desta instância não encontradas: verifique a rede ou instale o PKG completo.
+Conta do GitHub
+Conta do GitHub vinculada. Seus resultados serão enviados sozinhos.
+Conta do GitHub removida do console.
+Vincular
+Envio automático
+Modo silencioso
+Os resultados são enviados sem mostrar nada. A quantidade continua visível aqui.
+Uma mensagem avisa você depois de cada envio.
+Resultados enviados
+O GitHub recusou o último envio. Remova a conta e vincule-a de novo.
+Seus resultados são públicos, com o nome desta conta.
+Vincule sua conta do GitHub para que o resultado técnico de cada partida seja enviado sozinho, sem código QR.
+O GitHub recusa a solicitação deste launcher.
+Seu resultado foi enviado ao GitHub. Obrigado em nome dos outros jogadores!

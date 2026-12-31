@@ -14,7 +14,7 @@ FLAGS=(--target=x86_64-pc-freebsd12-elf -fPIC -O2 -fno-omit-frame-pointer -mno-o
        -D__ORBIS__ -D_GNU_SOURCE -D_BSD_SOURCE -D_ALLBSD_SOURCE -DBSD -DAMD64 -D_LP64=1 -DVM_LITTLE_ENDIAN 
        -DTARGET_ARCH_x86 -DTARGET_COMPILER_gcc -DINCLUDE_SUFFIX_OS=_bsd -DINCLUDE_SUFFIX_CPU=_x86 -DINCLUDE_SUFFIX_COMPILER=_gcc
        -DCOMPILER1 -DCOMPILER2 -DPRODUCT -DSUPPORTS_CLOCK_MONOTONIC
-       -DINCLUDE_JFR=0 -DINCLUDE_CDS=0 -DINCLUDE_JVMCI=0 -DINCLUDE_G1GC=0 -DINCLUDE_PARALLELGC=0 -DINCLUDE_EPSILONGC=0 -DINCLUDE_ZGC=0
+       -DINCLUDE_JFR=0 -DINCLUDE_CDS=0 -DINCLUDE_JVMCI=0 -DINCLUDE_G1GC=0 -DINCLUDE_PARALLELGC=1 -DINCLUDE_EPSILONGC=0 -DINCLUDE_ZGC=0
        -DINCLUDE_SHENANDOAHGC=0 -DINCLUDE_VM_STRUCTS=0 -DINCLUDE_JNI_CHECK=0
        '-DHOTSPOT_LIB_ARCH="amd64"' '-DHOTSPOT_VERSION_STRING="17.0.21.1-ps4"' '-DDEBUG_LEVEL="release"' '-DHOTSPOT_BUILD_USER="atelier"' '-DHOTSPOT_VM_DISTRO="OpenJDK"' '-DCPU="amd64"'
        '-DHOTSPOT_BUILD_TIME=""' -DVERSION_FEATURE=17 -DVERSION_INTERIM=0 -DVERSION_UPDATE=21 -DVERSION_BUILD=2 '-DVERSION_STRING="17.0.21.1"' '-DVERSION_NUMBER="17.0.21.1"'
@@ -25,9 +25,9 @@ FLAGS=(--target=x86_64-pc-freebsd12-elf -fPIC -O2 -fno-omit-frame-pointer -mno-o
        -I"$JB/share/native/libjimage" -I"$JB/share/native/include" -I"$JB/unix/native/include")
 CXX=(-std=gnu++14 -fno-rtti -fno-exceptions -fno-threadsafe-statics -fcheck-new -isystem "$TC/include/c++/v1" -isystem "$TC/include"
      -include "$ROOT/ps4/hotspot/compat_hs.hpp")
-# sources, comme JvmFeatures.gmk : sans CDS, JFR, JVMCI, ni les autres ramasse-miettes
-{ find "$HS/share" -type d \( -name adlc -o -name jfr -o -name jvmci -o -name cds -o -name g1 -o -name parallel -o -name epsilon -o -name z -o -name shenandoah -o -name zero -o -name precompiled \) -prune -o -type f -name '*.cpp' -print
-  find "$HS/cpu/x86" "$HS/os/bsd" "$HS/os/posix" "$HS/os_cpu/bsd_x86" -type d \( -name g1 -o -name parallel -o -name epsilon -o -name z -o -name shenandoah \) -prune -o -type f \( -name '*.cpp' -o -name '*_64.S' \) -print
+# sources, comme JvmFeatures.gmk : sans CDS, JFR, JVMCI, ni les ramasse-miettes autres que Serial et Parallel
+{ find "$HS/share" -type d \( -name adlc -o -name jfr -o -name jvmci -o -name cds -o -name g1 -o -name epsilon -o -name z -o -name shenandoah -o -name zero -o -name precompiled \) -prune -o -type f -name '*.cpp' -print
+  find "$HS/cpu/x86" "$HS/os/bsd" "$HS/os/posix" "$HS/os_cpu/bsd_x86" -type d \( -name g1 -o -name epsilon -o -name z -o -name shenandoah \) -prune -o -type f \( -name '*.cpp' -o -name '*_64.S' \) -print
   find "$G/adfiles" "$G/jvmtifiles" -name '*.cpp'; } \
  | grep -vE '/(classLoaderDataShared|classLoaderExt|systemDictionaryShared|vmStructs|jniCheck|compilerEvent|jvmciCodeInstaller_x86|decoder_machO|bytecodeInterpreterWithChecks|jvmtiEnvRecommended|jvmtiEnvStub|safefetch_sigjmp|os_perf_bsd|decoder_bsd)\.cpp|x86_32|/zero/|_zero\.cpp' > "$O/sources"
 awk -F/ -v V="$V" 'BEGIN{while(("ls \"" V "\"" | getline f)>0) if(f ~ /\.(cpp|S)$/) o[f]=1} {if($NF in o){print V "/" $NF; delete o[$NF]} else print} END{for(f in o) print V "/" f}' "$O/sources" > "$O/liste"

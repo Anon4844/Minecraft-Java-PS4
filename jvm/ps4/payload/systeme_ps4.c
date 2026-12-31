@@ -4,6 +4,7 @@
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <signal.h>
 #include <pthread.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -259,6 +260,82 @@ int sysFermer(const char *titre, char *out, size_t n) {
     journal("fermeture de %s (application 0x%x) : 0x%x\n", titre, appTrouvee, rc);
     snprintf(out, n, rc < 0 ? "refuse par le systeme : 0x%x" : "fermeture demandee (0x%x)", rc);
     return rc < 0;
+}
+
+/* Notre application figée : SIGKILL, et l'attente de ses fils (champ ki_wmesg de FreeBSD 9), pour savoir ce qui bloque. */
+int sysTuer(char *out, size_t n) {
+    int pid = sysTourne(TITRE), name[4] = { 1, 14, 1, pid }, k = 0;     /* KERN_PROC_PID, avec les fils : 1 | 0x10 */
+    char *buf; size_t len = 0, pos;
+    if(pid <= 0) { snprintf(out, n, "ne tourne pas"); return 1; }
+    name[2] = 1 | 0x10;
+    if(sysctl(name, 4, NULL, &len, NULL, 0) == 0 && len && (buf = memAllouer(len += len / 4)) != NULL) {
+        if(sysctl(name, 4, buf, &len, NULL, 0) == 0) for(pos = 0; pos + 500 <= len; ) {
+            int taille = *(int *)(buf + pos), i;
+            char t[1200]; int j = 0;
+            if(taille <= 0) break;
+            for(i = 300; i < taille - 1 && i < 700 && j < 1000; i++) { unsigned char c = buf[pos + i]; if(c > 32 && c < 127) t[j++] = c; else if(j && t[j - 1] != ' ') t[j++] = ' '; }
+            t[j] = 0; if(k++ < 40) journal("fil : %s\n", t);
+            pos += taille;
+        }
+        memRendre(buf);
+    }
+    k = kill(pid, 9);
+    snprintf(out, n, "SIGKILL a %d : %d, errno %d", pid, k, k ? errno : 0); journal("%s\n", out);
+    return k != 0;
+}
+
+/* Application que le système croit encore ouverte alors que son processus n'existe plus : la clore par son numéro, si c'est la nôtre. */
+int sysClore(char *out, size_t n) {
+    static const char lib[] = "libSceSystemService.sprx";
+    int (*init)(void) = (int (*)(void))fonction(lib, "sceLncUtilInitialize");
+    int (*grande)(void) = (int (*)(void))fonction(lib, "sceSystemServiceGetAppIdOfBigApp");
+    int (*nom)(int, char *) = (int (*)(int, char *))fonction(lib, "sceLncUtilGetAppTitleId");
+    int (*forcer)(int) = (int (*)(int))fonction(lib, "sceLncUtilForceKillApp");
+    char t[64] = "";
+    int id, rc;
+    if(init) init();
+    if(!grande) { snprintf(out, n, "fonction absente"); return 1; }
+    id = grande(); rc = id > 0 && nom ? nom(id, t) : -1; t[sizeof(t) - 1] = 0;
+    journal("application ouverte : 0x%x, titre %s (0x%x), nom %d, forcer %d\n", id, t, rc, nom != NULL, forcer != NULL);
+    if(id <= 0) { snprintf(out, n, "aucune application ouverte (0x%x)", id); return 1; }
+    if(sysTourne(TITRE) > 0 && appTrouvee == id) snprintf(t, sizeof(t), "%s", TITRE);      /* le nom manque quand elle se ferme mal */
+    if(strcmp(t, TITRE) != 0) { snprintf(out, n, "application 0x%x : %s, pas la notre", id, t); return 1; }
+    if(!forcer) {       /* selon le firmware */
+        static const char *const autres[] = { "sceLncUtilKillApp", "sceLncUtilKillAppWithReason", "sceLncUtilKillLocalProcess", "sceSystemServiceKillLocalProcess", "sceLncUtilSuspendApp", "sceLncUtilResumeApp", "sceLncUtilGetAppStatus", "sceApplicationInitialize", "sceApplicationKill", "sceApplicationForceKill" };
+        unsigned i; size_t m = snprintf(out, n, "application 0x%x a nous ;", id);
+        for(i = 0; i < sizeof(autres) / sizeof(*autres); i++) { int (*f)(int, int, int, int) = (int (*)(int, int, int, int))fonction(lib, autres[i]); if(!f) continue;
+            m += snprintf(out + m, n - m, " %s", autres[i] + 3); if(i < 2) m += snprintf(out + m, n - m, " (0x%x)", f(id, 0, 0, 0)); }
+        journal("%s\n", out); return 1;
+    }
+    rc = forcer(id); snprintf(out, n, "application 0x%x : 0x%x", id, rc); journal("%s\n", out);
+    return rc != 0;
+}
+/* Notre application restée suspendue (et elle seule, jamais un programme du système) : SIGCONT, 19 sur FreeBSD et non 18 comme dans les en-têtes musl. */
+int sysReprendre(char *out, size_t n) {
+    int name[4] = { 1, 14, 8, 0 }, vus = 0;
+    size_t len = 0, pos; char *buf;
+    snprintf(out, n, "aucun processus suspendu");
+    if(sysctl(name, 3, NULL, &len, NULL, 0) != 0 || (buf = memAllouer(len += len / 4)) == NULL) return 1;
+    if(sysctl(name, 3, buf, &len, NULL, 0) == 0) for(pos = 0; pos + 500 <= len; ) {
+        int taille = *(int *)(buf + pos), pid = *(int *)(buf + pos + 72), rc;
+        if(taille <= 0) break;
+        if(buf[pos + 388] == 4 && strncmp((const char *)buf + pos + 447, "eboot.bin", 10) == 0) { rc = kill(pid, 19); snprintf(out, n, "%.20s (%d) : reprise %d, errno %d", buf + pos + 447, pid, rc, rc ? errno : 0); journal("%s\n", out); vus++; }
+        pos += taille;
+    }
+    memRendre(buf);
+    return !vus;
+}
+void sysProcessus(Sortie *o) {
+    int name[4] = { 1, 14, 8, 0 };
+    size_t len = 0, pos; char *buf, l[160];
+    if(sysctl(name, 3, NULL, &len, NULL, 0) != 0 || (buf = memAllouer(len += len / 4)) == NULL) return;
+    if(sysctl(name, 3, buf, &len, NULL, 0) == 0) for(pos = 0; pos + 500 <= len; ) {
+        int taille = *(int *)(buf + pos);
+        if(taille <= 0) break;
+        snprintf(l, sizeof(l), "%d etat %d %.20s | %.9s\n", *(int *)(buf + pos + 72), buf[pos + 388], buf + pos + 447, buf + pos + 428);
+        sshWrite(o, l, (int)strlen(l)); pos += taille;
+    }
+    memRendre(buf);
 }
 
 /* GoldHEN (SDK des greffons, MIT) : appel système 500, commande 2 = sortir du bac à sable.

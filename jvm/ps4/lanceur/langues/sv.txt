@@ -566,4 +566,53 @@ Inget tas emot: anslutningen kan vara bruten.
 Fortsätt utan att uppdatera
 Stäng inte av konsolen och stäng inte appen.
 Vid avbrott behålls den nuvarande versionen.
-Två spelare på samma konsol, med Minecraft 1.8.9. Gäller alla instanser; var och en kan ha ett eget val i sina alternativ.
+Två spelare på samma konsol, med Minecraft 1.7.10 till 1.21.1. Gäller alla instanser; var och en kan ha ett eget val i sina alternativ.
+Installationen är inte klar: installera detta modpack igen för att slutföra den.
+Filer som inte finns på Modrinth: %d. Spelet startar inte utan dem: %s (lista: fichiers_manquants.txt)
+Modpaketet är installerat, men filer som inte finns på Modrinth saknas: %d (se fichiers_manquants.txt)
+Installationen ska slutföras
+Första start: Forge förbereder spelet på konsolen. Det tar flera minuter, bara en gång. Stäng inte appen.
+Förbereder spelet
+Spelet öppnas av sig självt.
+Spelet stoppade innan det öppnades
+Inget har gått förlorat: starta det igen. Om det händer igen föreslår Atelier en rapport.
+Startar Java
+Forge: förbereder Minecraft
+Forge: anpassar Minecraft
+Forge: tillämpar rättningar
+Söker efter mods
+Läser in mods
+Öppnar spelet
+Spelet läses in. Den här bilden kan stå stilla i två minuter, det är normalt.
+Rekommenderade moddar
+Lätta moddar som hjälper PS4: minne, start och bilder per sekund.
+Installera och spela
+Installerar de ikryssade moddarna och startar sedan spelet.
+Spela utan
+Startar spelet som det är. Den här sidan finns kvar i instansalternativen.
+Minskar minnet som block och modeller tar.
+Kortare start och mindre minne.
+Lättar världens beräkningar: varelser, block och fysik.
+Ritar inte det som är dolt bakom en vägg.
+Snabbar upp visningen av text, menyer och varelser.
+Undviker onödiga bildberäkningar.
+Inget att lägga till: den här instansen har redan det viktigaste.
+automatiskt test
+Moddar avstängda på PS4
+De fungerar inte på PS4 än: spelet öppnas utan dem och blir ofullständigt.
+Korrigeringar för moddarna
+Korrigeringar för instansens moddar hittades inte: kontrollera nätverket eller installera hela PKG-filen.
+GitHub-konto
+GitHub-kontot är kopplat. Dina resultat skickas av sig själva.
+GitHub-kontot har tagits bort från konsolen.
+Koppla
+Automatisk sändning
+Tyst läge
+Resultat skickas utan att något visas. Antalet syns fortfarande här.
+Ett meddelande talar om det efter varje sändning.
+Skickade resultat
+GitHub nekade den senaste sändningen. Ta bort kontot och koppla det igen.
+Dina resultat är offentliga, under det här kontots namn.
+Koppla ditt GitHub-konto så skickas det tekniska resultatet från varje spelomgång av sig självt, utan QR-kod.
+GitHub nekar den här launcherns begäran.
+Ditt resultat har skickats till GitHub. Tack å de andra spelarnas vägnar!

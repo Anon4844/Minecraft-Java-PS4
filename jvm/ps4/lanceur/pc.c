@@ -15,12 +15,14 @@ int main(int c, char **a) {
     char b[600];
     int rc = 1;
     if(c < 3 || coeurInit(a[1]) != 0) return 2;
+    if(getenv("PLACE")) placeEssai = atoll(getenv("PLACE"));      /* essais : disque presque plein */
+    if(getenv("COUPURE")) coupureEssai = atoll(getenv("COUPURE"));      /* essais : réseau perdu en route */
     if(!strcmp(a[2], "versions")) rc = montrer(versionsMinecraft(l, 400));
     else if(!strcmp(a[2], "chargeurs")) rc = montrer(versionsChargeur(a[3], a[4], l, 400));
     else if(!strcmp(a[2], "instances")) rc = montrer(instances(l, 400));
     else if(!strcmp(a[2], "creer")) { rc = instanceCreer(a[3], a[4], c > 5 ? a[5] : NULL, c > 6 ? a[6] : NULL, b, sizeof(b)); printf("%s\n", b); }
     else if(!strcmp(a[2], "supprimer")) { rc = instanceSupprimer(a[3]); printf("rc %d %s\n", rc, avance.erreur); }
-    else if(!strcmp(a[2], "preparer")) { time_t t = time(NULL); rc = instancePreparer(a[3], "Joueur", b, sizeof(b)); printf("rc %d, %ld s, %s %s\n", rc, (long)(time(NULL) - t), avance.etape, avance.erreur); }
+    else if(!strcmp(a[2], "preparer")) { time_t t = time(NULL); rc = instancePreparer(a[3], "Joueur", b, sizeof(b)); printf("rc %d, %ld s, %s %s\n", rc, (long)(time(NULL) - t), avance.etape, avance.erreur); if(rc == 0 && avance.premier) printf("premier lancement de Forge\n"); }
     else if(!strcmp(a[2], "chercher")) rc = montrer(modsChercher(a[3], a[4], *a[4] ? TRI_PERTINENCE : TRI_TELECHARGEMENTS, "", 0, l, 8));
     else if(!strcmp(a[2], "mod")) { rc = modInstaller(a[3], a[4]); printf("rc %d %s\n", rc, avance.erreur); }
     else if(!strcmp(a[2], "packs")) rc = montrer(packsChercher(a[3], *a[3] ? TRI_PERTINENCE : TRI_TELECHARGEMENTS, "", 0, l, 10));
@@ -59,6 +61,7 @@ int main(int c, char **a) {
         for(i = 0; i < n; i++) printf("%d %d %d %s | %s | %s | %s\n", p[i].gravite, p[i].sorte, p[i].reparable, p[i].fichier, p[i].cible, p[i].cibleFichier, p[i].texte);
         printf("%d probleme(s), hors ligne %d %s\n", n, hors, n < 0 ? avance.erreur : ""); rc = n < 0;
     }
+    else if(!strcmp(a[2], "conseils")) { int i, n = modsConseilles(a[3], l, 8); for(i = 0; i < n; i++) printf("%s | %s\n", l[i].nom, l[i].detail); printf("%d conseil(s), vus %d\n", n, conseilsVus(a[3])); rc = n < 0; }
     else if(!strcmp(a[2], "reparer")) { rc = modsReparer(a[3]); printf("rc %d %s\n", rc, avance.erreur); rc = rc < 0; }
     else if(!strcmp(a[2], "shaders")) { int s = shadersChargeur(a[3]); printf("%d %d %s\n", contenuPermis(a[3], CONTENU_SHADERS), s, shadersAvis(s)); rc = 0; }
     return rc;

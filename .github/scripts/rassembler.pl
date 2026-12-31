@@ -24,13 +24,13 @@ sub secondes {
 sub ligne {
     my ($s) = @_;
     return undef if length($s) > 500;
-    my @m = $s =~ /\Av=([12])~l=([0-9]{2}\.[0-9]{2})~mc=($MC)~ch=($CH)~c=(ps4|pro|emu)~ips=([0-9]{1,3})~min=([0-9]{1,3})~pl=([0-8])~av=([0-5])~reg=([01])~hors=([01])~modif=([01])(?:~mot=([0-3])~plg=(-1|[0-9]{1,2})~gs=([01]))?(?:~pack=($ID)\.($ID))?(?:~sh=($ID)\.($ID))?(?:~mods=($ID\.$ID(?:_$ID\.$ID){0,39}))?(?:~plus=([1-9][0-9]{0,2}))?\z/a
+    my @m = $s =~ /\Av=([12])~l=([0-9]{2}\.[0-9]{2})~mc=($MC)~ch=($CH)~c=(ps4|pro|emu)~ips=([0-9]{1,3})~min=([0-9]{1,3})~pl=([0-8])~av=([0-5])~reg=([01])~hors=([01])~modif=([01])(?:~mot=([0-3])~plg=(-1|[0-9]{1,2})~gs=([01])(?:~ete=([1-9][0-9]?))?)?(?:~pack=($ID)\.($ID))?(?:~sh=($ID)\.($ID))?(?:~mods=($ID\.$ID(?:_$ID\.$ID){0,39}))?(?:~plus=([1-9][0-9]{0,2}))?\z/a
         or return undef;
     my $v = shift @m;
-    my ($mot, $plg, $gs) = splice @m, 11, 3;
+    my ($mot, $plg, $gs, $ete) = splice @m, 11, 4;
     return undef if ($v == 2) != defined $mot;    # v=2 les dit tous les trois, v=1 aucun
     my %r = (l => $m[0], mc => $m[1], ch => $m[2], emu => $m[3] eq 'emu', ips => $m[4] + 0, min => $m[5] + 0, pl => $m[6] + 0, av => $m[7] + 0, reg => $m[8] + 0, hors => $m[9] + 0, modif => $m[10] + 0, plus => $m[16] // 0,
-             mot => $mot // 0, plg => $plg // -1, gs => $gs // 0);
+             mot => $mot // 0, plg => $plg // -1, gs => $gs // 0, ete => $ete // 0);
     my ($pp, $pv, $sp, $sv, $mods) = @m[11 .. 15];
     $r{pack} = [$pp, $pv] if defined $pp;
     $r{sh} = [$sp, $sv] if defined $sp;
@@ -61,6 +61,7 @@ sub niveau {
     $n = 2 if $n > 2 && $pl;
     if ($av && $av < $n) { $n = $av }
     elsif ($av > $n && !$pl) { $n++; $n = 4 if $n > 4 && ($min < 10 || $r->{reg}) }
+    $n = 3 if $n > 3 && $r->{ete};        # des mods éteints sur PS4 : jouable, mais incomplet
     return $n;
 }
 

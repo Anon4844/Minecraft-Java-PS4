@@ -290,12 +290,22 @@ static int genreDe(const char *nom) {
     for(i = 0; i < 5; i++) if(strcmp(nom, fichiers[i].nom) == 0) return fichiers[i].genre;
     return 0;
 }
-static void lireJar(Manifeste *m, char *data, long taille, int fond) {
+static void lireJar(Manifeste *m, Zip *source, int fond);
+/* Un gros jar rangé dans un autre passe par un fichier. */
+static void lireEmboite(Manifeste *m, const Zip *ou, int fond) {
+    char f[400];
+    Zip z;
+    snprintf(f, sizeof(f), "%s/meta/emboite%d.jar", racine, fond);
+    if(zipExtraire(ou, f) == 0 && zipOuvrir(&z, f) == 0) lireJar(m, &z, fond + 1);
+    unlink(f);
+}
+/* z est refermée ici. */
+static void lireJar(Manifeste *m, Zip *source, int fond) {
     char nom[400], *c;
     long t;
     Zip z, avant;
     int presents = 0, garder;
-    if(zipOuvrir(&z, data, taille) != 0) return;
+    z = *source;
     avant = z;
     while(zipSuivante(&z, nom, sizeof(nom), &c, &t, "") > 0) { presents |= genreDe(nom); free(c); }
     z = avant;
@@ -311,17 +321,21 @@ static void lireJar(Manifeste *m, char *data, long taille, int fond) {
         genre = genreDe(nom) & garder;
         emboite = fond < 2 && strncmp(nom, "META-INF/", 9) == 0 && finit(nom, ".jar");
         if(!genre && !emboite) continue;
+        if(emboite && t > ZIP_MEMOIRE) { lireEmboite(m, &avant, fond); continue; }
         z = avant;
         if(zipSuivante(&z, nom, sizeof(nom), &c, &t, NULL) <= 0) break;
         if(c == NULL) continue;
-        if(emboite) lireJar(m, c, t, fond + 1);
-        else {
+        if(emboite) {
+            Zip d;
+            if(zipMemoire(&d, c, t) == 0) lireJar(m, &d, fond + 1);
+        } else {
             if(genre == M_FABRIC || genre == M_QUILT) lireFabric(m, c, genre == M_QUILT, fond);
             else if(genre == M_MCMOD) lireMcmod(m, c, fond);
             else lireToml(m, c, fond);
         }
         free(c);
     }
+    zipFermer(source);
 }
 static void presentsLiberer(Present *p, int n) { while(n > 0) free(p[--n].m.fournis); free(p); }
 /* Les fichiers d'une sorte, avec leur empreinte ; lireJars : avec leur manifeste. */
@@ -343,10 +357,8 @@ static int presentsLire(const char *id, int quoi, Present **o, int lireJars) {
         memset(&p[n], 0, sizeof(*p));
         snprintf(p[n].nom, sizeof(p[n].nom), "%s", e->d_name); snprintf(p[n].sha1, 41, "%s", s); p[n].actif = !finit(e->d_name, ".disabled");
         if(lireJars) {
-            long taille = tailleDe(f);
-            char *t = taille > 0 && taille < 200L << 20 ? lire(f) : NULL;
-            if(t != NULL) lireJar(&p[n].m, t, taille, 0);
-            free(t);
+            Zip z;
+            if(zipOuvrir(&z, f) == 0) lireJar(&p[n].m, &z, 0);
         }
         n++;
     }
@@ -680,19 +692,18 @@ int modsReparer(const char *id) {
         if(k > 0) { if(lancerTaches("Mods") == 0) { total += avance.total; neuf += avance.total; } else { if(!refus[0]) snprintf(refus, sizeof(refus), "%s", avance.erreur); } }
         /* trouvé par son seul nom : s'il n'apporte pas le mod attendu, on l'éteint */
         for(i = 0; i < nv; i++) {
-            long taille = tailleDe(verifier[i]);
-            char *t = taille > 0 ? lire(verifier[i]) : NULL;
+            Zip z;
             Manifeste m;
             memset(&m, 0, sizeof(m));
-            if(t != NULL) {
-                lireJar(&m, t, taille, 0);
+            if(zipOuvrir(&z, verifier[i]) == 0) {
+                lireJar(&m, &z, 0);
                 for(k = 0; k < m.nf && !memeMod(m.fournis[k], id_[i]); k++) ;
                 if(k == m.nf) {
                     contenuBasculer(id, CONTENU_MODS, strrchr(verifier[i], '/') + 1);
                     if(!refus[0]) { erreur("%s introuvable sur Modrinth", id_[i]); snprintf(refus, sizeof(refus), "%s", avance.erreur); }
                     total--;
                 }
-                free(t); free(m.fournis);
+                free(m.fournis);
             }
             free(verifier[i]);
         }
@@ -703,6 +714,57 @@ int modsReparer(const char *id) {
     if(refus[0]) { snprintf(avance.erreur, sizeof(avance.erreur), "%s", refus); return -1; }
     avance.erreur[0] = 0;
     return total;
+}
+
+/* ---- mods d'optimisation conseillés ----
+ * Peu de mods, qui gagnent de la mémoire ou du temps de calcul côté joueur. Pas de C2ME ni de semblables : ils ouvrent des fils
+ * d'exécution, et la PS4 n'en accepte qu'une centaine. Pas de Sodium : c'est au modpack d'en décider. */
+static const struct { const char *projet, *modid, *titre, *texte; int image; } conseils[] = {
+    { "uXXizFIs", "ferritecore", "FerriteCore", "Réduit la mémoire prise par les blocs et les modèles.", 0 },
+    { "nmDcB62a", "modernfix", "ModernFix", "Démarrage plus court et moins de mémoire.", 0 },
+    { "gvQqBUqZ", "lithium", "Lithium", "Allège les calculs du monde : créatures, blocs et physique.", 0 },
+    { "NNAgCjsB", "entityculling", "Entity Culling", "Ne dessine pas ce qui est caché derrière un mur.", 1 },
+    { "5ZwdcRci", "immediatelyfast", "ImmediatelyFast", "Accélère l'affichage des textes, des menus et des créatures.", 1 },
+    { "g96Z4WVZ", "badoptimizations", "BadOptimizations", "Évite des calculs d'image inutiles.", 1 } };
+static void conseilsFichier(const char *id, char *f, size_t n) { snprintf(f, n, "%s/instances/%s/conseils_vus.txt", racine, id); }
+int conseilsVus(const char *id) { char f[700]; conseilsFichier(id, f, sizeof(f)); return tailleDe(f) >= 0; }
+void conseilsMarquer(const char *id) {
+    char f[700]; FILE *o;
+    if(!nomSur(id)) return;
+    conseilsFichier(id, f, sizeof(f));
+    if((o = fopen(f, "wb")) != NULL) { fputs("1\n", o); fclose(o); }
+}
+int modsConseilles(const char *id, Ligne *l, int max) {
+    char mc[32], a[80], e[240], u[400];
+    const char *c = cadre(id, mc);
+    Present *p;
+    Json *j;
+    int nb, i, k, n = 0, optifine = 0, echecs = 0;
+    if(c == NULL || !nomSur(id)) return -1;
+    avance.erreur[0] = 0; etape("Mods conseillés");
+    nb = presentsLire(id, CONTENU_MODS, &p, 1);
+    versionsRelever(p, nb); avance.erreur[0] = 0;
+    for(k = 0; k < nb; k++) if(p[k].actif && strncasecmp(p[k].nom, "optifine", 8) == 0) optifine = 1;
+    snprintf(a, sizeof(a), "[%s]", chargeursDe(CONTENU_MODS, c)); encoder(a, e, sizeof(e));
+    for(i = 0; i < (int)(sizeof(conseils) / sizeof(*conseils)) && n < max && !avance.arret; i++) {
+        if(conseils[i].image && optifine) continue;                 /* OptiFine touche au même code */
+        /* éteint compte comme présent : quelqu'un l'a voulu ainsi. Canary et Radium sont des copies de Lithium. */
+        for(k = 0; k < nb && !apporte(&p[k], conseils[i].modid, conseils[i].projet, conseils[i].modid)
+                && !(i == 2 && (apporte(&p[k], "canary", NULL, "canary") || apporte(&p[k], "radium", NULL, "radium"))); k++) ;
+        if(k < nb) continue;
+        snprintf(u, sizeof(u), "https://api.modrinth.com/v2/project/%s/version?game_versions=%%5B%%22%s%%22%%5D&loaders=%s", conseils[i].projet, mc, e);
+        if((j = jsonLire(texteWeb(u))) == NULL) { if(++echecs == 2) break; continue; }       /* sans réseau : on n'insiste pas */
+        if(j->fils != NULL) {
+            memset(&l[n], 0, sizeof(*l));
+            snprintf(l[n].id, sizeof(l[n].id), "%s", conseils[i].projet); snprintf(l[n].projet, sizeof(l[n].projet), "%s", conseils[i].projet);
+            snprintf(l[n].nom, sizeof(l[n].nom), "%s", conseils[i].titre); snprintf(l[n].detail, sizeof(l[n].detail), "%s", conseils[i].texte);
+            l[n++].installe = 1;
+        }
+        jsonLiberer(j);
+    }
+    presentsLiberer(p, nb);
+    avance.erreur[0] = 0;
+    return n == 0 && echecs ? -1 : n;
 }
 
 /* ---- shaders : OptiFine, Iris ou Oculus ; rien n'a été essayé sur PS4 ---- */

@@ -11,7 +11,7 @@
 - **在线服务**：仅在玩家要求时访问。
 - **下载**：由主机在使用时获取，本项目不分发。
 
-“未发布许可证”表示我们在 2026 年 12 月 24 日未在该项目仓库中找到许可证文件。“未核实”表示我们无法进行核查。
+“未发布许可证”表示我们在 2026 年 12 月 24 日未在该项目仓库中找到许可证文件。“未核实”表示我们无法进行核查。关于 Linux 模组所需库的条目，以及新增的模组和整合包，于 2026 年 12 月 31 日添加并核查。
 
 所分发组件的许可证全文见 [jvm/ps4/licences](jvm/ps4/licences/AVIS.txt)。
 
@@ -41,6 +41,17 @@
 | [libc++ 和 libc++abi](https://libcxx.llvm.org/)（经由 OpenOrbis） | LLVM 项目 | Apache-2.0 带 LLVM 例外 | 内置 | C++ 库 |
 | [Mozilla 根证书](https://wiki.mozilla.org/CA) | Mozilla | MPL-2.0 | 内置 | HTTPS 验证 |
 
+## Linux 模组所需的库
+
+部分为 Linux 制作的模组需要这些库。`atelier-ps4.pkg` 中已包含它们。`atelier-ps4-leger.pkg` 仅在模组需要时从本仓库的“Releases”下载。文件未经修改。
+
+| 项目 | 作者 | 许可证 | 使用方式 | 作用 |
+|---|---|---|---|---|
+| [libstdc++ 和 libgcc](https://gcc.gnu.org/)（GCC） | Free Software Foundation 及 GCC 贡献者 | GPL-3.0 附 GCC Runtime Library Exception | 内置 | C++ 和 GCC 运行库 |
+| [Eclipse Temurin](https://adoptium.net/) 17、21、25：`libawt`、`libawt_headless`、`libfontmanager`、`libfreetype`、`libinstrument`、`libjli` | Eclipse Adoptium 及 OpenJDK 贡献者 | GPL-2.0 附 Classpath 例外 | 内置 | 部分模组的文字绘制和 Java agent |
+| [HarfBuzz](https://github.com/harfbuzz/harfbuzz)（在 `libfontmanager` 中） | HarfBuzz 作者 | “Old MIT” | 内置 | 文字排版 |
+| [FreeType](https://freetype.org/)（`libfreetype`） | David Turner、Robert Wilhelm、Werner Lemberg 及贡献者 | FreeType 许可证或 GPL-2.0 | 内置 | 字体渲染 |
+
 ## 测试变体使用的工具（发布的安装包中没有）
 
 | 项目 | 作者 | 许可证 | 用途 | 作用 |
@@ -68,6 +79,7 @@
 | [Source Sans Pro](https://github.com/adobe-fonts/source-sans) Semibold | Adobe（Paul D. Hunt） | SIL OFL 1.1 | 内置（启动器文字） |
 | [Noto Sans Arabic 和 Noto Sans CJK](https://github.com/notofonts) | Google 和 Adobe | SIL OFL 1.1 | 内置（启动器的阿拉伯文、中文、日文和韩文） |
 | [DejaVu Sans Mono](https://dejavu-fonts.github.io/) | DejaVu 团队，基于 Bitstream Vera | Bitstream Vera 和 DejaVu 许可证 | 内置（开发界面） |
+| [DejaVu Sans](https://dejavu-fonts.github.io/) | DejaVu 团队，基于 Bitstream Vera | Bitstream Vera 和 DejaVu 许可证 | 内置（部分模组的文字绘制） |
 
 ## PS4：工具与自制软件
 
@@ -83,6 +95,7 @@
 | [ps4debug](https://github.com/GoldHEN/ps4debug) | GoldHEN | 未发布许可证 | 参考 | 研究 |
 | [VCFG](https://github.com/Melnikoff07/vcfg) | Melnikoff07 及贡献者 | MIT | 改编（原理） | 为 GnmScale 管理插件文件，参见其启动器 |
 | GnmScale | 其开发者（姓名未确认） | 未核实 | 未包含 | 独立插件，由用户自行安装 |
+| [PS4 Developer wiki](https://www.psdevwiki.com/ps4/) | wiki 贡献者 | 未核实 | 参考 | 硬件和系统文档 |
 
 ## 模拟器与编译工具
 
@@ -133,6 +146,23 @@
 | [FoamFix](https://github.com/asiekierka/FoamFix) | asie（asiekierka） | 未发布许可证 | 性能测量 |
 | [Just Enough Items](https://github.com/mezz/JustEnoughItems) | mezz | MIT | 模组测试 |
 | [Biomes O' Plenty](https://github.com/Glitchfiend/BiomesOPlenty) | Glitchfiend（Adubbz、Amnet、Cheeserolls、Forstride、ted80） | CC BY-NC-ND 4.0 | 模组测试 |
+| [Distant Horizons](https://gitlab.com/distant-horizons-team/distant-horizons) | jeseibel 及贡献者 | LGPL-3.0 | 测试模组的 Linux 库 |
+| [Axiom](https://modrinth.com/mod/axiom) | Moulberry | 保留所有权利 | 测试模组的 Linux 库 |
+| [Flashback](https://github.com/Moulberry/Flashback) | Moulberry | 保留所有权利 | 测试模组的 Linux 库 |
+| [Physics Mod](https://modrinth.com/mod/physicsmod) | haubna | 保留所有权利 | 测试模组的 Linux 库和整合包 |
+| [Caxton](https://gitlab.com/Kyarei/caxton) | flirora | MIT | 测试模组的 Linux 库 |
+
+## 在主机上玩过的整合包
+
+这些整合包均未包含在内。所列许可证为 Modrinth 上整合包标注的许可证；每个模组保留各自的许可证。
+
+| 整合包 | 作者 | 许可证 | 作用 |
+|---|---|---|---|
+| [Fabulously Optimized](https://modrinth.com/modpack/fabulously-optimized) | Fabulously Optimized 团队（robotkoer 及贡献者） | BSD-3-Clause | 兼容性测试 |
+| [Remarkably Optimized](https://modrinth.com/modpack/remarkably) | ThatDeeJay | MIT | 兼容性测试 |
+| [THE DWELLERS](https://modrinth.com/modpack/dwellers-modpack) | Sfenel | CC BY-NC 4.0 | 兼容性测试 |
+| [Vanilla Perfected](https://modrinth.com/modpack/vanilla-perfected) | demonjoeTV | MIT | 兼容性测试 |
+| [Distant Horizons & Iris Shaders](https://modrinth.com/modpack/distant-horizons-iris-shaders) | Piotr_Barcz, SquireDot | 保留所有权利 | 兼容性测试 |
 
 ## 测试玩家
 

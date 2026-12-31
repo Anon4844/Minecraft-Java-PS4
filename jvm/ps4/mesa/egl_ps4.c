@@ -49,13 +49,39 @@ static void lireImage(void) {
     for(y = 0; y < haut_ / 2; y++) for(x = 0; x < larg; x++) { t = c[y * larg + x]; c[y * larg + x] = c[(haut_ - 1 - y) * larg + x]; c[(haut_ - 1 - y) * larg + x] = t; }
     lit = 0;
 }
+/* Tant que le jeu ne dessine pas, l'écran garde la dernière image du launcher au lieu d'être noir. */
+static void montrerFige(void) {
+    void (*gen)(int, unsigned *) = mesaFonction("glGenTextures"), (*lier)(int, unsigned) = mesaFonction("glBindTexture"), (*oter)(int, const unsigned *) = mesaFonction("glDeleteTextures");
+    void (*image)(int, int, int, int, int, int, int, int, const void *) = mesaFonction("glTexImage2D"), (*param)(int, int, int) = mesaFonction("glTexParameteri");
+    void (*genf)(int, unsigned *) = mesaFonction("glGenFramebuffers"), (*lierf)(int, unsigned) = mesaFonction("glBindFramebuffer"), (*oterf)(int, const unsigned *) = mesaFonction("glDeleteFramebuffers");
+    void (*attacher)(int, int, int, unsigned, int) = mesaFonction("glFramebufferTexture2D"), (*copie)(int, int, int, int, int, int, int, int, unsigned, int) = mesaFonction("glBlitFramebuffer");
+    unsigned t = 0, f = 0;
+    if(gfxFige == NULL || !gen || !image || !genf || !copie) return;
+    gen(1, &t); lier(0xDE1, t); param(0xDE1, 0x2801, 0x2600); param(0xDE1, 0x2800, 0x2600);
+    image(0xDE1, 0, 0x8058, 1280, 720, 0, 0x80E1, 0x8367, gfxFige);
+    genf(1, &f); lierf(0x8CA8, f); attacher(0x8CA8, 0x8CE0, 0xDE1, t, 0);
+    copie(0, 0, 1280, 720, 0, haut_, larg, 0, 0x4000, 0x2601);
+    lierf(0x8CA8, 0); oterf(1, &f); lier(0xDE1, 0); oter(1, &t);
+    eglSwapBuffers(ecran, surface);
+    free(gfxFige); gfxFige = NULL;
+}
 #define ECHEC(q) do { printf("mesa: %s refuse, 0x%x\n", q, (unsigned)eglGetError()); return -1; } while(0)
+int sceKernelAvailableDirectMemorySize(off_t de, off_t a, size_t align, off_t *ou, size_t *taille); size_t sceKernelGetDirectMemorySize(void);
+int mesa_tas_a_venir = -1;                  /* Mo que le tas de Java n'a pas encore pris */
 int mesaOuvrir(int w, int h, int trois) {
     static const EGLint conf[] = { EGL_SURFACE_TYPE, EGL_WINDOW_BIT, EGL_RENDERABLE_TYPE, EGL_OPENGL_BIT, EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_ALPHA_SIZE, 8, EGL_DEPTH_SIZE, 24, EGL_NONE };
     static const EGLint c3[] = { EGL_CONTEXT_MAJOR_VERSION, 3, EGL_CONTEXT_MINOR_VERSION, 2, EGL_CONTEXT_OPENGL_PROFILE_MASK, EGL_CONTEXT_OPENGL_CORE_PROFILE_BIT, EGL_NONE }, c2[] = { EGL_NONE };
     char t[32]; EGLint a = 0, b = 0, n = 0; EGLConfig cf;
     snprintf(t, sizeof(t), "%dx%d", w, h); setenv("ORBIS_EGL_MODE", t, 1);
-    if(getenv("ORBIS_ARENA_MIB") == NULL) setenv("ORBIS_ARENA_MIB", "1024", 1);
+    if(getenv("ORBIS_ARENA_MIB") == NULL) {       /* 1 Go, et ce que la console a de reste : un gros modpack remplit 1 Go avec ses seules images */
+        off_t o = 0; size_t l = 0; int mo = 1024, reste;
+        if(sceKernelAvailableDirectMemorySize(0, sceKernelGetDirectMemorySize(), 0x200000, &o, &l) == 0 && mesa_tas_a_venir >= 0) {
+            reste = (int)(l >> 20) - mesa_tas_a_venir - 500;       /* 500 Mo pour ce que Java et les mods prennent hors du tas */
+            mo = reste < 1024 ? 1024 : reste > 1792 ? 1792 : reste & ~63;
+        }
+        printf("mesa: %d Mo pour les images (%d Mo libres, le tas de Java peut encore en prendre %d)\n", mo, (int)(l >> 20), mesa_tas_a_venir);
+        snprintf(t, sizeof(t), "%d", mo); setenv("ORBIS_ARENA_MIB", t, 1);
+    }
     setenv("MESA_LOG", "file", 1); setenv("MESA_LOG_FILE", "/data/mcps4/mesa.txt", 1);
     larg = w; haut_ = h;
     gfxCeder(copier);
@@ -67,7 +93,15 @@ int mesaOuvrir(int w, int h, int trois) {
     if((surface = eglCreateWindowSurface(ecran, cf, (EGLNativeWindowType)1, NULL)) == EGL_NO_SURFACE) ECHEC("eglCreateWindowSurface");
     if(!eglMakeCurrent(ecran, surface, surface, contexte)) ECHEC("eglMakeCurrent");
     { const char *(*s)(int) = (const char *(*)(int))eglGetProcAddress("glGetString"); if(s) printf("mesa: %s, OpenGL %s\n", s(0x1F01), s(0x1F02)); }
+    montrerFige();
+    eglMakeCurrent(ecran, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);      /* libre : glfwMakeContextCurrent choisit le fil (Ixeris dessine depuis un autre) */
     return 0;
+}
+int mesaAttacher(int oui) {
+    eglBindAPI(EGL_OPENGL_API);                 /* propre à chaque fil */
+    if(oui ? eglMakeCurrent(ecran, surface, surface, contexte) : eglMakeCurrent(ecran, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT)) return 0;
+    printf("mesa: changement de fil refuse, 0x%x\n", (unsigned)eglGetError());
+    return -1;
 }
 void *mesaFonction(const char *nom) { return (void *)eglGetProcAddress(nom); }
 
@@ -84,6 +118,7 @@ void mesaMontrer(int px, int py, int voir, int haut) {
         fb(0x8CA9, f); sc(s[0], s[1], s[2], s[3]); cc(c[0], c[1], c[2], c[3]); cm(k[0], k[1], k[2], k[3]); if(!e) di(0x0C11);
     }
     lireImage();
+    rangementImage();
     eglSwapBuffers(ecran, surface);
     gfxEnd();           /* compte et mesure les images */
 }

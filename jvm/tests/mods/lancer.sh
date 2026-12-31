@@ -16,6 +16,32 @@ jar() {     # jar SORTIE chemin contenu [chemin contenu]...
 }
 fabric() { printf '{"schemaVersion":1,"id":"%s","version":"1"%s}' "$1" "${2:-}"; }
 
+echo "== modpack avec un très gros fichier dans ses réglages, hors ligne"
+Z=tools/jdk8u-bsd/jdk/src/share/native/java/util/zip/zlib
+gcc -w -O1 -D_GNU_SOURCE -DWOLFSSL_USER_SETTINGS -Ips4/ssh -Itools/wolfssl -I"$Z" -Ips4/lanceur -Ibuild/lanceur_pc -Ibuild/lanceur_jars tests/mods/zip.c ps4/lanceur/{json,https,compte,github,texte,langues,partage,greffon,reglages,fils_java}.c "$Z"/{zadler32,zcrc32,inflate,inffast,inftrees,zutil}.c build/lanceur_pc/wolf.a -lpthread -lm -o "$R/zip" || { echo "ECHEC compilation zip"; exit 1; }
+mkdir -p "$R/z/overrides/mods"; truncate -s 300M "$R/z/overrides/mods/gros.jar"; echo "{}" > "$R/z/modrinth.index.json"; echo abc > "$R/z/overrides/petit.txt"
+(cd "$R/z" && zip -q -X ../gros.mrpack overrides/mods/gros.jar overrides/petit.txt modrinth.index.json); rm -rf "$R/z"
+V="$("$R/zip" "$R/gros.mrpack" "$R/sortie" 2>&1)"
+attend "$V" '^liste 1 \{' "la liste se lit après une entrée de 300 Mo"
+attend "$V" '^overrides/mods/gros.jar 314572800$' "l'entrée de 300 Mo est écrite en entier"
+attend "$V" '^fin 0' "toutes les entrées"
+rm -rf "$R/sortie" "$R/gros.mrpack"
+
+echo "== slim et extra de Forge vérifiés avant ForgeWrapper, hors ligne"
+r="$R/sommes"; d="$r/libraries/net/minecraft/client/1-2"; mkdir -p "$d" "$r/libraries/f"; s="$d/client-1-2-slim.jar"; x="$d/client-1-2-extra.jar"
+printf slim > "$r/slim"; printf extra > "$r/extra"; h() { sha1sum "$r/$1" | cut -c1-40; }
+profil() { jar "$r/libraries/f/$1-installer.jar" install_profile.json "$2"; }
+profil a "{\"data\":{\"MC_SLIM\":{\"client\":\"[net.minecraft:client:1-2:slim]\"},\"MC_SLIM_SHA\":{\"client\":\"'$(h slim)'\"},\"MC_EXTRA\":{\"client\":\"[net.minecraft:client:1-2:extra]\"},\"MC_EXTRA_SHA\":{\"client\":\"'$(h extra)'\"}}}"
+profil b '{"data":{}}'
+sommes() { "$R/zip" sommes "$r" "f/$1-installer.jar"; }
+cp "$r/slim" "$s"; cp "$r/extra" "$x"; sommes a
+vrai '[ -f "$s" ] && [ -f "$x" ] && [ -f "$s.ps4" ]' "slim et extra justes : gardés, témoins écrits"
+printf faux-slim > "$s"; : > "$s.cache"; : > "$x.cache"; sommes b
+vrai '[ -f "$s" ] && [ -f "$x" ] && [ -f "$s.cache" ]' "profil sans clés : rien"
+sommes a
+vrai '! ls "$d" | grep -q .' "slim faux : slim, extra, .cache et témoins effacés"
+sommes a; vrai '[ $? = 0 ] && [ ! -e "$s" ]' "jars absents : rien"
+
 echo "== Fabric 1.20.1, hors ligne"
 net creer Fab 1.20.1 net.fabricmc.fabric-loader 0.15.11 > /dev/null; M="$R/racine/instances/Fab/.minecraft/mods"; mkdir -p "$M"
 jar "$M/a.jar" fabric.mod.json "$(fabric a ',"depends":{"manque":"*","eteint":">=1","minecraft":"1.20.1","fabricloader":"*"},"breaks":{"b":"*","c":"<0.1"}')"
@@ -58,8 +84,8 @@ rm "$R/racine/client_microsoft.txt"
 absent "$(hors preparer Fab)" 'Connectez une fois' "sans identifiant : rien n'est demandé"
 
 echo "== versions jamais essayées, hors ligne"
-net creer V263 26.3 > /dev/null; attend "$(hors instances)" 'V263' "26.3 peut être créée"
-attend "$(hors preparer V263)" 'ne peut pas démarrer' "26.3 : message clair au lancement, sans rien télécharger"
+net creer V265 26.5 > /dev/null; attend "$(hors instances)" 'V265' "26.5 peut être créée"
+attend "$(hors preparer V265)" 'ne peut pas démarrer' "26.5 : message clair au lancement, sans rien télécharger"
 vrai '[ -n "$(net versions | grep "^26\.3 ")" ]' "26.3 reste listée"
 
 echo "== modules de Fabric API et Sodium, hors ligne"
@@ -133,6 +159,9 @@ if [ -z "${SANS_RESEAU:-}" ]; then
     net creer V113 1.13.2 > /dev/null; attend "$(net preparer V113)" 'rc 0' "1.13.2 préparée"
     vrai 'grep -q "lwjgl-3\.2\.2\.jar" "$R/racine/lancement.args" && ! grep -q "3\.1\.[0-9]" "$R/racine/lancement.args"' "1.13 : LWJGL 3.2.2, celui de nos liens natifs"
     attend "$(net chargeurs net.minecraftforge 1.13.2)" '^25\.0\.' "Forge 1.13.2 proposé"
+    net creer F113 1.13.2 net.minecraftforge 25.0.223 > /dev/null; attend "$(net preparer F113)" 'premier lancement de Forge' "Forge moderne : premier lancement annoncé"
+    j="$(grep -m1 '^-Dforgewrapper.installer=' "$R/racine/lancement.args" | cut -d= -f2-)"; : > "${j%-installer.jar}-client.jar"      # comme ForgeWrapper le pose
+    absent "$(net preparer F113)" 'premier lancement' "jeu construit : plus d'annonce"; rm -f "${j%-installer.jar}-client.jar"
     echo "== profil hors ligne (fichiers factices, sans réseau)"
     echo 00000000-1111-2222-3333-444444444444 > "$R/racine/client_microsoft.txt"
     printf 'Famille_1\n0123456789abcdef0123456789abcdef\njetonfactice\n' > "$R/racine/compte.txt"
@@ -147,6 +176,53 @@ if [ -z "${SANS_RESEAU:-}" ]; then
     vrai '[ ! -e "$R/racine/instances/Coupe" ]' "l'instance ratée est effacée"
     attend "$(net pack projecte-plus Hors)" 'rc 0 ' "modpack 1.10.2, hors des versions préférées"
     vrai '[ $(ls "$R/racine/instances/Hors/.minecraft/mods" | wc -l) -gt 5 ]' "ses mods sont là"
+    attend "$(net pack projecte-plus '整合包')" 'rc 0 .*\[projecte-plus\]' "titre sans lettre latine : dossier au nom du projet"
+    attend "$(net pack hypixel-skyblock-for-lunar-client Long)" 'rc 0 ' "modpack au nom de projet de plus de 31 signes"
+    attend "$(net pack heropack-verse-fiskheroes-server Hero)" 'rc 0 ' "Forge écrit « 1.7.10-10.13.4.1614-1.7.10 » dans le modpack"
+    echo "== Minecraft 1.0 à 1.5.2 : sans classe principale au catalogue, et sans AWT"
+    net creer V125 1.2.5 > /dev/null; attend "$(net preparer V125)" 'rc 0' "1.2.5 préparée"
+    attend "$(cat "$R/racine/lancement.args")" '^ps4\.Ancien$' "départ sans fenêtre"
+    absent "$(cat "$R/racine/lancement.args")" '\$\{' "aucun argument resté à remplacer"
+    vrai 'ls "$R/racine/instances/V125/.minecraft/resources/" | grep -q .' "sons sous leurs noms dans resources/"
+    mkdir -p "$R/classes"; vrai 'tools/jdk8/bin/javac -encoding UTF-8 -nowarn -XDignore.symbol.file -d "$R/classes" ps4/java_lanceur/ps4/*.java ps4/java/ps4/*.java >/dev/null 2>&1' "ps4.Ancien se compile"
+    echo "== modpack : taille annoncée fausse, la somme fait foi"
+    u=https://cdn.modrinth.com/data/vuWNr14n/versions/4VeEKlR8/keybind_fix-1.0.0.jar s=d99355fe589dfb41b2d7d7e2c20b733ca3a086d8      # 16312 octets
+    for n in 17468 15000; do attend "$("$R/zip" taille $u $s $n "$R/taille/$n.jar" 2>&1)" '^rc 0' "annoncé $n : accepté"; done
+    attend "$("$R/zip" taille $u 0000000000000000000000000000000000000000 16312 "$R/taille/faux.jar" 2>&1)" '^rc -1' "somme fausse : refusé"
+    echo "== fichiers qu'un modpack ne peut pas fournir (Missing Mods Checker)"
+    net creer Manque 1.20.1 > /dev/null; C="$R/racine/instances/Manque/.minecraft"; mkdir -p "$C/config" "$C/mods" "$C/resourcepacks"
+    printf '[{"displayName":"Absent","pattern":"absent-1.0.jar","url":"https://exemple.invalid/a","destination":"mods"},{"displayName":"Ici","pattern":"ici-1.0.zip","destination":"resourcepacks"}]' > "$C/config/missing_mods_checker.json"
+    : > "$C/resourcepacks/ICI-1.0.zip"; : > "$C/mods/missingmodschecker.jar"
+    V="$(net preparer Manque)"; attend "$V" 'Modrinth : 1\..*Absent' "le jeu n'est pas lancé, le manquant est nommé"
+    vrai 'grep -q "mods/absent-1.0.jar" "$R/racine/instances/Manque/fichiers_manquants.txt"' "liste écrite"
+    mv "$C/mods/missingmodschecker.jar" "$C/mods/missingmodschecker.jar.disabled"
+    attend "$(net preparer Manque)" 'rc 0' "contrôleur éteint par le joueur : lancement permis"
+    mv "$C/mods/missingmodschecker.jar.disabled" "$C/mods/missingmodschecker.jar"; : > "$C/mods/absent-1.0.jar"
+    attend "$(net preparer Manque)" 'rc 0' "fichier posé à la main : lancement permis"
+    echo "== modpack : réseau perdu, fermeture, annulation, disque plein"
+    rm -rf "$R/racine/instances/Reprise"* "$R/racine/meta/"modpack*
+    V="$(COUPURE=8000000 net pack projecte-plus Reprise)"; attend "$V" 'rc -1 ' "réseau perdu pendant l'archive"
+    vrai 'ls "$R/racine/meta/" | grep -q "^modpack-.*\.mrpack\.tmp$" && [ ! -e "$R/racine/instances/Reprise" ]' "le début de l'archive est gardé, pas d'instance"
+    t=$(stat -c %s "$R/racine/meta/"modpack-*.mrpack.tmp)
+    V="$(COUPURE=26000000 net pack projecte-plus Reprise)"; attend "$V" 'rc -1 ' "réseau perdu pendant les mods"
+    vrai '[ -f "$R/racine/instances/Reprise/installation.txt" ] && [ -f "$R/racine/meta/"modpack-*.mrpack ]' "instance marquée inachevée, archive reprise après $((t / 1000000)) Mo et complète"
+    attend "$(net preparer Reprise)" 'Installation inachevée' "elle ne démarre pas"
+    avant=$(ls "$R/racine/instances/Reprise/.minecraft/mods" | grep -c '\.jar$')
+    V="$(net pack projecte-plus Reprise)"; attend "$V" 'rc 0 .*\[Reprise\]' "relancée : la même instance est terminée"
+    attend "$V" 'Modpack, 0 fichiers' "sans retélécharger l'archive"
+    total=$(ls "$R/racine/instances/Reprise/.minecraft/mods" | grep -c '\.jar$')
+    attend "$V" "Mods du modpack, [0-9]+ fichiers" "les mods qui manquaient"
+    vrai '[ $(sed -n "s/.*Mods du modpack, \([0-9]*\) fichiers.*/\1/p" <<< "$V") -le $((total - avant)) ]' "et eux seuls ($avant mods sur $total étaient là)"
+    vrai '[ ! -e "$R/racine/instances/Reprise/installation.txt" ] && [ ! -e "$R/racine/instances/Reprise 2" ] && ! ls "$R/racine/meta/" | grep -q mrpack' "plus de marque, plus d'archive"
+    "$L" "$R/racine" pack projecte-plus Ferme > "$R/ferme.log" 2>&1 & p=$!
+    for i in $(seq 600); do [ -f "$R/racine/instances/Ferme/installation.txt" ] && break; sleep 0.05; done; kill -9 $p 2>/dev/null; wait $p 2>/dev/null
+    vrai '[ -f "$R/racine/instances/Ferme/installation.txt" ]' "application fermée en cours d'installation : marquée inachevée"
+    attend "$(net preparer Ferme)" 'Installation inachevée' "elle ne démarre pas"
+    attend "$(net pack projecte-plus Ferme)" 'rc 0 .*\[Ferme\]' "relancée et terminée"
+    attend "$(COUPER=1 net pack projecte-plus Annule)" 'rc -1 ' "annulée"
+    vrai '[ ! -e "$R/racine/instances/Annule" ] && ! ls "$R/racine/meta/" | grep -q mrpack' "annulation : ni instance ni fichier temporaire"
+    attend "$(PLACE=1000000 net pack projecte-plus Plein)" 'Pas assez de place libre : il faut [0-9]+ Mo' "disque presque plein : message clair"
+    vrai '[ ! -e "$R/racine/instances/Plein" ] && ! ls "$R/racine/meta/" | grep -q mrpack' "rien n'est laissé"
     echo "== shaders et packs de ressources"
     attend "$(net shaders Reel)" '^1 0 Aucun chargeur' "aucun chargeur de shaders signalé"
     V="$(net contenu Reel 1 chercher complementary)"; attend "$V" 'HVnmMxH1' "recherche de shaders"

@@ -1,0 +1,65 @@
+# Pixelmon ouvre le choix du premier Pokémon en entrant dans le monde : Moustillon, puis une confirmation au même endroit
+attendre 430000
+viser 640 390
+attendre 1000
+appui croix
+attendre 6000
+viser 640 390
+attendre 600
+appui croix
+attendre 30000
+viser 640 400
+attendre 800
+appui croix
+attendre 4000
+dire choix
+viser 640 400
+attendre 800
+appui croix
+attendre 30000
+viser 640 400
+attendre 800
+appui croix
+attendre 4000
+dire choix
+viser 640 400
+attendre 800
+appui croix
+attendre 30000
+viser 640 400
+attendre 800
+appui croix
+attendre 4000
+dire choix
+viser 640 400
+attendre 800
+appui croix
+attendre 30000
+viser 640 400
+attendre 800
+appui croix
+attendre 4000
+dire choix
+viser 640 400
+attendre 800
+appui croix
+attendre 30000
+viser 640 400
+attendre 800
+appui croix
+attendre 4000
+dire choix
+viser 640 400
+attendre 800
+appui croix
+attendre jeu
+dire creation
+dire monde
+attendre 12000
+dire mesure
+droite 40 0 20000
+dire fini
+appui options
+attendre 1500
+dire pause
+fin

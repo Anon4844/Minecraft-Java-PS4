@@ -30,7 +30,7 @@ unsigned long sceKernelGetProcessTime(void);
 int sceSystemServiceParamGetInt(int quoi, int *valeur);
 
 enum { HAUT = 0x10, DROITE = 0x20, BAS = 0x40, GAUCHE = 0x80, L1 = 0x400, R1 = 0x800, TRIANGLE = 0x1000, ROND = 0x2000, CROIX = 0x4000, CARRE = 0x8000, L2 = 0x100, R2 = 0x200, REGLAGES = 0x8 };      /* REGLAGES : la touche OPTIONS */
-enum { INSTANCES, VERSIONS, CHARGEURS, MODS, PRESENTS, PACKS, OPTIONS, FICHE, PARAMETRES, VERIF, COMPTES, REGLAGES_JEU, REGLAGES_AVANCES, PAGES };
+enum { INSTANCES, VERSIONS, CHARGEURS, MODS, PRESENTS, PACKS, OPTIONS, FICHE, PARAMETRES, VERIF, COMPTES, REGLAGES_JEU, REGLAGES_AVANCES, CONSEILS, PAGES };
 
 #define FOND 0xFF1C1814u        /* couleurs : A B V R */
 #define PANNEAU 0xFF2B2520u
@@ -53,6 +53,7 @@ enum { INSTANCES, VERSIONS, CHARGEURS, MODS, PRESENTS, PACKS, OPTIONS, FICHE, PA
 
 static int tex, page = INSTANCES, choix[PAGES], haut[PAGES], nb[PAGES], debutMods;
 static char recherche[48], saisie[48]; static int clavier, tx, ty;      /* clavier à l'écran : ouvert, touche choisie */
+static char eteints[200];               /* leurs noms, pour le dialogue 9 */
 static int confirmer, confChoix;        /* dialogue de suppression : ouvert, 0 = Annuler */
 static int retourMods = INSTANCES, retourPresents = MODS;
 static Ligne listes[PAGES][MAXI];
@@ -124,7 +125,7 @@ static void vider(void) {
     GfxState s;
     if(nv == 0) return;
     gfxDefaults(&s);
-    s.tex[0] = courante ? courante : tex; s.linear[0] = 1; s.clamp[0][0] = s.clamp[0][1] = 1; s.blend = 1; s.src = 4; s.dst = 5; s.srca = 4; s.dsta = 5;
+    s.tex[0] = courante ? courante : tex; s.linear[0] = s.reduit[0] = 1; s.clamp[0][0] = s.clamp[0][1] = 1; s.blend = 1; s.src = 4; s.dst = 5; s.srca = 4; s.dsta = 5;
     gfxDraw(&s, GFX_QUADS, vx, nv, plan);
     nv = 0;
 }
@@ -388,7 +389,7 @@ static void relief(float cx, float y0, float a, int n, unsigned graine, const Th
 }
 
 /* ---- travail en arrière-plan ---- */
-enum { RIEN, LIRE, CREER, JOUER, INSTALLER, PACK, SUPPRIMER, VOIR, METTRE_A_JOUR, REPARER };
+enum { RIEN, LIRE, CREER, JOUER, INSTALLER, PACK, SUPPRIMER, VOIR, METTRE_A_JOUR, REPARER, CONSEILLER, AJOUTER };
 /* Les catégories de la section : champ 0 le nom de Modrinth, 1 le nôtre. */
 static int nbCategories(void) {
     return page == PACKS ? NB_CAT_PACKS : sorte == CONTENU_SHADERS ? (int)(sizeof(categoriesShaders) / sizeof(*categoriesShaders))
@@ -401,6 +402,8 @@ static const char *categorieDe(int s, int i, int champ) {
 static volatile int tache, finie, resultat;     /* le fil d'affichage ne touche pas à neuve[] tant que finie vaut 0 */
 static int tachePage;
 static Ligne neuve[MAXI];
+static Ligne conseilles[8];                     /* mods conseillés ; installe : coché */
+static int nconseilles, conseilsPuisJouer;
 static char lancement[600], projet[128], projetNom[128], ideeUid[64], ideeVersion[128], tacheErreur[400];
 
 static int chargeurs(Ligne *l) {            /* un choix par chargeur disponible, avec sa meilleure version */
@@ -455,6 +458,13 @@ static void *travail(void *a) {
             nproblemesNeufs = modsVerifier(instance, problemesNeufs, PROBLEMES, &horsLigneNeuf);
             snprintf(avance.erreur, sizeof(avance.erreur), "%s", n < 0 ? e : ""); break; }
 
+        case CONSEILLER: n = modsConseilles(instance, neuve, 8); break;
+        case AJOUTER: {                     /* un mod refusé n'empêche pas de jouer */
+            int i;
+            for(i = 0; i < nconseilles && !avance.arret; i++) if(conseilles[i].installe && contenuInstaller(instance, CONTENU_MODS, conseilles[i].projet) != 0) printf("launcher: %s refusé : %s\n", conseilles[i].nom, avance.erreur);
+            contenuIdentifier(instance, CONTENU_MODS); avance.erreur[0] = 0;
+            if(!avance.arret) n = instancePreparer(instance, "Joueur", lancement, sizeof(lancement)); else n = -1;
+            break; }
         case PACK: n = packInstaller(projet, projetNom, instance, sizeof(instance)); break;
         case SUPPRIMER: n = instanceSupprimer(instance); break;
     }
@@ -467,7 +477,7 @@ static void demander(int quoi, int p) {
     pthread_attr_t at;
     if(tache != RIEN) return;
     avance.arret = 0; avance.total = avance.faits = 0; avance.octets = avance.attendus = 0;
-    snprintf(avance.etape, sizeof(avance.etape), "%s", quoi == JOUER ? _T("Préparation") : quoi == INSTALLER || quoi == PACK ? _T("Installation") : quoi == SUPPRIMER ? _T("Suppression")
+    snprintf(avance.etape, sizeof(avance.etape), "%s", quoi == JOUER ? _T("Préparation") : quoi == INSTALLER || quoi == PACK || quoi == AJOUTER ? _T("Installation") : quoi == CONSEILLER ? _T("Mods conseillés") : quoi == SUPPRIMER ? _T("Suppression")
              : quoi == METTRE_A_JOUR ? _T("Mises à jour") : quoi == REPARER ? _T("Réparation") : p == VERIF ? _T("Vérification des mods") : _T("Chargement"));
 
     tachePage = p; finie = 0; tache = quoi;
@@ -549,6 +559,16 @@ static void ouvrirReglages(int p);          /* ecran_reglages.c */
 static int pluginsPrets(void);
 static int pourProfil, majuscules;          /* le clavier écrit le nom d'un profil hors ligne */
 static int partageAllume;
+/* Les mods conseillés : jouer avec, jouer sans, puis un mod par ligne, à cocher. */
+static void ouvrirConseils(void) {
+    int i;
+    nb[CONSEILS] = 0;
+    entree(CONSEILS, "avec", _T("Installer et jouer"), _T("Installe les mods cochés, puis lance le jeu."));
+    entree(CONSEILS, "sans", _T("Jouer sans"), _T("Lance le jeu tel quel. Cette page reste dans les options de l'instance."));
+    for(i = 0; i < nconseilles; i++) { entree(CONSEILS, conseilles[i].projet, conseilles[i].nom, _T(conseilles[i].detail)); listes[CONSEILS][i + 2].installe = conseilles[i].installe; }
+    if(choix[CONSEILS] >= nb[CONSEILS]) choix[CONSEILS] = 0;
+    choixAvant = choix[CONSEILS];
+}
 static void ouvrir(int p) {
     arriver(p);
     if(p == INSTANCES) {
@@ -564,6 +584,7 @@ static void ouvrir(int p) {
             entree(p, "mods", _T("Ajouter des mods"), _T("Chercher sur Modrinth les mods faits pour cette version et ce chargeur."));
             entree(p, "presents", _T("Mods installés"), _T("Voir les mods de cette instance, les éteindre ou les rallumer."));
             entree(p, "shaders", _T("Shaders et packs de ressources"), _T("Chercher, installer et activer des shaders et des packs de ressources."));
+            entree(p, "conseils", _T("Mods conseillés"), _T("Des mods légers qui aident la PS4 : mémoire, démarrage et images par seconde."));
             entree(p, "verifier", _T("Vérifier les mods"), _T("Dépendances manquantes, doublons et incompatibilités."));
         } else entree(p, "ressources", _T("Packs de ressources"), _T("Chercher, installer et activer des packs de ressources."));
         entree(p, "jeu", _T("Réglages du jeu"), _T("Image, son et confort, sans lancer le jeu."));
@@ -584,7 +605,7 @@ static void ouvrir(int p) {
         entree(p, "maj", _T("Mise à jour"), _T("Les nouvelles versions du launcher."));
         entree(p, "langue", _T("Langue"), _T("La langue du launcher et du jeu, dans toutes les instances."));
         entree(p, "vue", _T("Présentation"), _T("La façon d'afficher vos instances sur l'accueil."));
-        entree(p, "deux", duoDefaut() ? _T("Écran partagé : oui") : _T("Écran partagé : non"), _T("À deux sur la même console, avec Minecraft 1.8.9. Ce choix vaut pour toutes les instances ; chacune peut avoir le sien dans ses options."));
+        entree(p, "deux", duoDefaut() ? _T("Écran partagé : oui") : _T("Écran partagé : non"), _T("À deux sur la même console, avec Minecraft 1.7.10 à 1.21.1. Ce choix vaut pour toutes les instances ; chacune peut avoir le sien dans ses options."));
         entree(p, "partage", _T("Partage de compatibilité"), "");
         partageAllume = partageActif(LANCEUR);
         entreesOutils(p);
@@ -592,6 +613,7 @@ static void ouvrir(int p) {
         choix[p] = choixAvant = mv.etat != MAJ_RIEN;       /* une mise à jour attend : on tombe dessus */
         greffonLire(racineEssai(), &greffon);
     } else if(p == REGLAGES_JEU || p == REGLAGES_AVANCES) ouvrirReglages(p);
+    else if(p == CONSEILS) ouvrirConseils();
     else if(p == COMPTES) {
         char noms[PROFILS_MAX][17];
         Compte c;
@@ -612,7 +634,7 @@ static void ouvrir(int p) {
 }
 /* Page d'où l'on vient. */
 static int precedente(int p) {
-    return p == COMPTES ? PARAMETRES : p == REGLAGES_JEU || p == REGLAGES_AVANCES ? OPTIONS : p == FICHE ? retourFiche : p == PRESENTS ? retourPresents : p == CHARGEURS ? VERSIONS : p == MODS || p == VERIF || (p == PACKS && dansContenu) ? retourMods : INSTANCES;
+    return p == COMPTES ? PARAMETRES : p == REGLAGES_JEU || p == REGLAGES_AVANCES || p == CONSEILS ? OPTIONS : p == FICHE ? retourFiche : p == PRESENTS ? retourPresents : p == CHARGEURS ? VERSIONS : p == MODS || p == VERIF || (p == PACKS && dansContenu) ? retourMods : INSTANCES;
 }
 /* La section voisine : de -1 à 1, en sautant celles que l'instance n'a pas. La vue (catalogue ou installés) reste. */
 static void allerSection(int s) {
@@ -794,6 +816,8 @@ static int recolter(void) {
         ouvrir(INSTANCES);
         for(i = 0; i < nb[INSTANCES]; i++) if(strcmp(listes[INSTANCES][i].id, instance) == 0) choix[INSTANCES] = choixAvant = i;
         snprintf(message, sizeof(message), "%s", t == PACK ? _T("Modpack installé : prêt à jouer") : _T("Instance créée"));
+        { int m = t == PACK ? packManquants(instance, NULL, 0) : 0;
+          if(m > 0) { snprintf(message, sizeof(message), _T("Modpack installé, mais des fichiers absents de Modrinth manquent : %d (voir fichiers_manquants.txt)"), m); messageRouge = 1; } }
     } else if(t == INSTALLER) {
         snprintf(message, sizeof(message), "%s", mfSorte == CONTENU_MODS ? _T("Mod installé, avec ce qu'il demande") : _T("Installé : à choisir ensuite dans les options du jeu"));
         if(page == FICHE) {
@@ -806,7 +830,14 @@ static int recolter(void) {
             }
         }
     }
-    return t == JOUER;
+    if(t == CONSEILLER) {
+        if(resultat > 0) { memcpy(conseilles, neuve, sizeof(conseilles)); nconseilles = resultat; choix[CONSEILS] = haut[CONSEILS] = 0; message[0] = 0; ouvrir(CONSEILS); return 0; }
+        if(resultat == 0) conseilsMarquer(instance);        /* tout y est ; sans réponse de Modrinth, on redemandera */
+        if(conseilsPuisJouer) demander(JOUER, page);
+        else { messageRouge = resultat < 0; snprintf(message, sizeof(message), "%s", resultat < 0 ? _T("Échec") : _T("Rien à ajouter : cette instance a déjà l'essentiel.")); }
+        return 0;
+    }
+    return t == JOUER || t == AJOUTER;
 }
 
 /* ---- manette ---- */
@@ -888,6 +919,10 @@ static void jouer(void) {
     message[0] = 0;
     if(compteManque()) { versCompte(); snprintf(message, sizeof(message), "%s", _T("Connectez une fois un compte Microsoft qui possède Minecraft Java pour jouer.")); messageRouge = 1; return; }
     if(!pluginsPrets()) return;
+    /* des mods ne serviront pas : le joueur le sait avant de jouer */
+    if(contenuPermis(instance, CONTENU_MODS) && modsEteints(instance, eteints, sizeof(eteints)) && !eteintsVus(instance, eteints)) { confirmer = 9; confChoix = 1; pageDepuis = maintenant; return; }
+    /* au premier lancement d'une instance à mods : ce qui l'aiderait sur PS4 */
+    if(contenuPermis(instance, CONTENU_MODS) && !conseilsVus(instance)) { conseilsPuisJouer = 1; demander(CONSEILLER, page); return; }
     demander(JOUER, page);
 }
 /* L'actif porte la coche : le compte, ou un profil. */
@@ -935,6 +970,7 @@ static void chargerLettres(void) {
 static void symbole(float x, float y, int niveau);
 #include "ecran_partage.c"
 #include "ecran_reglages.c"
+#include "attente.c"
 static void agirLangue(int b) {
     int c = curseurLangue;
     if(b & GAUCHE) c = (c + L_NB) % (L_NB + 1);
@@ -1035,6 +1071,7 @@ static void agir(int b) {
             if(quoi == 3) redemarrer();
             else if(quoi == 7) { compteOublier(); versCompte(); }
             else if(quoi == 8) { if(profilRetirer(retirerFichier) == 0) { ouvrir(COMPTES); snprintf(message, sizeof(message), "%s", _T("Profil retiré")); messageRouge = 0; } else { snprintf(message, sizeof(message), "%s", _T("Impossible d'écrire : vérifiez la place libre de la console.")); messageRouge = 1; } }
+            else if(quoi == 9) { eteintsMarquer(instance, eteints); jouer(); }
             else if(quoi == 5) { int i; ouvrir(PARAMETRES); for(i = 0; i < nb[PARAMETRES]; i++) if(!strcmp(listes[PARAMETRES][i].id, "rapport")) choix[PARAMETRES] = choixAvant = i; outilLancer(O_COMPOSER); }
             else if(quoi == 6) outilLancer(O_ENVOYER);
             else if(quoi == 1) demander(SUPPRIMER, page);
@@ -1150,6 +1187,11 @@ static void agir(int b) {
         case CHARGEURS:
             snprintf(ideeUid, sizeof(ideeUid), "%s", l->extra == 1 ? "net.minecraftforge" : l->extra == 2 ? "net.neoforged" : l->extra == 3 ? "net.fabricmc.fabric-loader" : l->extra == 4 ? "org.quiltmc.quilt-loader" : ""); snprintf(ideeVersion, sizeof(ideeVersion), "%s", l->id);
             demander(CREER, page); break;
+        case CONSEILS:
+            message[0] = 0;
+            if(choix[CONSEILS] > 1) { conseilles[choix[CONSEILS] - 2].installe ^= 1; l->installe ^= 1; }
+            else { conseilsMarquer(instance); demander(choix[CONSEILS] ? JOUER : AJOUTER, page); }
+            break;
         case MODS: case PACKS: voirFiche(l); break;
         case PRESENTS: if(basculer(l->id) != 0) { erreurEcran(); break; }
             message[0] = 0; relirePresents(); break;
@@ -1161,6 +1203,7 @@ static void agir(int b) {
             else if(strcmp(l->id, "presents") == 0) contenu(OPTIONS, CONTENU_MODS, 1);
             else if(strcmp(l->id, "shaders") == 0) contenu(OPTIONS, CONTENU_SHADERS, 0);
             else if(strcmp(l->id, "ressources") == 0) contenu(OPTIONS, CONTENU_RESSOURCES, 0);
+            else if(strcmp(l->id, "conseils") == 0) { conseilsPuisJouer = 0; message[0] = 0; demander(CONSEILLER, page); }
             else if(strcmp(l->id, "verifier") == 0) contenu(OPTIONS, SEC_VERIF, 0);
             else if(strcmp(l->id, "jeu") == 0 || strcmp(l->id, "avances") == 0) { int q = l->id[0] == 'j' ? REGLAGES_JEU : REGLAGES_AVANCES; choix[q] = haut[q] = 0; ouvrir(q); }
 
@@ -1171,13 +1214,14 @@ static void agir(int b) {
 static int majBloquee(void) { return majVerrou == 1 && maintenant - majRecuDepuis > MAJ_FIGEE; }
 const char *ecranOu(void) {
     static char t[500];
-    static const char *const p[] = { "instances", "versions", "chargeurs", "mods", "presents", "modpacks", "options", "fiche", "parametres", "verification", "comptes", "reglages du jeu", "reglages avances" };
+    static const char *const p[] = { "instances", "versions", "chargeurs", "mods", "presents", "modpacks", "options", "fiche", "parametres", "verification", "comptes", "reglages du jeu", "reglages avances", "conseils" };
 
     if(majVerrou) { snprintf(t, sizeof(t), "maj %s verrouillée, état %d, sortie %d", mv.version, mv.etat, majBloquee()); return t; }
     if(partageOuvert) { snprintf(t, sizeof(t), "partage, avis %d, réglages %d, qr %d", partageAvisChoisi, partageReglages, coteQr); return t; }
     if(clavier) { snprintf(t, sizeof(t), "clavier « %s », touche « %c »", saisie, touches[ty][tx]); return t; }
     if(confirmer == 5 || confirmer == 6) { snprintf(t, sizeof(t), "%s, choix « %s »", confirmer == 5 ? "arrêt brutal, voir le rapport ?" : "rapport, publier ?", confChoix ? "oui" : "non"); return t; }
     if(page == PARAMETRES && !confirmer && tache == RIEN && estOutil(listes[page][choix[page]].id)) { snprintf(t, sizeof(t), "parametres, %s, tache %d, message « %s »", listes[page][choix[page]].id, outil, message); return t; }
+    if(confirmer == 9) { snprintf(t, sizeof(t), "mods éteints « %s », choix « %s »", eteints, confChoix ? "Jouer" : "Annuler"); return t; }
     if(confirmer == 7 || confirmer == 8) { snprintf(t, sizeof(t), "comptes, %s, choix « %s »", confirmer == 7 ? "se déconnecter ?" : "retirer le profil ?", confChoix ? "oui" : "non"); return t; }
     if(confirmer == 3) { snprintf(t, sizeof(t), "maj, redémarrer ?, choix « %s »", confChoix ? "Redémarrer" : "Plus tard"); return t; }
     if(confirmer == 2) { snprintf(t, sizeof(t), "fiche, retirer « %s » ?, choix « %s »", mf.titre, confChoix ? "Retirer" : "Annuler"); return t; }
@@ -1329,8 +1373,11 @@ static void carteGrille(const Ligne *l, float x, float y, int ici, float f) {
         rect(x + w - wn, y + 54, wn, 30, 0xD0100D0Bu); texte(x + w - wn + 8, y + 56, 24, CLAIR, 0, nom);
         rect(x, y + 84, w, h - 84, ici ? CLAIR : PANNEAU);
         coupe(x + 12, y + 92, 28, fort, w - 24, l->nom);
-        symbole(x + 12, y + 134, k.niveau);
-        coupe(x + 46, y + 134, 24, faible, w - 52, compatMot(k.niveau, k.emu, CARTE_L - 52));
+        if(l->installe) texte(x + 12, y + 134, 24, ROUGE, w - 24, _T("Installation à terminer"));
+        else {
+            symbole(x + 12, y + 134, k.niveau);
+            coupe(x + 46, y + 134, 24, faible, w - 52, compatMot(k.niveau, k.emu, CARTE_L - 52));
+        }
     } else {
         degrade(x, y, w, h, 0xFF453D34u, 0xFF231F1Au);
         contour(x + 8, y + 8, w - 16, h - 16, 2, 0x60FFFFFFu);
@@ -1401,7 +1448,11 @@ static void accueil(const char *adresse) {
     if(!SPECIALE(l)) {
         decouper(l, mc, ch);
         snprintf(s, sizeof(s), "Minecraft %s  ·  %s", mc, *ch ? ch : "Vanilla");
-        {   /* la version, puis le symbole et la compatibilité écrite en entier */
+        if(l->installe) {
+            char t[240];
+            snprintf(t, sizeof(t), "%s  ·  %s", s, _T("Installation à terminer"));
+            centre(cx, 481, 28, ROUGE, 1152, t);
+        } else {   /* la version, puis le symbole et la compatibilité écrite en entier */
             Niveau k = niveauDe(mc, ch);
             const char *m = compatMot(k.niveau, k.emu, 700);
             float wm = largeur(28, m);
@@ -1489,6 +1540,7 @@ static void compatLigne(float x, float y, float w, const char *mc, const char *c
         const char *m = v == 0 ? _T("Pas testée, peut marcher") : nom ? _T(compatNom(v)) : compatMot(v, 0, w - 200);
         if(v > 1 && k.ips) snprintf(s, sizeof(s), _T("%s, %d images/s"), m, k.ips); else snprintf(s, sizeof(s), "%s", m);
         if(k.emu) strncat(s, " · " COMPAT_SHADPS4, sizeof(s) - strlen(s) - 1);
+        else if(k.robot && k.niveau) { strncat(s, " · ", sizeof(s) - strlen(s) - 1); strncat(s, _T(COMPAT_AUTO), sizeof(s) - strlen(s) - 1); }
     }
     texte(x + (nom ? 176 : 40), y, 24, v ? CLAIR : GRIS, w - (nom ? 176 : 40), s);
 }
@@ -1526,6 +1578,7 @@ static void liste(void) {
         else if(page == CHARGEURS && l->extra) { droite(64 + w - 16, y + 19, 24, faible, l->id); d = largeur(24, l->id) + 16; }
         if((page == REGLAGES_JEU || page == REGLAGES_AVANCES) && l->auteur[0]) { float v = largeur(26, l->auteur); if(v > 200) v = 200; texte(64 + w - 16 - v, y + 18, 26, faible, 200, l->auteur); d = v + 8; }
         if(page == COMPTES && profilCoche(l->id)) { coche(64 + w - 38, y + 32, sous ? FOND : VERT); d = 48; }
+        if(page == CONSEILS && l->installe) { coche(64 + w - 38, y + 32, sous ? FOND : VERT); d = 48; }
         texte(88, y + 16, 30, fort, w - 40 - d, l->nom);
     }
     if(n > VUES) {
@@ -1649,13 +1702,17 @@ static void panneauDetail(void) {
     char s[256], mc[32], ch[64];
     rect(x, LISTE_Y, w, 472, 0xC0231F1Au);
     if(nb[page] == 0) { centre(x + w / 2, 320, 30, GRIS, 560, _T("Rien à afficher ici.")); return; }
-    if(page == PARAMETRES) { if(strcmp(l->id, "maj") == 0) panneauMaj(tx0, tw); else if(strcmp(l->id, "langue") == 0) panneauLangue(tx0, tw); else if(strcmp(l->id, "debug") == 0) panneauDebug(tx0, tw); else if(strcmp(l->id, "vue") == 0) panneauVue(tx0, tw); else if(strcmp(l->id, "deux") == 0) panneauDeux(tx0, tw); else if(!strcmp(l->id, "rapport")) panneauRapport(tx0, tw); else if(!strcmp(l->id, "stockage")) panneauStockage(tx0, tw); else if(!strcmp(l->id, "compte")) panneauCompte(tx0, tw); else if(!strcmp(l->id, "partage")) panneauPartage(tx0, tw); else panneauGreffon(tx0, tw); return; }
+    if(page == PARAMETRES) { if(strcmp(l->id, "maj") == 0) panneauMaj(tx0, tw); else if(strcmp(l->id, "langue") == 0) panneauLangue(tx0, tw); else if(strcmp(l->id, "debug") == 0) panneauDebug(tx0, tw); else if(strcmp(l->id, "vue") == 0) panneauVue(tx0, tw); else if(strcmp(l->id, "deux") == 0) panneauDeux(tx0, tw); else if(!strcmp(l->id, "rapport")) panneauRapport(tx0, tw); else if(!strcmp(l->id, "stockage")) panneauStockage(tx0, tw); else if(!strcmp(l->id, "compte")) panneauCompte(tx0, tw); else if(!strcmp(l->id, "github")) panneauGithub(tx0, tw); else if(!strcmp(l->id, "partage")) panneauPartage(tx0, tw); else panneauGreffon(tx0, tw); return; }
     if(page == REGLAGES_JEU || page == REGLAGES_AVANCES) { panneauReglage(l, tx0, tw); return; }
     if(page == COMPTES) {
         y = 118 + paragraphe(tx0, 118, 40, CLAIR, tw, 2, l->nom) + 20;
         rect(tx0, y, tw, 2, RELIEF);
         y += 24 + paragraphe(tx0, y + 24, 28, strcmp(l->id, "-") ? CLAIR : ROUGE, tw, 4, l->detail);
         if(profilCoche(l->id)) paragraphe(tx0, y + 24, 26, VERT, tw, 2, _T("Les parties se jouent sous ce nom."));
+    } else if(page == CONSEILS) {
+        y = 118 + paragraphe(tx0, 118, 40, CLAIR, tw, 2, l->nom) + 20;
+        rect(tx0, y, tw, 2, RELIEF);
+        paragraphe(tx0, y + 24, 28, CLAIR, tw, 5, l->detail);
     } else if(page == OPTIONS) {
         decouper(&fiche, mc, ch);
         banniere(themeDe(ch), hache(fiche.nom), x, LISTE_Y, w, 200);
@@ -1978,6 +2035,7 @@ static void colonneFiche(void) {
         symbole(x, y, k.niveau);
         snprintf(s, sizeof(s), _T("Jeu seul : %s"), _T(k.niveau ? compatNom(k.niveau) : "Pas testée, peut marcher"));
         if(k.emu) strncat(s, " · " COMPAT_SHADPS4, sizeof(s) - strlen(s) - 1);
+        else if(k.robot && k.niveau) { strncat(s, " · ", sizeof(s) - strlen(s) - 1); strncat(s, _T(COMPAT_AUTO), sizeof(s) - strlen(s) - 1); }
         texte(x + 40, y, 24, GRIS, w - 40, s); y += 29;
     }
     y += 8;
@@ -2091,7 +2149,7 @@ static void pageFiche(void) {
 }
 
 static void titre(void) {
-    static const char *const titres[] = { "", "Nouvelle instance", "Nouvelle instance", "Mods de Modrinth", "Mods installés", "Modpacks de Modrinth", "Options de l'instance", "", "Paramètres", "", "Compte Microsoft", "Réglages du jeu", "Réglages avancés" };
+    static const char *const titres[] = { "", "Nouvelle instance", "Nouvelle instance", "Mods de Modrinth", "Mods installés", "Modpacks de Modrinth", "Options de l'instance", "", "Paramètres", "", "Compte Microsoft", "Réglages du jeu", "Réglages avancés", "Mods conseillés" };
     char s[220];
     float x, fin = 1216;
     if(pageContenu()) { entier = 1; x = 64 + texte(64, 30, 48, CLAIR, 620, instanceNom) + 24; entier = 0; }
@@ -2114,7 +2172,7 @@ static void titre(void) {
         ch[strcspn(ch, " ")] = 0;
         snprintf(s, sizeof(s), "Minecraft %s  ·  %s%s%s", mc, *ch ? ch : "Vanilla", page == PRESENTS ? "  ·  " : "", page == PRESENTS ? _T("Installés") : "");
     }
-    else if(page == REGLAGES_JEU || page == REGLAGES_AVANCES) snprintf(s, sizeof(s), "%s", instanceNom);
+    else if(page == REGLAGES_JEU || page == REGLAGES_AVANCES || page == CONSEILS) snprintf(s, sizeof(s), "%s", instanceNom);
     else if(page == PARAMETRES) snprintf(s, sizeof(s), _T("Version %s"), VERSION_LANCEUR);
 
     else s[0] = 0;
@@ -2329,7 +2387,7 @@ static void ecranMaj(void) {
     if(majBloquee()) { centre(640, 510, 28, CLAIR, 1100, _T("Plus rien n'arrive : la connexion est peut-être coupée.")); bouton(640 - (largeur(28, _T("Continuer sans mettre à jour")) + 40) / 2, 580, ROND, _T("Continuer sans mettre à jour")); }
     else { centre(640, 510, 28, CLAIR, 1100, _T("N'éteignez pas la console et ne fermez pas l'application.")); centre(640, 556, 24, 0xFFE8D8C8u, 1100, _T("En cas de coupure, la version actuelle reste en place.")); }
 }
-#define CONF_VERT (confirmer == 3 || confirmer == 5 || confirmer == 6)
+#define CONF_VERT (confirmer == 3 || confirmer == 5 || confirmer == 6 || confirmer == 9)
 static void dialogueSuppression(void) {
     float f = avancee(pageDepuis, DUREE_PAGE);
     char t[200];
@@ -2341,6 +2399,7 @@ static void dialogueSuppression(void) {
     else if(confirmer == 5) snprintf(t, sizeof(t), "%s", _T("Le jeu s'est arrêté brutalement"));
     else if(confirmer == 6) snprintf(t, sizeof(t), "%s", _T("Publier ce rapport ?"));
     else if(confirmer == 7) snprintf(t, sizeof(t), "%s", _T("Se déconnecter ?"));
+    else if(confirmer == 9) snprintf(t, sizeof(t), "%s", _T("Mods éteints sur PS4"));
     else if(confirmer == 2 || confirmer == 4 || confirmer == 8) snprintf(t, sizeof(t), _T("Retirer « %s » ?"), confirmer == 2 ? mf.titre : retirerNom);
 
     else snprintf(t, sizeof(t), _T("Supprimer « %s » ?"), instanceNom);
@@ -2348,6 +2407,7 @@ static void dialogueSuppression(void) {
     if(confirmer == 3) paragraphe(300, 310, 28, CLAIR, 680, 3, _T("Redémarrer maintenant ? Sinon, elle sera mise en place au prochain démarrage."));
     else if(confirmer == 5) paragraphe(300, 310, 28, CLAIR, 680, 3, _T("Un rapport peut aider à comprendre pourquoi. Voulez-vous le voir ?"));
     else if(confirmer == 6) paragraphe(300, 270, 26, CLAIR, 680, 4, _T("Toute personne qui a le lien pourra le lire. Les noms de compte, adresses et mots de passe sont retirés, mais pas les noms des mods et des instances."));
+    else if(confirmer == 9) { float y = 262; y += paragraphe(300, y, 26, CLAIR, 680, 2, eteints) + 8; paragraphe(300, y, 24, GRIS, 680, 3, _T("Ils ne marchent pas encore sur PS4 : le jeu s'ouvre sans eux et sera incomplet.")); }
     else if(confirmer == 7) paragraphe(300, 310, 28, CLAIR, 680, 3, _T("Les profils hors ligne seront effacés de la console. Les mondes restent."));
     else if(confirmer == 8) paragraphe(300, 310, 28, CLAIR, 680, 3, _T("Le profil est retiré ; les mondes restent."));
     else if(confirmer == 2 || confirmer == 4) paragraphe(300, 310, 28, CLAIR, 680, 3, (confirmer == 4 ? sorte : mfSorte) == CONTENU_MODS ? _T("Son fichier sera effacé de l'instance. Les mods qu'il demandait restent en place.") : _T("Son fichier sera effacé de l'instance."));
@@ -2358,7 +2418,7 @@ static void dialogueSuppression(void) {
         int ici = i == confChoix;
         if(ici) { contour(x - 6, y - 6, 342, 76, 4, i ? CONF_VERT ? VERT : ROUGE : CLAIR); rect(x, y, 330, 64, CLAIR); }
         else rect(x, y, 330, 64, PANNEAU);
-        centre(x + 165, y + 15, 32, ici ? FOND : CLAIR, 300, i ? confirmer == 3 ? _T("Redémarrer") : confirmer == 5 ? _T("Voir le rapport") : confirmer == 6 ? _T("Publier") : confirmer == 7 ? _T("Se déconnecter") : confirmer == 2 || confirmer == 4 || confirmer == 8 ? _T("Retirer") :
+        centre(x + 165, y + 15, 32, ici ? FOND : CLAIR, 300, i ? confirmer == 3 ? _T("Redémarrer") : confirmer == 5 ? _T("Voir le rapport") : confirmer == 6 ? _T("Publier") : confirmer == 9 ? _T("Jouer") : confirmer == 7 ? _T("Se déconnecter") : confirmer == 2 || confirmer == 4 || confirmer == 8 ? _T("Retirer") :
  _T("Supprimer") : confirmer == 3 || confirmer == 5 ? _T("Plus tard") : _T("Annuler"));
     }
     voile = 1;
@@ -2389,6 +2449,7 @@ int ecranImage(const char *bas, char *args, int max) {
     float f;
     maintenant = sceKernelGetProcessTime();
     imagesTour(); outilRelever();
+    if(githubPartis && !message[0]) { githubPartis = 0; snprintf(message, sizeof(message), "%s", _T("Votre résultat a été envoyé sur GitHub. Merci pour les autres joueurs !")); messageRouge = 0; }
     if(preparee) { preparee = 0; banderoleLire(); }
     majTour(!majReportee && tache == RIEN && outil == O_RIEN && !clavier && !dialogueLangue, tache == JOUER);
     majVoir(&mv);
@@ -2425,4 +2486,45 @@ int ecranImage(const char *bas, char *args, int max) {
     else bandeau();
     vider();
     return gfxEnd() == 0 ? 0 : -1;
+}
+
+/* ---- pendant que le jeu démarre : l'étape en cours, au lieu d'un écran noir ---- */
+static unsigned long attenteDebut;
+int ecranAttenteOuvrir(void) {
+    int console = 1;
+    if(sceSystemServiceParamGetInt(1, &console) != 0) console = 1;
+    langueInit(LANCEUR, console);       /* venu d'un autre moteur, le launcher ne s'est pas ouvert ici */
+    if((tex = gfxTexCreate(LETTRE_L, LETTRE_TEX_H)) <= 0) return -1;
+    chargerLettres(); attenteZero(); attenteDebut = sceKernelGetProcessTime();
+    return 0;
+}
+void ecranAttenteFermer(void) { gfxTexFree(tex); }
+/* Une image. echec, 1 : Java s'est arrêté avant d'ouvrir le jeu ; 2 : le jeu prend l'écran, cette image y restera figée. Rend 1 si l'on veut revenir au launcher, -1 si l'affichage est perdu. */
+int ecranAttente(int echec) {
+    static const float fond[4] = { 0x14 / 255.f, 0x18 / 255.f, 0x1C / 255.f, 1 };
+    const char *e = attenteEtape();
+    float x;
+    char t[80];
+    GfxState s;
+    int retour = echec == 1 ? appuis() & (CROIX | ROND) : 0, p = attentePourcent(), d;
+    maintenant = sceKernelGetProcessTime(); d = (int)((maintenant - attenteDebut) / 1000000);
+    gfxDefaults(&s); gfxClear(&s, fond, 1, 1, 0); voile = 1; decal = 0;
+    if(echec == 1) {
+        centre(640, 220, 44, CLAIR, 1140, _T("Le jeu s'est arrêté avant de s'ouvrir"));
+        paragraphe(180, 320, 28, 0xFFE8D8C8u, 920, 4, _T("Rien n'est perdu : relancez-le. Si cela recommence, l'Atelier propose un rapport."));
+        action(640 - (actionLargeur(_T("Retour")) - 16) / 2, 516, CROIX, _T("Retour"), 1);
+    } else {
+        centre(640, 168, 48, CLAIR, 1100, _T("Préparation du jeu"));
+        centre(640, 244, 28, 0xFFE8D8C8u, 1100, _T(echec == 2 ? "Ouverture du jeu" : e));
+        rect(290, 330, 700, 14, 0x50FFFFFFu); rect(290, 330, 7.f * p, 14, VERT);
+        x = (float)(maintenant % 1600000) / 1600000 * 760 - 60;       /* un reflet qui passe : l'écran vit même quand l'étape est longue */
+        if(echec == 2) ; else if(x < 0) rect(290, 330, x + 60, 14, 0x60FFFFFFu); else rect(290 + x, 330, x > 640 ? 700 - x : 60, 14, 0x60FFFFFFu);
+        snprintf(t, sizeof(t), "%d %%", p); centre(640, 362, 36, CLAIR, 300, t);
+        if(echec != 2) { snprintf(t, sizeof(t), "%d:%02d", d / 60, d % 60); centre(640, 414, 24, 0xFFB0A8A0u, 300, t); }
+        if(echec == 2) paragraphe(180, 490, 28, CLAIR, 920, 4, _T("Le jeu se charge. Cette image peut rester immobile deux minutes, c'est normal."));
+        else if(strncmp(e, "Forge", 5) == 0) paragraphe(180, 490, 28, CLAIR, 920, 4, _T("Premier lancement : Forge prépare le jeu sur la console. Cela prend plusieurs minutes, une seule fois. Ne fermez pas l'application."));
+        else centre(640, 510, 28, CLAIR, 1100, _T("Le jeu s'ouvrira tout seul."));
+    }
+    vider();
+    return gfxEnd() != 0 ? -1 : retour != 0;
 }

@@ -21,7 +21,7 @@ int httpsDemander(Connexion *c, const char *url, const char *type, const char *c
     }
     return c->code;
 }
-static int fautes; static void voir(const char *nom, int bon) { printf("%s %s (%d demandes, %ld octets)\n", bon ? "ok   " : "FAUTE", nom, demandes, envoyes); fautes += !bon; }
+static int nfautes; static void voir(const char *nom, int bon) { printf("%s %s (%d demandes, %ld octets)\n", bon ? "ok   " : "FAUTE", nom, demandes, envoyes); nfautes += !bon; }
 static int pareil(const char *f) { char *t = lire(f); int r = t && tailleDe(f) == sizeof(donnees) && !memcmp(t, donnees, sizeof(donnees)); free(t); return r; }
 int main(int c, char **a) {
     char f[300], p[320], sha[41]; unsigned char h[20]; Sha1 s; size_t i; Tache t; int rc;
@@ -40,5 +40,5 @@ int main(int c, char **a) {
     NEUF(3); { FILE *o = fopen(p, "wb"); fwrite(donnees, 1, 50000, o); fclose(o); } rc = telecharger(&la, &t); voir("panne du serveur : morceau intact", rc != 0 && tailleDe(p) == 50000 && avance.octets == 0);
     NEUF(0); { FILE *o = fopen(p, "wb"); fwrite(donnees, 1, sizeof(donnees), o); fclose(o); } rc = telecharger(&la, &t); voir("coupé au tout dernier moment", rc == 0 && pareil(f) && demandes == 0);
     t.sha1[0] = 0; NEUF(5); rc = telecharger(&la, &t); voir("sans somme de contrôle : jamais de collage", rc != 0 && tailleDe(p) < 0);
-    printf("%d faute(s)\n", fautes); return fautes != 0;
+    printf("%d faute(s)\n", nfautes); return nfautes != 0;
 }

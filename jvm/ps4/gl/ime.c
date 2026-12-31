@@ -161,10 +161,11 @@ static int compteFini(void) {
 }
 void padRelire(int joueur);
 /* op 1 : ouvre (0 : fait) ; 2 : fini ? ; 3 : referme (essais) */
-JNIEXPORT jint JNICALL Java_org_lwjgl_opengl_Partage_nCompte(JNIEnv *e, jclass c, jint op) {
+int compteChoisir(int op) {
     int r;
     if(op == 3) return c_fermer ? c_fermer() : -1;
     r = op == 1 ? compteOuvrir() : compteFini();
     if(op == 2 && r) padRelire(1);
     return r;
 }
+JNIEXPORT jint JNICALL Java_org_lwjgl_opengl_Partage_nCompte(JNIEnv *e, jclass c, jint op) { return compteChoisir(op); }

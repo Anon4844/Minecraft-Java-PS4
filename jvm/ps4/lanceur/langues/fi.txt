@@ -566,4 +566,53 @@ Mitään ei saavu: yhteys voi olla poikki.
 Jatka päivittämättä
 Älä sammuta konsolia äläkä sulje sovellusta.
 Jos päivitys keskeytyy, nykyinen versio säilyy.
-Kaksi pelaajaa samalla konsolilla, Minecraft 1.8.9. Koskee kaikkia asennuksia; jokaisella voi olla oma valintansa asetuksissaan.
+Kaksi pelaajaa samalla konsolilla, Minecraft 1.7.10–1.21.1. Koskee kaikkia asennuksia; jokaisella voi olla oma valintansa asetuksissaan.
+Asennus jäi kesken: asenna tämä modipaketti uudelleen viimeistelläksesi sen.
+Tiedostoja, joita Modrinthissa ei ole: %d. Peli ei käynnisty ilman niitä: %s (luettelo: fichiers_manquants.txt)
+Modipaketti asennettiin, mutta tiedostoja, joita Modrinthissa ei ole, puuttuu: %d (katso fichiers_manquants.txt)
+Asennus kesken
+Ensimmäinen käynnistys: Forge valmistelee pelin konsolilla. Se kestää useita minuutteja, vain kerran. Älä sulje sovellusta.
+Pelin valmistelu
+Peli avautuu itsestään.
+Peli pysähtyi ennen avautumistaan
+Mitään ei menetetty: käynnistä se uudelleen. Jos näin käy uudelleen, Atelier tarjoaa raportin.
+Java käynnistyy
+Forge: Minecraftin valmistelu
+Forge: Minecraftin mukauttaminen
+Forge: korjausten soveltaminen
+Etsitään modeja
+Ladataan modeja
+Avataan peliä
+Peliä ladataan. Tämä kuva voi pysyä paikallaan kaksi minuuttia, se on normaalia.
+Suositellut modit
+Kevyitä modeja, jotka auttavat PS4:ää: muisti, käynnistys ja kuvia sekunnissa.
+Asenna ja pelaa
+Asentaa valitut modit ja käynnistää sitten pelin.
+Pelaa ilman
+Käynnistää pelin sellaisenaan. Tämä sivu pysyy asennuksen asetuksissa.
+Vähentää lohkojen ja mallien viemää muistia.
+Lyhyempi käynnistys ja vähemmän muistia.
+Keventää maailman laskentaa: olennot, lohkot ja fysiikka.
+Ei piirrä sitä, mikä on piilossa seinän takana.
+Nopeuttaa tekstien, valikoiden ja olentojen näyttämistä.
+Välttää turhat kuvan laskutoimitukset.
+Ei lisättävää: tässä asennuksessa on jo olennainen.
+automaattinen testi
+PS4:llä pois käytöstä olevat modit
+Ne eivät vielä toimi PS4:llä: peli avautuu ilman niitä ja on vajaa.
+Korjaukset modeille
+Tämän instanssin modien korjauksia ei löytynyt: tarkista verkko tai asenna täysi PKG.
+GitHub-tili
+GitHub-tili yhdistetty. Tuloksesi lähetetään itsestään.
+GitHub-tili poistettu konsolilta.
+Yhdistä
+Automaattinen lähetys
+Hiljainen tila
+Tulokset lähetetään näyttämättä mitään. Niiden määrä näkyy tässä.
+Viesti ilmoittaa jokaisen lähetyksen jälkeen.
+Lähetetyt tulokset
+GitHub hylkäsi viimeisen lähetyksen. Poista tili ja yhdistä se uudelleen.
+Tuloksesi ovat julkisia tämän tilin nimellä.
+Yhdistä GitHub-tilisi, niin jokaisen pelin tekninen tulos lähetetään itsestään ilman QR-koodia.
+GitHub hylkää tämän käynnistimen pyynnön.
+Tuloksesi lähetettiin GitHubiin. Kiitos muiden pelaajien puolesta!

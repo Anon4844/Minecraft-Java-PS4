@@ -65,6 +65,10 @@ static const char aide[] =
     "ls [D] | cat F | rm F | rmdir D | mkdir D | mv A B    (guillemets si espace)\n"
     "lancer [TITRE]          demande au systeme de lancer l'application (" TITRE " par defaut)\n"
     "tourne [TITRE]          dit si elle tourne\n"
+    "clore                   demande au systeme de clore notre application, meme sans processus\n"
+    "reprendre               remet en marche les processus suspendus (interface figee)\n"
+    "processus               processus de la console (numero, nom, attente)\n"
+    "tuer                    tue notre application si elle est figee (etat de ses fils)\n"
     "fermer [TITRE]          ferme l'application\n"
     "notifier TEXTE          message a l'ecran\n"
     "journal                 journal du payload\n"
@@ -91,6 +95,10 @@ int commande(Sortie *o, const char *line) {
         ecrire(o, "%s\n", msg);
         return rc;
     }
+    if(strcmp(m[0], "clore") == 0) { rc = sysClore(msg, sizeof(msg)); ecrire(o, "%s\n", msg); return rc; }
+    if(strcmp(m[0], "reprendre") == 0) { rc = sysReprendre(msg, sizeof(msg)); ecrire(o, "%s\n", msg); return rc; }
+    if(strcmp(m[0], "processus") == 0) { sysProcessus(o); return 0; }
+    if(strcmp(m[0], "tuer") == 0) { rc = sysTuer(msg, sizeof(msg)); ecrire(o, "%s\n", msg); return rc; }
     if(strcmp(m[0], "tourne") == 0) {
         rc = sysTourne(n > 1 ? m[1] : TITRE);
         if(rc < 0) ecrire(o, "impossible a savoir\n");

@@ -566,4 +566,53 @@ Es kommt nichts mehr an: Die Verbindung ist vielleicht unterbrochen.
 Ohne Update fortfahren
 Schalte die Konsole nicht aus und schließe die Anwendung nicht.
 Bei einer Unterbrechung bleibt die aktuelle Version erhalten.
-Zu zweit an einer Konsole, mit Minecraft 1.8.9. Gilt für alle Instanzen; jede kann in ihren Optionen eine eigene Einstellung haben.
+Zu zweit an einer Konsole, mit Minecraft 1.7.10 bis 1.21.1. Gilt für alle Instanzen; jede kann in ihren Optionen eine eigene Einstellung haben.
+Installation unvollständig: Installiere dieses Modpack erneut, um sie abzuschließen.
+Nicht auf Modrinth vorhandene Dateien: %d. Ohne sie startet das Spiel nicht: %s (Liste: fichiers_manquants.txt)
+Modpack installiert, aber es fehlen Dateien, die nicht auf Modrinth sind: %d (siehe fichiers_manquants.txt)
+Installation abschließen
+Erster Start: Forge bereitet das Spiel auf der Konsole vor. Das dauert mehrere Minuten, nur einmal. Schließe die Anwendung nicht.
+Spiel wird vorbereitet
+Das Spiel öffnet sich von selbst.
+Das Spiel wurde beendet, bevor es sich öffnete
+Nichts ist verloren: Starte es neu. Wenn es wieder passiert, bietet Atelier einen Bericht an.
+Java wird gestartet
+Forge: Vorbereitung von Minecraft
+Forge: Anpassung von Minecraft
+Forge: Anwendung der Patches
+Mods werden gesucht
+Mods werden geladen
+Spiel wird geöffnet
+Das Spiel wird geladen. Dieses Bild kann zwei Minuten stehen bleiben, das ist normal.
+Empfohlene Mods
+Leichte Mods, die der PS4 helfen: Speicher, Start und Bilder pro Sekunde.
+Installieren und spielen
+Installiert die angekreuzten Mods und startet dann das Spiel.
+Ohne spielen
+Startet das Spiel, wie es ist. Diese Seite bleibt in den Instanzoptionen.
+Verringert den Speicherbedarf von Blöcken und Modellen.
+Kürzerer Start und weniger Speicher.
+Entlastet die Berechnungen der Welt: Kreaturen, Blöcke und Physik.
+Zeichnet nicht, was hinter einer Wand verborgen ist.
+Beschleunigt die Anzeige von Texten, Menüs und Kreaturen.
+Vermeidet unnötige Bildberechnungen.
+Nichts hinzuzufügen: Diese Instanz hat schon das Wichtigste.
+automatischer Test
+Auf der PS4 deaktivierte Mods
+Sie funktionieren auf der PS4 noch nicht: Das Spiel startet ohne sie und ist unvollständig.
+Korrekturen für die Mods
+Korrekturen für die Mods dieser Instanz nicht gefunden: Netzwerk prüfen oder das vollständige PKG installieren.
+GitHub-Konto
+GitHub-Konto verknüpft. Deine Ergebnisse werden von selbst gesendet.
+GitHub-Konto von der Konsole entfernt.
+Verknüpfen
+Automatisches Senden
+Stiller Modus
+Ergebnisse werden ohne Anzeige gesendet. Ihre Anzahl bleibt hier sichtbar.
+Nach jedem Senden erscheint eine Meldung.
+Gesendete Ergebnisse
+GitHub hat die letzte Sendung abgelehnt. Entferne das Konto und verknüpfe es erneut.
+Deine Ergebnisse sind öffentlich, unter dem Namen dieses Kontos.
+Verknüpfe dein GitHub-Konto, damit das technische Ergebnis jeder Sitzung von selbst gesendet wird, ohne QR-Code.
+GitHub lehnt die Anfrage dieses Launchers ab.
+Dein Ergebnis wurde an GitHub gesendet. Danke im Namen der anderen Spieler!

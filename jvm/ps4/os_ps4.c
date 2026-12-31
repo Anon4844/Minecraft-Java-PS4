@@ -1,5 +1,6 @@
 /* Couche système de JamVM pour la PS4, et recherche des fonctions JNI liées
  * statiquement. */
+#include "linux/linux.h"
 #include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -120,6 +121,9 @@ static int compareName(const void *key, const void *entry) {
 }
 
 void *ps4_dlsym(void *handle, const char *name) {
+    if(soEst(handle)) return soSymbole(handle, name);
+    if(linuxDessin && (strcmp(name, "JNI_OnLoad_awt") == 0 || strncmp(name, "Java_java_awt_", 14) == 0 || strncmp(name, "Java_sun_awt_", 13) == 0
+        || strncmp(name, "Java_sun_java2d_", 16) == 0 || strncmp(name, "Java_sun_font_", 14) == 0)) return NULL;       /* la vraie libawt répond */
     const JniEntry *e = bsearch(name, jni_table, jni_table_count,
                                 sizeof(JniEntry), compareName);
     /* LWJGL 2 et 3 ont des classes de même nom : dès que le cœur du 3 est cherché, ses liens passent devant */
@@ -143,11 +147,12 @@ void *ps4_dlopen(const char *name, int mode) {
     if(name == NULL || strstr(name, "/libjava.so") != NULL || strstr(name, "/libzip.so") != NULL
         || strstr(name, "/libjimage.so") != NULL || strstr(name, "/libverify.so") != NULL)
         return (void *)jni_table;
+    if(strstr(name, ".so") != NULL) return soOuvrir(name);       /* celle d'un mod, faite pour Linux */
     return NULL;
 }
 
 int ps4_dlclose(void *handle) { return 0; }
-char *ps4_dlerror(void) { return "bibliotheque non liee dans l'executable"; }
+char *ps4_dlerror(void) { return soErreur()[0] ? (char *)soErreur() : "bibliotheque non liee dans l'executable"; }
 
 #ifndef MOTEUR_HOTSPOT
 char *nativeLibError() { return ps4_dlerror(); }
@@ -167,7 +172,31 @@ char *nativeLibMapName(char *name) {
 /* Dossier courant : la PS4 n'en a pas. C'est celui de l'option -Duser.dir (main.c),
  * ajouté devant les chemins relatifs. */
 char ps4_dossier[512] = "/app0";
+/* La PS4 n'a pas de /proc. Les outils Java qui décrivent la machine (oshi, dont C2ME et d'autres mods se servent) refusent de démarrer sans lui :
+ * on leur donne un petit dossier qui dit vrai sur l'essentiel, écrit avant de lancer Java. */
+#define PROC "/data/mcps4/proc"
+void procPoser(void) {
+    static const char *const noms[] = { "stat", "cpuinfo", "meminfo", "uptime", "loadavg", "version" };
+    char f[64];
+    unsigned i, k;
+    mkdir(PROC, 0777); mkdir(PROC "/sys", 0777);      /* /sys, vide : oshi exige seulement qu'il existe */
+    for(i = 0; i < sizeof(noms) / sizeof(*noms); i++) {
+        FILE *o;
+        snprintf(f, sizeof(f), PROC "/%s", noms[i]);
+        if((o = fopen(f, "w")) == NULL) return;
+        if(i == 0) { fputs("cpu  1 0 1 100 0 0 0 0 0 0\n", o); for(k = 0; k < 6; k++) fprintf(o, "cpu%u 1 0 1 100 0 0 0 0 0 0\n", k); fprintf(o, "ctxt 1\nbtime %ld\nprocesses 1\nprocs_running 1\nprocs_blocked 0\n", (long)time(NULL)); }
+        if(i == 1) for(k = 0; k < 6; k++) fprintf(o, "processor\t: %u\nvendor_id\t: AuthenticAMD\ncpu family\t: 22\nmodel\t\t: 48\nmodel name\t: AMD Jaguar (PlayStation 4)\nstepping\t: 1\ncpu MHz\t\t: 1600.000\n"
+            "physical id\t: 0\nsiblings\t: 6\ncore id\t\t: %u\ncpu cores\t: 6\nflags\t\t: fpu sse sse2 ssse3 sse4_1 sse4_2 avx f16c bmi1 aes lm\n\n", k, k);
+        if(i == 2) fputs("MemTotal:        5242880 kB\nMemFree:         2097152 kB\nMemAvailable:    2097152 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB\nHugepagesize:       2048 kB\n", o);
+        if(i == 3) fputs("60.00 60.00\n", o);
+        if(i == 4) fputs("1.00 1.00 1.00 1/1 1\n", o);
+        if(i == 5) fputs("Linux version 6.0 (PlayStation 4)\n", o);
+        fclose(o);
+    }
+}
 static const char *chemin(const char *p, char *buf) {
+    if(p != NULL && strncmp(p, "/proc", 5) == 0 && (p[5] == '/' || p[5] == '\0') && strlen(p) < PATH_MAX - 32) { sprintf(buf, PROC "%s", p + 5); return buf; }
+    if(p != NULL && strncmp(p, "/sys", 4) == 0 && (p[4] == '/' || p[4] == '\0') && strlen(p) < PATH_MAX - 32) { sprintf(buf, PROC "%s", p); return buf; }
     if(p == NULL || p[0] == '/' || p[0] == '\0' || strlen(p) + strlen(ps4_dossier) + 2 > PATH_MAX) return p;
     while(p[0] == '.' && p[1] == '/') for(p += 2; *p == '/'; p++) ;
     sprintf(buf, "%s%s%s", ps4_dossier, *p != '\0' ? "/" : "", p);
@@ -181,6 +210,29 @@ CHEMIN(rmdir, (const char *p), (p))
 CHEMIN(unlink, (const char *p), (p))
 CHEMIN(chmod, (const char *p, mode_t m), (p, m))
 CHEMIN(truncate, (const char *p, off_t n), (p, n))
+/* Dates et propriétaire d'un fichier : absents de la libc de la console (ENOSYS), alors que Files.copy(…, COPY_ATTRIBUTES) les exige ; les mods
+ * qui posent des réglages par défaut échouaient. Une date refusée par le système n'est pas une raison d'échouer. */
+/* facultatives : un paquet plus ancien ne les a pas, et la mise à jour du launcher y serait refusée au chargement */
+extern __typeof__(pthread_attr_getstacksize) pthread_attr_getstacksize __attribute__((weak));
+__attribute__((weak)) int sceKernelUtimes(const char *p, const struct timeval *tv);
+__attribute__((weak)) int sceKernelFutimes(int fd, const struct timeval *tv);
+int utimensat(int fd, const char *p, const struct timespec ts[2], int options) {
+    struct timeval tv[2];
+    struct timespec t;
+    char b[PATH_MAX];
+    int i;
+    (void)options;
+    clock_gettime(CLOCK_REALTIME, &t);
+    for(i = 0; i < 2; i++) {        /* NULL ou UTIME_NOW : maintenant ; UTIME_OMIT : de même, la PS4 ne sait pas en garder une */
+        const struct timespec *s = ts == NULL || ts[i].tv_nsec >= 1000000000 ? &t : &ts[i];
+        tv[i].tv_sec = s->tv_sec; tv[i].tv_usec = s->tv_nsec / 1000;
+    }
+    if(p != NULL) { if(access(p, F_OK) != 0) return -1; if(sceKernelUtimes) sceKernelUtimes(chemin(p, b), tv); }
+    else if(sceKernelFutimes) sceKernelFutimes(fd, tv);
+    return 0;
+}
+int fchown(int fd, uid_t u, gid_t g) { (void)fd; (void)u; (void)g; return 0; }
+int lchown(const char *p, uid_t u, gid_t g) { (void)p; (void)u; (void)g; return 0; }
 int __real_rename(const char *a, const char *b);
 int __wrap_rename(const char *a, const char *b) {
     char x[PATH_MAX], y[PATH_MAX];
@@ -350,20 +402,28 @@ int sceKernelMapDirectMemory(void **addr, size_t len, int prot, int flags, off_t
 int sceKernelReleaseDirectMemory(off_t off, size_t len);
 size_t sceKernelGetDirectMemorySize(void);
 
-static struct { char *addr; size_t len; off_t off; } blocs[4096];
+static struct { char *addr; size_t len; off_t off; } blocs[16384];
 static int nblocs;
+static size_t blocs_octets;
+size_t memoireNative(int *n) { *n = nblocs; return blocs_octets; }      /* pour l'atelier */
 static pthread_mutex_t blocs_lock = PTHREAD_MUTEX_INITIALIZER;
 
 void *__real_mmap(void *a, size_t l, int p, int f, int fd, off_t o);
 int __real_munmap(void *a, size_t l);
 
+/* Combien de fois, et combien de temps, on prend et rend de gros blocs : trop, et les fils qui dessinent le monde y passent leur temps. */
+static volatile long gros_fois, gros_us;
+void memoireTemps(long *fois, long *us) { *fois = gros_fois; *us = gros_us; }
+uint64_t sceKernelGetProcessTime(void);
+#define GROS_DEBUT() uint64_t gros_t = sceKernelGetProcessTime()
+#define GROS_FIN() (__sync_fetch_and_add(&gros_us, (long)(sceKernelGetProcessTime() - gros_t)), __sync_fetch_and_add(&gros_fois, 1))
 static void *mapDirect(size_t len) {
     void *addr = NULL;
     off_t off = 0;
     pthread_mutex_lock(&blocs_lock);
-    if(nblocs < 4096 && sceKernelAllocateDirectMemory(0, sceKernelGetDirectMemorySize(), len, PAGE_PS4, 0, &off) == 0) {
+    if(nblocs < 16384 && sceKernelAllocateDirectMemory(0, sceKernelGetDirectMemorySize(), len, PAGE_PS4, 0, &off) == 0) {
         if(sceKernelMapDirectMemory(&addr, len, PROT_READ | PROT_WRITE, 0, off, PAGE_PS4) == 0) {
-            blocs[nblocs].addr = addr; blocs[nblocs].len = len; blocs[nblocs++].off = off;
+            blocs[nblocs].addr = addr; blocs[nblocs].len = len; blocs[nblocs++].off = off; blocs_octets += len;
         } else {
             sceKernelReleaseDirectMemory(off, len);
             addr = NULL;
@@ -371,6 +431,28 @@ static void *mapDirect(size_t len) {
     }
     pthread_mutex_unlock(&blocs_lock);
     return addr;
+}
+
+/* L'agrandissement du tas de la libc (musl), à la place du sien : il double tous les deux agrandissements, sans limite. Sur Linux ce n'est que
+ * de l'espace d'adresses ; ici tout est pris aussitôt, et un gros modpack y perdait 1 Go d'un seul coup (Cobblemon NeoForge, Zombie
+ * Invade). Des paliers de 1 puis 4 Mo suffisent. Appelée sous le verrou de malloc. */
+void *__mmap(void *a, size_t l, int p, int f, int fd, off_t o);
+void *__expand_heap(size_t *pn) {
+    static int fois;
+    size_t n = *pn, min = fois < 8 ? 1UL << 20 : 4UL << 20;
+    void *a;
+    if(n > (size_t)PTRDIFF_MAX - PAGE_PS4) { errno = ENOMEM; return NULL; }
+    n = (n + PAGE_PS4 - 1) & -PAGE_PS4;
+    if(n < min) n = min;
+    if((a = __mmap(NULL, n, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0)) == MAP_FAILED) {
+        if(n == min && *pn < min) {         /* presque plus rien : juste ce qu'il faut */
+            n = (*pn + PAGE_PS4 - 1) & -PAGE_PS4;
+            a = __mmap(NULL, n, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+        }
+        if(a == MAP_FAILED) return NULL;
+    }
+    fois++; *pn = n;
+    return a;
 }
 
 int jarPrendre(int fd), jarEst(int fd);
@@ -397,6 +479,7 @@ void *__wrap_mmap(void *a, size_t l, int p, int f, int fd, off_t o) {
 
 int __wrap_munmap(void *a, size_t l) {
     int ret, i;
+    GROS_DEBUT();
     size_t len = (l + PAGE_PS4 - 1) & -PAGE_PS4;
     ENTER();
     pthread_mutex_lock(&blocs_lock);
@@ -405,12 +488,29 @@ int __wrap_munmap(void *a, size_t l) {
     /* libération partielle : la mémoire physique reste prise, sans autre conséquence */
     if(ret == 0 && i < nblocs && blocs[i].len == len) {
         sceKernelReleaseDirectMemory(blocs[i].off, len);
+        blocs_octets -= len;
         blocs[i] = blocs[--nblocs];
+        GROS_FIN();
     }
     pthread_mutex_unlock(&blocs_lock);
     LEAVE();
     return ret;
 }
+/* La réserve de malloc : musl la prend par ses propres noms, donc toujours en mémoire flexible, où tiennent aussi le code compilé et les
+ * piles. Un gros modpack la vidait (« malloc failed », Java s'arrête). Les gros morceaux vont dans la mémoire directe, les autres aussi quand
+ * la flexible est épuisée. Les drapeaux sont ceux du noyau (FreeBSD) : 0x1000 anonyme, 0x10 adresse imposée. */
+void *__real___mmap(void *a, size_t l, int p, int f, int fd, off_t o);
+int __real___munmap(void *a, size_t l);
+void *__wrap___mmap(void *a, size_t l, int p, int f, int fd, off_t o) {
+    size_t len = (l + PAGE_PS4 - 1) & -PAGE_PS4;
+    int libre = a == NULL && p == (PROT_READ | PROT_WRITE) && (f & 0x1000) && !(f & 0x10);
+    void *r = NULL;
+    if(libre && l >= GROS) { GROS_DEBUT(); if((r = mapDirect(len)) != NULL) memset(r, 0, len); GROS_FIN(); if(r != NULL) return r; }
+    r = __real___mmap(a, l, p, f, fd, o);
+    if(r == MAP_FAILED && libre && l < GROS && (r = mapDirect(len)) != NULL) return memset(r, 0, len);
+    return r ? r : MAP_FAILED;
+}
+int __wrap___munmap(void *a, size_t l) { return __wrap_munmap(a, l); }
 /* absent du système de la PS4, qui n'a pas de liens symboliques à la portée d'un jeu */
 int __wrap_stat(const char *p, struct stat *s);
 int __wrap_lstat(const char *p, struct stat *s) { return __wrap_stat(p, s); }
@@ -447,8 +547,110 @@ int __wrap_close(int fd) {
     LEAVE();
     return ret;
 }
-SHORT_CALL(int, pthread_create, (pthread_t *t, const pthread_attr_t *a,
-                                 void *(*f)(void *), void *arg), (t, a, f, arg))
+/* Les piles se prennent dans la mémoire flexible, petite. Quand elle manque (Connector ouvre des dizaines de groupes de fils d'un coup),
+ * le fil part avec une pile réduite plutôt que pas du tout : Java lit la taille réelle de sa pile, il s'y adapte. */
+int sceKernelAvailableFlexibleMemorySize(size_t *out);
+int __real_pthread_create(pthread_t *t, const pthread_attr_t *a, void *(*f)(void *), void *arg);
+/* Registre des fils ouverts : la PS4 n'en accepte qu'une centaine par programme, il faut savoir qui les tient. */
+#define MAX_FILS 256
+static struct { volatile int pris; char nom[32]; pthread_t t; void *fond; } registre[MAX_FILS];
+static __thread int mon_fil;     /* sa place + 1. Pas de pthread_setspecific : il plante sur la vraie console au départ d'un fil (CE-34878-0) */
+struct depart { void *(*f)(void *); void *arg; };
+static void *filPartir(void *v) {
+    struct depart d = *(struct depart *)v;
+    int i;
+    void *r;
+    free(v);
+    for(i = 0; i < MAX_FILS; i++) if(__sync_bool_compare_and_swap(&registre[i].pris, 0, 1)) {
+        snprintf(registre[i].nom, sizeof(registre[i].nom), "@%p", (void *)d.f); registre[i].t = pthread_self(); registre[i].fond = (void *)&d; mon_fil = i + 1; break;
+    }
+    r = d.f(d.arg);
+    soFilFini();
+    if(mon_fil) registre[mon_fil - 1].pris = 0;
+    return r;
+}
+/* Debug seulement (option --wrap de build_ps4.sh) : Mesa crée ses fils directement ; inscrits aussi, pour leur pile native. Inutilisé dans la version publiée. */
+#ifdef NATIF
+int __real_scePthreadCreate(pthread_t *t, const void *a, void *(*f)(void *), void *arg, const char *nom);
+static void *filMesa(void *v) {
+    struct depart d = *(struct depart *)v; int i; void *r;
+    free(v);
+    for(i = 0; i < MAX_FILS; i++) if(__sync_bool_compare_and_swap(&registre[i].pris, 0, 1)) {
+        snprintf(registre[i].nom, sizeof(registre[i].nom), "@%p", (void *)d.f); registre[i].t = pthread_self(); registre[i].fond = (void *)&d; mon_fil = i + 1; break;
+    }
+    r = d.f(d.arg);
+    if(mon_fil) registre[mon_fil - 1].pris = 0;
+    return r;
+}
+int __wrap_scePthreadCreate(pthread_t *t, const void *a, void *(*f)(void *), void *arg, const char *nom) {
+    struct depart *d;
+    int r;
+    if(f == filPartir || (d = malloc(sizeof(*d))) == NULL) return __real_scePthreadCreate(t, a, f, arg, nom);
+    d->f = f; d->arg = arg;
+    if((r = __real_scePthreadCreate(t, a, filMesa, d, nom)) != 0) free(d);
+    return r;
+}
+#endif
+void __real_pthread_set_name_np(pthread_t t, const char *nom);
+void __wrap_pthread_set_name_np(pthread_t t, const char *nom) {
+    int i = mon_fil;
+    if(i && nom && pthread_equal(t, pthread_self())) snprintf(registre[i - 1].nom, sizeof(registre[0].nom), "%s", nom);
+    __real_pthread_set_name_np(t, nom);
+}
+/* Combien de fils ouverts ; dire : une ligne par famille (les numéros de fin sont confondus). */
+int filsOuverts(void (*dire)(const char *ligne)) {
+    char vu[MAX_FILS][32], l[64]; int n[MAX_FILS], i, k, nv = 0, total = 0;
+    for(i = 0; i < MAX_FILS; i++) if(registre[i].pris) {
+        char b[32]; char *p;
+        total++; memcpy(b, registre[i].nom, 32); b[31] = 0;
+        if(b[0] != '@') for(p = b; *p; p++) if(*p >= '0' && *p <= '9') *p = '#';
+        for(k = 0; k < nv && strcmp(vu[k], b) != 0; k++) ;
+        if(k == nv) { strcpy(vu[nv], b); n[nv++] = 0; }
+        n[k]++;
+    }
+    if(dire) for(k = 0; k < nv; k++) { snprintf(l, sizeof(l), "%3d %s", n[k], vu[k]); dire(l); }
+    return total;
+}
+/* Le n-ième fil ouvert, pour la pile native de la version Debug. */
+int filOuvert(int i, const char **nom, pthread_t *t, void **fond) {
+    if(i < 0 || i >= MAX_FILS) return -1;
+    if(!registre[i].pris || !registre[i].fond) return 0;
+    *nom = registre[i].nom; *t = registre[i].t; *fond = registre[i].fond;
+    return 1;
+}
+static void direFil(const char *l) { printf("fils: %s\n", l); }
+int __wrap_pthread_create(pthread_t *t, const pthread_attr_t *a, void *(*f)(void *), void *arg) {
+    static int crees, reduits, attentes; static volatile int vaines;
+    size_t avant = 0, taille, libre = 0;
+    struct depart *d = malloc(sizeof(*d));
+    int ret, n = __sync_add_and_fetch(&crees, 1);
+    if(d == NULL) return EAGAIN;
+    d->f = f; d->arg = arg; f = filPartir; arg = d;
+    ENTER();
+    ret = __real_pthread_create(t, a, f, arg);
+    if(ret == EAGAIN && a != NULL && pthread_attr_getstacksize != NULL && pthread_attr_getstacksize(a, &avant) == 0) {
+        for(taille = avant / 2; ret == EAGAIN && taille >= 256 * 1024; taille /= 2) {
+            pthread_attr_setstacksize((pthread_attr_t *)a, taille);
+            ret = __real_pthread_create(t, a, f, arg);
+        }
+        pthread_attr_setstacksize((pthread_attr_t *)a, avant);
+        /* Le nombre de fils est lui aussi compté (refus au 87e avec Zombie Invade, dont un mod en ouvre et en ferme un à chaque tic) :
+         * un fil bref rend bientôt sa place, on l'attend au plus deux secondes. Après trois attentes vaines de suite, on n'attend plus. */
+        if(ret == EAGAIN && vaines < 3) {
+            int k;
+            for(k = 0; k < 200 && ret == EAGAIN; k++) { sceKernelUsleep(10000); ret = __real_pthread_create(t, a, f, arg); }
+            if(ret == 0) vaines = 0; else __sync_add_and_fetch(&vaines, 1);
+            if(__sync_add_and_fetch(&attentes, 1) <= 5) printf("fils: %d crees, place attendue %d ms, code %d\n", n, k * 10, ret);
+        }
+        if(__sync_add_and_fetch(&reduits, 1) <= 5 || ret != 0) {
+            sceKernelAvailableFlexibleMemorySize(&libre);
+            printf("fils: %d crees, pile de %zu Ko reduite a %zu Ko, reste %zu Ko flexibles, code %d\n", n, avant >> 10, taille * 2 >> 10, libre >> 10, ret);
+        }
+    }
+    LEAVE();
+    if(ret != 0) { static int dit; free(d); if(!__sync_lock_test_and_set(&dit, 1)) printf("fils: %d ouverts, un de plus est refuse\n", filsOuverts(direFil)); }
+    return ret;
+}
 
 /* La libc lit les siens par ses propres appels, qui ignorent les numéros virtuels de fichiers_ps4.c. */
 static __thread int par_fopen;
@@ -517,4 +719,16 @@ int statvfs(const char *path, struct statvfs *s) {
     if(fd < 0) return -1;
     rc = fstatvfs(fd, s); e = errno; __wrap_close(fd); errno = e;
     return rc;
+}
+
+/* realloc de la bibliothèque C de la console : rétrécir un gros bloc (pris par mmap) recopie l'ANCIENNE taille dans le nouveau, et écrase ce qui suit
+ * (mremap n'existe pas ici, et la suite suppose qu'on agrandit). En tête du bloc : sa taille, bit 0 à zéro s'il vient de mmap. */
+void *__real_realloc(void *p, size_t n);
+void *__wrap_realloc(void *p, size_t n) {
+    size_t c, utile; void *q;
+    if(p == NULL || n == 0 || ((c = ((size_t *)p)[-1]) & 1) || n >= (utile = c - 16)) return __real_realloc(p, n);
+    if(n > utile - utile / 4 || (q = malloc(n)) == NULL) return p;
+    memcpy(q, p, n);
+    free(p);
+    return q;
 }

@@ -1,0 +1,6 @@
+# pack	date	niveau (0 cassé, 2 Bronze, 3 Argent, 4 Or)	ms par image	ce qui a été vu
+distant-horizons-iris-shaders	2026-12-30	3	17.0	Tous les mods actifs. Creatif, vol 10 min, paysage lointain dessine et affine, sauvegarde rouverte. 55-59 images/s au calme, 19-32 pendant que le lointain se fabrique. Shaders eteints.
+vanilla-perfected	2026-12-30	3	18	Tous les mods actifs, joue sur la 12.00. Monde rouvert, bloc pose et casse, inventaire, editeur Axiom, enregistrement et relecture Flashback, sauvegarde. 43-59 images/s en jeu. Shaders eteints. Relecture Flashback longue a ouvrir (50 s).
+dwellers-modpack	2026-12-30	3	17.0	Tous les mods actifs, joue sur la 12.00. Creatif et survie, bois casse, inventaire, sauvegarde et sortie trois fois, monde rouvert au meme endroit. 51-60 images/s. Echo et etouffement de Sound Physics mesures par le son HDMI de la 14.00.
+fabulously-optimized	2026-12-30	3	16.7	Tous les mods actifs (43), joue sur la 14.00. Survie : bois, planches, bloc pose, inventaire, options ; sauvegarde et monde rouvert intact. Creatif : vol de plus d une minute, 39-60 images/s. Zero erreur grave.
+remarkably	2026-12-31	3	16.7	Tous les mods actifs, joue sur la 14.00. Survie : blocs casses et ramasses, options, sauvegarde et monde rouvert au meme endroit avec le meme inventaire. Mediane 60 images/s, 18 au plus bas. Fabrication non prouvee.

@@ -566,4 +566,53 @@ Plus rien n'arrive : la connexion est peut-être coupée.
 Continuer sans mettre à jour
 N'éteignez pas la console et ne fermez pas l'application.
 En cas de coupure, la version actuelle reste en place.
-À deux sur la même console, avec Minecraft 1.8.9. Ce choix vaut pour toutes les instances ; chacune peut avoir le sien dans ses options.
+À deux sur la même console, avec Minecraft 1.7.10 à 1.21.1. Ce choix vaut pour toutes les instances ; chacune peut avoir le sien dans ses options.
+Installation inachevée : réinstallez ce modpack pour la terminer.
+Fichiers absents de Modrinth : %d. Le jeu ne démarre pas sans eux : %s (liste : fichiers_manquants.txt)
+Modpack installé, mais des fichiers absents de Modrinth manquent : %d (voir fichiers_manquants.txt)
+Installation à terminer
+Premier lancement : Forge prépare le jeu sur la console. Cela prend plusieurs minutes, une seule fois. Ne fermez pas l'application.
+Préparation du jeu
+Le jeu s'ouvrira tout seul.
+Le jeu s'est arrêté avant de s'ouvrir
+Rien n'est perdu : relancez-le. Si cela recommence, l'Atelier propose un rapport.
+Démarrage de Java
+Forge : préparation de Minecraft
+Forge : adaptation de Minecraft
+Forge : application des correctifs
+Recherche des mods
+Chargement des mods
+Ouverture du jeu
+Le jeu se charge. Cette image peut rester immobile deux minutes, c'est normal.
+Mods conseillés
+Des mods légers qui aident la PS4 : mémoire, démarrage et images par seconde.
+Installer et jouer
+Installe les mods cochés, puis lance le jeu.
+Jouer sans
+Lance le jeu tel quel. Cette page reste dans les options de l'instance.
+Réduit la mémoire prise par les blocs et les modèles.
+Démarrage plus court et moins de mémoire.
+Allège les calculs du monde : créatures, blocs et physique.
+Ne dessine pas ce qui est caché derrière un mur.
+Accélère l'affichage des textes, des menus et des créatures.
+Évite des calculs d'image inutiles.
+Rien à ajouter : cette instance a déjà l'essentiel.
+test automatique
+Mods éteints sur PS4
+Ils ne marchent pas encore sur PS4 : le jeu s'ouvre sans eux et sera incomplet.
+Correctifs pour les mods
+Correctifs introuvables pour les mods de cette instance : vérifiez le réseau, ou installez le PKG complet.
+Compte GitHub
+Compte GitHub relié. Vos résultats partiront tout seuls.
+Compte GitHub retiré de la console.
+Relier
+Envoi automatique
+Mode silencieux
+Les résultats partent sans rien afficher. Leur nombre reste visible ici.
+Un message vous prévient après chaque envoi.
+Résultats envoyés
+GitHub a refusé le dernier envoi. Retirez le compte puis reliez-le de nouveau.
+Vos résultats sont publics, sous le nom de ce compte.
+Reliez votre compte GitHub pour que le résultat technique de chaque partie parte tout seul, sans code QR.
+GitHub refuse la demande de ce launcher.
+Votre résultat a été envoyé sur GitHub. Merci pour les autres joueurs !

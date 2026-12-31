@@ -1,0 +1,64 @@
+# nouvelles commandes : boutons de proche en proche, onglets, inventaire aimanté, menu rapide, F3, triche
+attendre menu
+attendre 12000
+appui bas
+attendre 400
+dire croix
+attendre 1500
+gauche 0 -100 150
+attendre 400
+dire stick
+attendre 1500
+appui croix
+attendre 4000
+appui bas
+attendre 300
+dire creation
+attendre 1500
+appui r1
+attendre 800
+dire onglet
+attendre 1500
+appui l1
+attendre 800
+viser 354 666
+attendre 600
+appui croix
+attendre jeu
+attendre 15000
+dire monde
+appui triangle
+attendre 2500
+gauche 60 -30 300
+attendre 500
+dire inventaire
+attendre 1500
+appui droite
+attendre 500
+dire case
+attendre 1500
+appui rond
+attendre jeu
+attendre 800
+appui droite
+attendre 600
+dire menu
+attendre 1500
+droite 100 0 400
+appui croix
+attendre 2500
+dire f3
+attendre 1500
+appui droite
+attendre 400
+appui r1
+attendre 400
+droite 0 -100 400
+appui croix
+attendre 5000
+dire triche
+attendre 1500
+gauche 0 -100 2000
+dire fin
+attendre 1500
+fin

@@ -566,4 +566,53 @@ Veri gelmiyor: bağlantı kesilmiş olabilir.
 Güncellemeden devam et
 Konsolu kapatmayın ve uygulamadan çıkmayın.
 Kesinti olursa mevcut sürüm yerinde kalır.
-Aynı konsolda iki kişi, Minecraft 1.8.9 ile. Tüm kurulumlar için geçerlidir; her birinin seçeneklerinde kendi ayarı olabilir.
+Aynı konsolda iki kişi, Minecraft 1.7.10 – 1.21.1 sürümleriyle. Tüm kurulumlar için geçerlidir; her birinin seçeneklerinde kendi ayarı olabilir.
+Kurulum tamamlanmadı: tamamlamak için bu mod paketini yeniden kurun.
+Modrinth'te bulunmayan dosyalar: %d. Bunlar olmadan oyun başlamaz: %s (liste: fichiers_manquants.txt)
+Mod paketi yüklendi, ancak Modrinth'te bulunmayan dosyalar eksik: %d (bkz. fichiers_manquants.txt)
+Yükleme tamamlanacak
+İlk açılış: Forge oyunu konsolda hazırlar. Birkaç dakika sürer, yalnızca bir kez. Uygulamayı kapatmayın.
+Oyun hazırlanıyor
+Oyun kendiliğinden açılacak.
+Oyun açılmadan durdu
+Hiçbir şey kaybolmadı: yeniden başlatın. Bu tekrarlanırsa Atelier bir rapor önerir.
+Java başlatılıyor
+Forge: Minecraft hazırlanıyor
+Forge: Minecraft uyarlanıyor
+Forge: düzeltmeler uygulanıyor
+Modlar aranıyor
+Modlar yükleniyor
+Oyun açılıyor
+Oyun yükleniyor. Bu görüntü iki dakika hareketsiz kalabilir, bu normaldir.
+Önerilen modlar
+PS4'e yardımcı olan hafif modlar: bellek, açılış ve saniyedeki kare sayısı.
+Yükle ve oyna
+İşaretli modları yükler, sonra oyunu başlatır.
+Modsuz oyna
+Oyunu olduğu gibi başlatır. Bu sayfa kurulum seçeneklerinde kalır.
+Blokların ve modellerin kapladığı belleği azaltır.
+Daha kısa açılış ve daha az bellek.
+Dünyanın hesaplamalarını hafifletir: yaratıklar, bloklar ve fizik.
+Duvarın arkasında gizli olanı çizmez.
+Yazıların, menülerin ve yaratıkların çizimini hızlandırır.
+Gereksiz görüntü hesaplamalarını önler.
+Eklenecek bir şey yok: bu kurulumda gerekenler zaten var.
+otomatik test
+PS4'te kapatılan modlar
+PS4'te henüz çalışmıyorlar: oyun onlarsız açılır ve eksik olur.
+Modlar için düzeltmeler
+Bu örneğin modları için düzeltmeler bulunamadı: ağı kontrol edin veya tam PKG'yi yükleyin.
+GitHub hesabı
+GitHub hesabı bağlandı. Sonuçlarınız kendiliğinden gönderilecek.
+GitHub hesabı konsoldan kaldırıldı.
+Bağla
+Otomatik gönderim
+Sessiz mod
+Sonuçlar hiçbir şey gösterilmeden gönderilir. Sayıları burada görünür.
+Her gönderimden sonra bir mesaj sizi bilgilendirir.
+Gönderilen sonuçlar
+GitHub son gönderimi reddetti. Hesabı kaldırıp yeniden bağlayın.
+Sonuçlarınız bu hesabın adıyla herkese açıktır.
+GitHub hesabınızı bağlayın; her oyunun teknik sonucu QR kodu olmadan kendiliğinden gönderilsin.
+GitHub bu başlatıcının isteğini reddediyor.
+Sonucunuz GitHub'a gönderildi. Diğer oyuncular adına teşekkürler!

@@ -4,10 +4,20 @@ attendre 30000
 viser 640 354
 attendre 600
 appui croix
-attendre 3000
+# avec Forge, l'écran de création met parfois plus de 3 s à venir : attendre, puis valider une seconde fois si le premier appui est perdu
+attendre 9000
 dire creation
 viser 354 666
 attendre 600
+appui croix
+attendre 4000
+viser 354 666
+attendre 300
+appui croix
+# certains modpacks demandent de confirmer les « fonctionnalités expérimentales » : Oui
+attendre 3000
+viser 396 442
+attendre 300
 appui croix
 attendre jeu
 dire monde

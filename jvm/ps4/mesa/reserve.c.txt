@@ -1,0 +1,112 @@
+
+/* Atelier : réserve. Avant de refuser une image, Mesa rend les blocs qu'il gardait de côté et la carte graphique finit son travail en cours.
+ * 96 Mo ne servent jamais aux images, pour que le pilote ait toujours de quoi dessiner. */
+int ps4_images_pleines(uint64_t taille);
+void ps4_attendre(void);
+void ps4_rendre(void) __attribute__((weak));
+void ps4_attendre(void)
+{
+   for (int i = 0; i < 300 && orbis_fence_label != NULL && (int32_t)(*orbis_fence_label - (uint32_t)orbis_submit_seq_no) < 0; i++)
+      usleep(500);
+   orbis_retire_ranges();
+}
+static bool ps4_place(uint64_t taille, struct amdgpu_heap_info *i)
+{
+   ac_drm_query_heap_info(NULL, 0, 0, i);
+   return i->heap_size == 0 || (i->heap_usage + taille + (96ull << 20) <= i->heap_size && taille + (1ull << 20) <= i->max_allocation);
+}
+/* Contenu de la réserve par taille de bloc, et ses trous : dit une fois, au premier refus. */
+static void ps4_decrire(void)
+{
+   static const uint64_t borne[] = { 128 << 10, 1 << 20, 4 << 20, 16 << 20, 64 << 20, ~0ull };
+   uint64_t b[6] = { 0 }, t[6] = { 0 }, attente = 0, bas = orbis_va_base;
+   unsigned nb[6] = { 0 }, nt[6] = { 0 }, k;
+   simple_mtx_lock(&orbis_va_lock);
+   for (const struct amdgpu_va *v = orbis_va_list;; v = v->next) {
+      const uint64_t trou = (v ? v->base : orbis_va_end) > bas ? (v ? v->base : orbis_va_end) - bas : 0;
+      if (trou) {
+         for (k = 0; trou > borne[k]; k++);
+         t[k] += trou; nt[k]++;
+      }
+      if (!v)
+         break;
+      for (k = 0; v->size > borne[k]; k++);
+      b[k] += v->size; nb[k]++;
+      if (v->retired)
+         attente += v->size;
+      bas = v->base + v->size;
+   }
+   simple_mtx_unlock(&orbis_va_lock);
+   for (k = 0; k < 6; k++)
+      printf("mesa: blocs jusqu'a %u Ko : %u, %u Mo ; trous : %u, %u Mo\n", k == 5 ? 0 : (unsigned)(borne[k] >> 10), nb[k], (unsigned)(b[k] >> 20), nt[k], (unsigned)(t[k] >> 20));
+   printf("mesa: liberes en attente de la carte graphique : %u Mo\n", (unsigned)(attente >> 20));
+}
+/* Recensement des images vivantes par taille et format : dit qui remplit la réserve. */
+struct pipe_resource;
+void ps4_compter_brut(unsigned w, unsigned h, unsigned d, unsigned niveaux, unsigned format, unsigned cible, uint64_t octets, int sens);
+static struct ps4_sorte { uint32_t w, h, d, n, f, c; int nb; uint64_t o; } ps4_sortes[1024];
+static simple_mtx_t ps4_sortes_verrou = SIMPLE_MTX_INITIALIZER;
+void ps4_compter_brut(unsigned w, unsigned h, unsigned d, unsigned niveaux, unsigned format, unsigned cible, uint64_t octets, int sens)
+{
+   unsigned k = (w * 31 + h * 17 + d * 7 + niveaux * 5 + format * 131 + cible) & 1023;
+   simple_mtx_lock(&ps4_sortes_verrou);
+   for (unsigned i = 0; i < 1024; i++, k = (k + 1) & 1023) {
+      struct ps4_sorte *s = &ps4_sortes[k];
+      if (s->w == 0) { s->w = w; s->h = h; s->d = d; s->n = niveaux; s->f = format; s->c = cible; }
+      if (s->w == w && s->h == h && s->d == d && s->n == niveaux && s->f == format && s->c == cible) { s->nb += sens; s->o += sens * (int64_t)octets; break; }
+   }
+   simple_mtx_unlock(&ps4_sortes_verrou);
+}
+static void ps4_recenser(void)
+{
+   uint64_t avant = ~0ull, tout = 0; unsigned nb = 0;
+   simple_mtx_lock(&ps4_sortes_verrou);
+   for (unsigned i = 0; i < 1024; i++) { tout += ps4_sortes[i].o; nb += ps4_sortes[i].nb; }
+   printf("mesa: %u images vivantes, %u Mo\n", nb, (unsigned)(tout >> 20));
+   for (int r = 0; r < 14; r++) {
+      const struct ps4_sorte *m = NULL;
+      for (unsigned i = 0; i < 1024; i++) if (ps4_sortes[i].o < avant && (!m || ps4_sortes[i].o > m->o)) m = &ps4_sortes[i];
+      if (!m || m->o < (4 << 20)) break;
+      printf("mesa:   %4u Mo : %d de %ux%ux%u, %u niveaux, format %u, cible %u\n", (unsigned)(m->o >> 20), m->nb, m->w, m->h, m->d, m->n, m->f, m->c);
+      avant = m->o;
+   }
+   simple_mtx_unlock(&ps4_sortes_verrou);
+}
+int ps4_images_mo(int *sur);
+int ps4_images_mo(int *sur)
+{
+   struct amdgpu_heap_info i;
+   ac_drm_query_heap_info(NULL, 0, 0, &i);
+   *sur = (int)(i.heap_size >> 20);
+   return (int)(i.heap_usage >> 20);
+}
+int ps4_images_pleines(uint64_t taille)
+{
+   struct amdgpu_heap_info a, i;
+   static unsigned dits, rendus;
+   if (ps4_place(taille, &a)) {
+      static unsigned palier;      /* une ligne tous les 64 Mo : sert à choisir la taille de la réserve */
+      if (a.heap_usage >> 26 > palier) {
+         palier = a.heap_usage >> 26;
+         printf("mesa: %u Mo d'images sur %u\n", (unsigned)(a.heap_usage >> 20), (unsigned)(a.heap_size >> 20));
+         if (palier >= 9)
+            ps4_recenser();
+      }
+      return 0;
+   }
+   if (ps4_rendre)
+      ps4_rendre();
+   ps4_attendre();
+   if (ps4_place(taille, &i)) {
+      if (rendus++ < 5)
+         printf("mesa: reserve videe, %u puis %u Mo pris sur %u\n", (unsigned)(a.heap_usage >> 20), (unsigned)(i.heap_usage >> 20), (unsigned)(i.heap_size >> 20));
+      return 0;
+   }
+   if (dits == 0) {
+      ps4_decrire();
+      ps4_recenser();
+   }
+   if (dits++ < 5)
+      printf("mesa: image de %u Ko refusee, %u Mo pris sur %u, plus grand trou %u Mo\n", (unsigned)(taille >> 10), (unsigned)(i.heap_usage >> 20), (unsigned)(i.heap_size >> 20), (unsigned)(i.max_allocation >> 20));
+   return 1;
+}

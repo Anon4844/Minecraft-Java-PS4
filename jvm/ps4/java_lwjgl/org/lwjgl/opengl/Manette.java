@@ -29,6 +29,9 @@ final class Manette {
     /** Clavier de la PS4 (ime.c). nIme : 0 s'il s'ouvre. nImeLire : null tant qu'il est ouvert, « + » et le texte, ou « - ». */
     private static native int nIme(int joueur, String texte, int max, int options, String essai);
     private static native String nImeLire(int joueur);
+    /** Menu rapide (roue.c). op : 0 fermer, 1 ouvrir, 2 lire ; choix[0] : « genre/touche/commande » dès qu'il est fait. Renvoie s'il est ouvert. */
+    private static native int nRoue(int joueur, int op, int[] brut, String[] choix);
+    private static native void nRoueLangue(boolean francais);
 
     private int w;
     private final int h;
@@ -48,6 +51,14 @@ final class Manette {
     private final int[] frappes = new int[24];
     private boolean saisie, course;             // clavier à l'écran ouvert ; sprint, tant qu'on avance
     private float arret;
+    private static final long LONG = 400000000L;
+    private final long[] appui = new long[24], tenu = new long[24];    // début de l'appui ; jusqu'à quand un appui bref reste donné au jeu
+    private int comboA, comboB;                 // une touche, ou F3 et une autre
+    private long comboDebut;
+    private String commande;                    // triche choisie dans le menu rapide
+    private boolean roue, marche, bougeait, libre;
+    private int genre, pasMenu;                 // Champs.genreEcran
+    private long genreQuand, pasSuite;
     private long chatDemande;
     private boolean ime, imeChat;               // clavier de la PS4 ouvert ; pour la discussion, qui part aussitôt
     private String imeAvant;                    // texte du champ à son ouverture ; null : on écrit à la suite
@@ -55,7 +66,7 @@ final class Manette {
     private float champX, champY;
     private final ArrayDeque<int[]> attente = new ArrayDeque<int[]>();     // frappes à donner au jeu, quelques-unes par image
     private static final boolean MAISON = "maison".equals(System.getProperty("ps4.clavier"));
-    private final float sensibilite = Integer.getInteger("ps4.manette.sensibilite", 100) / 100f, courbe = reel("ps4.manette.courbe", 3),
+    private final float sensibilite = Integer.getInteger("ps4.manette.sensibilite", 100) / 100f, courbe = reel("ps4.manette.courbe", 2),
         inverser = Integer.getInteger("ps4.manette.inverser", 0) == 1 ? -1 : 1;
     private static float reel(String nom, float defaut) {
         try { return Math.max(1, Float.parseFloat(System.getProperty(nom))); } catch (Exception e) { return defaut; }
@@ -65,6 +76,7 @@ final class Manette {
         this.w = w; this.h = h; x = w / 2; y = h / 2;
         String f = System.getProperty(Partage.joueur == 0 ? "ps4.manette" : "ps4.manette2");
         if (f != null) scenario = new Scenario(f);
+        nRoueLangue(System.getProperty("ps4.langue", "").startsWith("fr"));
     }
 
     void largeur(int l) { if (l != w) { x = x * l / w; w = l; bloques = -1; } }     // l'écran se partage : attendre des boutons relâchés
@@ -83,11 +95,16 @@ final class Manette {
         if (!ok) { brut[0] = 0; brut[1] = brut[2] = brut[3] = brut[4] = 128; }
 
         if (!Partage.cache) bloques &= brut[0];
-        int b = brut[0] & ~bloques, neufs = b & ~avant;
+        int b = brut[0] & ~bloques, neufs = b & ~avant, perdus = avant & ~b;
         avant = b;
         boolean[] e = avantT; avantT = touches; touches = e; Arrays.fill(touches, false);
         e = avantC; avantC = clics; clics = e; Arrays.fill(clics, false);
-        float gx = axe(brut[1]), gy = axe(brut[2]), ry = axe(brut[4]);
+        float ry = axe(brut[4]);
+        if (commande != null && t - comboDebut > 1500000000L) commande = null;
+        if (commande != null && !jeu) {             // la discussion est ouverte, « / » déjà écrit
+            for (int i = 0; i < commande.length(); i++) attente.add(new int[] { commande.charAt(i) == ' ' ? ESPACE : 113, commande.charAt(i) });
+            attente.add(new int[] { 28, 13 }); commande = null; champDemande = 0;
+        }
         if (chatDemande != 0 && !jeu) {
             if (t - chatDemande < 1500000000L) { String d = Champs.sous(w / 2, h - 12, w, h); ecrire(d == null ? "" : d, true, false); }
             chatDemande = 0; champDemande = 0;
@@ -103,11 +120,16 @@ final class Manette {
         if (ime) lireIme();
         donner();
         if (saisie && Partage.cache) clavierOuvrir(false);
-        if (jeu) enJeu(b, neufs, gx, gy, brut[3], brut[4], dt);
+        if (jeu) enJeu(b, neufs, perdus, brut[3], brut[4], dt, t);
         else if (saisie) saisir(brut[0]);
         else if (ime || !attente.isEmpty()) bloques |= brut[0];
         else if ((neufs & PAVE) != 0) { String d = Champs.sous(x, h - 1 - y, w, h); ecrire(d, false, false); }
-        else enMenu(b, neufs, gx, gy, ry, dt, t / 1000000);
+        else enMenu(b, neufs, ry, dt, t / 1000000);
+        if (comboA != 0) {
+            long d = t - comboDebut;
+            if (d >= (comboB != 0 ? 240000000L : 80000000L)) comboA = comboB = 0;
+            else { touches[comboA] = true; if (comboB != 0 && d >= 60000000L && d < 180000000L) touches[comboB] = true; }
+        }
 
         if (loin) aDistance(); else Arrays.fill(tenues, false);
         if (scenario != null && scenario.touche > 0) touches[scenario.touche] = true;
@@ -179,45 +201,89 @@ final class Manette {
         if (!saisie) bloques |= brut[0];                // ce qui est tenu en fermant ne compte pas
     }
 
-    private void enJeu(int b, int neufs, float gx, float gy, int vh, int vv, float dt) {
-        touches[W] = gy < -.3f; touches[S] = gy > .3f; touches[A] = gx < -.3f; touches[D] = gx > .3f;
-        touches[ESPACE] = (b & CROIX) != 0;
-        touches[Q] = (b & ROND) != 0;
-        touches[E] = (b & (TRIANGLE | CARRE)) != 0;
+    /** Huit directions d'après l'angle du stick ; 35 % pour partir, 25 % pour s'arrêter. */
+    private void marcher() {
+        float gx = (brut[1] - 127.5f) / 127.5f, gy = (brut[2] - 127.5f) / 127.5f, n = (float) Math.sqrt(gx * gx + gy * gy);
+        marche = n > (marche ? .25f : .35f);
+        if (!marche) return;
+        gx /= n; gy /= n;
+        touches[W] = gy < -.3827f; touches[S] = gy > .3827f; touches[A] = gx < -.3827f; touches[D] = gx > .3827f;
+    }
+    private void combo(int a, int b, long t) { comboA = a; comboB = b; comboDebut = t; }
+    private static int rang(int k) { return Integer.numberOfTrailingZeros(k); }
+    private boolean longue(int b, int k, long t) { return (b & k) != 0 && t - appui[rang(k)] >= LONG; }
+    /** Mêmes touches que fenetre.c, d'après Controlify. */
+    private void enJeu(int b, int neufs, int perdus, int vh, int vv, float dt, long t) {
+        int d = b;
+        for (int i = 0; i < 24; i++) { if ((neufs >> i & 1) != 0) { appui[i] = t; tenu[i] = t + 70000000L; } if (t < tenu[i]) d |= 1 << i; }
+        marcher();
+        if (roue) {
+            String[] c = new String[1];
+            int[] v = brut.clone(); v[0] = b; if (marche) v[1] = v[2] = 128;
+            roue = nRoue(Partage.joueur, 2, v, c) != 0;
+            if (c[0] != null) {
+                String[] q = c[0].split("/", 3);
+                int genre = Integer.parseInt(q[0]), k = Integer.parseInt(q[1]);
+                if (genre == 3) { commande = q[2]; combo(BARRE, 0, t); }
+                else if (genre == 2) combo(61, k, t);
+                else if (genre == 4) combo(Integer.parseInt(q[2]), k, t);
+                else { combo(k, 0, t); if (k == BARRE || k == T) chatDemande = t; }
+            }
+            touches[MAJ] = accroupi; touches[CTRL] = course; bloques |= roue ? b & ~DROITE : b;
+            return;
+        }
+        if ((neufs & DROITE) != 0) { roue = nRoue(Partage.joueur, 1, brut, null) != 0; return; }
+        touches[ESPACE] = (d & CROIX) != 0; touches[E] = (d & TRIANGLE) != 0; touches[33] = (d & CARRE) != 0;
         touches[ESC] = (b & OPTIONS) != 0;
         if ((neufs & L3) != 0) { course = !course; if (course) accroupi = false; arret = 0; }
-        if (gy < -.3f) arret = 0; else if ((arret += dt) > .5f) course = false;
-        touches[F5] = (b & HAUT) != 0;
-        touches[TAB] = (b & GAUCHE) != 0;
-        touches[T] = (b & PAVE) != 0;
-        touches[BARRE] = (b & DROITE) != 0;         // commandes : la discussion, déjà commencée par « / »
+        if (marche) arret = 0; else if ((arret += dt) > .5f) course = false;
         if ((neufs & R3) != 0) { accroupi = !accroupi; course = false; }
-        touches[MAJ] = accroupi; touches[CTRL] = course && (b & ROND) == 0;   // Ctrl+Q jetterait toute la pile
-        if ((neufs & (PAVE | DROITE)) != 0) chatDemande = System.nanoTime();       // le clavier s'ouvrira avec la discussion
-        clics[0] = (b & R2) != 0; clics[1] = (b & L2) != 0; clics[2] = (b & BAS) != 0;
+        if ((perdus & R3) != 0 && t - appui[rang(R3)] >= LONG) accroupi = false;
+        if ((perdus & PAVE) != 0 && t - appui[rang(PAVE)] < LONG) combo(F5, 0, t);
+        touches[TAB] = longue(b, PAVE, t);
+        if ((neufs & HAUT) != 0) { combo(T, 0, t); chatDemande = t; }
+        touches[Q] = (d & BAS) != 0 && (t < tenu[rang(BAS)] || longue(b, BAS, t) && t - appui[rang(BAS)] < LONG + 70000000L);
+        touches[MAJ] = accroupi; touches[CTRL] = longue(b, BAS, t) || longue(b, GAUCHE, t) || course && (d & (BAS | GAUCHE)) == 0;
+        clics[0] = (d & R2) != 0; clics[1] = (d & L2) != 0;
+        clics[2] = (d & GAUCHE) != 0 && (t < tenu[rang(GAUCHE)] || longue(b, GAUCHE, t) && t - appui[rang(GAUCHE)] < LONG + 70000000L);
         if ((neufs & R1) != 0) evenement(-1, false, 0, 0, -120);
         if ((neufs & L1) != 0) evenement(-1, false, 0, 0, 120);
-        // regard : zone de repos ronde, courbe douce (fin au centre, rapide au bout)
+        // regard : réglages de Controlify, voir fenetre.c
         float a = (vh - 127.5f) / 127.5f, c = (vv - 127.5f) / 127.5f, n = (float) Math.sqrt(a * a + c * c);
-        if (n >= .14f) {
-            float m = Math.min((n - .14f) / .81f, 1);
-            m = (.3f * m + .7f * (float) Math.pow(m, courbe)) * sensibilite / n;
-            resteX += a * m * 1600 * dt; resteY -= c * m * inverser * 1100 * dt;
+        if (n >= .12f) {
+            float m = Math.min((n - .12f) / .85f, 1);
+            m = (float) Math.pow(m, courbe) * sensibilite / n;
+            resteX += a * m * 1333 * dt; resteY -= c * m * inverser * 1200 * dt;
         }
         int mx = (int) resteX, my = (int) resteY;
         resteX -= mx; resteY -= my;
         if (mx != 0 || my != 0) { dx += mx; dy += my; evenement(-1, false, mx, my, 0); }
     }
 
-    private void enMenu(int b, int neufs, float gx, float gy, float ry, float dt, long ms) {
-        float ax = x, ay = y;
-        x += gx * Math.abs(gx) * w * .9f * dt; y -= gy * Math.abs(gy) * w * .9f * dt;
+    /** Le pointeur saute à la cible voisine (sens 0 à 3) ou se pose sur la plus proche (4). */
+    private boolean viser(int sens) {
+        int[] v = sens == 4 ? Champs.aimant(x, h - 1 - y, w, h) : Champs.voisin(x, h - 1 - y, w, h, sens);
+        if (v == null) return false;
+        x = v[0]; y = h - 1 - v[1]; return true;
+    }
+    private void enMenu(int b, int neufs, float ry, float dt, long ms) {
+        float ax = x, ay = y, gx = (brut[1] - 127.5f) / 127.5f, gy = (brut[2] - 127.5f) / 127.5f, n = (float) Math.sqrt(gx * gx + gy * gy);
+        if ((neufs & L3) != 0) libre = !libre;
+        if (((b & (HAUT | BAS | GAUCHE | DROITE)) != 0 || n > .12f) && ms - genreQuand > 500) { genre = Champs.genreEcran(); genreQuand = ms; }
+        if (genre == 1 && !libre && (b & CROIX) == 0) {          // des boutons : le stick va de l'un à l'autre
+            int s = n < (pasMenu != 0 ? .4f : .55f) ? 0 : Math.abs(gy) >= Math.abs(gx) ? (gy < 0 ? 1 : 2) : (gx < 0 ? 3 : 4);
+            if (s != 0 && (s != pasMenu || ms >= pasSuite)) { pasSuite = ms + (s != pasMenu ? 320 : 120); viser(s - 1); }
+            pasMenu = s;
+        } else if (n > .12f) {
+            float m = Math.min((n - .12f) / .85f, 1);
+            m = m * m * w * .8f * dt / n; x += gx * m; y -= gy * m; bougeait = true;
+        } else if (bougeait) { bougeait = false; if (!libre && (b & (CROIX | CARRE)) == 0) viser(4); }
         // croix : d'une case d'inventaire à la fois, répété si on la garde enfoncée
         int croix = b & (HAUT | BAS | GAUCHE | DROITE);
         if ((neufs & croix) != 0) { croixDepuis = ms; croixSuite = ms + 350; }
         if (croix != 0 && ((neufs & croix) != 0 || ms >= croixSuite)) {
             if ((neufs & croix) == 0) croixSuite = ms + 110;
-            if (voisin(croix)) croix = 0;
+            if (viser((croix & HAUT) != 0 ? 0 : (croix & BAS) != 0 ? 1 : (croix & GAUCHE) != 0 ? 2 : 3)) croix = 0;
             int pas = 18 * Math.max(1, Math.min(w / 320, h / 240));
             if ((croix & HAUT) != 0) y += pas;
             if ((croix & BAS) != 0) y -= pas;
@@ -231,59 +297,9 @@ final class Manette {
         if ((neufs & CROIX) != 0) { champDemande = System.nanoTime() + 120000000L; champX = x; champY = h - 1 - y; }
         touches[MAJ] = (b & TRIANGLE) != 0;         // range un objet d'un coup
         touches[ESC] = (b & (ROND | OPTIONS)) != 0;
+        if ((neufs & (L2 | R2)) != 0) evenement(-1, false, 0, 0, (neufs & L2) != 0 ? 600 : -600);      // une page
         int sens = (b & L1) != 0 || ry < -.3f ? 1 : (b & R1) != 0 || ry > .3f ? -1 : 0;
         if (sens != 0 && ms >= moletteSuite) { moletteSuite = ms + 90; evenement(-1, false, 0, 0, 120 * sens); }
-    }
-
-    /* ---- menus : la croix saute au bouton voisin (noms de la 1.8.9 : d'origine, puis avec Forge) ---- */
-    private boolean sansBoutons;
-    private Method mc;
-    private Field vu, liste, large, bx, by, bl, bh, actif, visible;
-    private Class<?> coffre;
-
-    private static Field champ(Class<?> c, String a, String b) throws NoSuchFieldException {
-        Field f;
-        try { f = c.getDeclaredField(b); } catch (NoSuchFieldException e) { f = c.getDeclaredField(a); }
-        f.setAccessible(true); return f;
-    }
-    private static Class<?> classe(String a, String b) throws ClassNotFoundException {
-        ClassLoader l = Thread.currentThread().getContextClassLoader();
-        try { return Class.forName(a, false, l); } catch (ClassNotFoundException e) { return Class.forName(b, false, l); }
-    }
-    /** Déplace le pointeur sur le bouton le plus proche dans cette direction. Faux : pas réguliers. */
-    private boolean voisin(int croix) {
-        if (sansBoutons) return false;
-        try {
-            if (mc == null) {
-                Class<?> jeuC = classe("ave", "net.minecraft.client.Minecraft"), ecran = classe("axu", "net.minecraft.client.gui.GuiScreen"),
-                    bouton = classe("avs", "net.minecraft.client.gui.GuiButton");
-                coffre = classe("ayl", "net.minecraft.client.gui.inventory.GuiContainer");
-                vu = champ(jeuC, "m", "field_71462_r"); liste = champ(ecran, "n", "field_146292_n"); large = champ(ecran, "l", "field_146294_l");
-                bx = champ(bouton, "h", "field_146128_h"); by = champ(bouton, "i", "field_146129_i");
-                bl = champ(bouton, "f", "field_146120_f"); bh = champ(bouton, "g", "field_146121_g");
-                actif = champ(bouton, "l", "field_146124_l"); visible = champ(bouton, "m", "field_146125_m");
-                try { mc = jeuC.getMethod("func_71410_x"); } catch (NoSuchMethodException e) { mc = jeuC.getMethod("A"); }
-            }
-            Object s = vu.get(mc.invoke(null));
-            if (s == null || coffre.isInstance(s)) return false;       // dans un inventaire : de case en case
-            int l = large.getInt(s);
-            if (l <= 0) return false;
-            float k = (float) w / l, px = x / k, py = (h - 1 - y) / k, mieux = Float.MAX_VALUE, nx = 0, ny = 0;
-            for (Object o : (List<?>) liste.get(s)) {
-                if (!visible.getBoolean(o) || !actif.getBoolean(o)) continue;
-                float cx = bx.getInt(o) + bl.getInt(o) / 2f, cy = by.getInt(o) + bh.getInt(o) / 2f, ex = cx - px, ey = cy - py;
-                float avance = (croix & HAUT) != 0 ? -ey : (croix & BAS) != 0 ? ey : (croix & GAUCHE) != 0 ? -ex : ex;
-                float ecart = (croix & (HAUT | BAS)) != 0 ? Math.abs(ex) : Math.abs(ey);
-                if (avance < 4 || ((croix & (GAUCHE | DROITE)) != 0 && ecart > 12)) continue;    // de côté : même rangée
-                if (avance + ecart * 2 < mieux) { mieux = avance + ecart * 2; nx = cx; ny = cy; }
-            }
-            if (mieux == Float.MAX_VALUE) return false;
-            x = nx * k; y = h - 1 - ny * k;
-            return true;
-        } catch (Throwable e) {
-            sansBoutons = true; System.out.println("manette: boutons illisibles : " + e);
-            return false;
-        }
     }
 
     /* ---- vers les files d'événements de LWJGL ---- */
@@ -309,9 +325,10 @@ final class Manette {
         for (int i = 0; i < 3; i++) if (clics[i]) { clics[i] = false; evenement(i, false, 0, 0, 0); }
         if (!g) { x = w / 2; y = h / 2; recentre = true; }
         System.arraycopy(tenues, 0, bloquees, 0, 259);
-        jeu = g; bloques |= brut[0]; avant = 0; accroupi = course = false;
+        jeu = g; bloques |= brut[0]; avant = 0; libre = bougeait = marche = false; genreQuand = 0; pasMenu = 0; comboA = comboB = 0; Arrays.fill(tenu, 0);
+        if (roue) { roue = false; nRoue(Partage.joueur, 0, brut, null); }
         champDemande = 0; attente.clear();
-        if (g) { if (saisie) clavierOuvrir(false); chatDemande = 0; }
+        if (g) { if (saisie) clavierOuvrir(false); chatDemande = 0; commande = null; }
         dx = dy = 0; resteX = resteY = 0;
     }
     /** LWJGL voudrait remettre le pointeur où il était avant la partie : sans intérêt ici. */
@@ -329,6 +346,7 @@ final class Manette {
      * Pour les essais : -Dps4.manette=FICHIER remplace la manette par un scénario.
      *   attendre MS | attendre jeu | attendre menu | viser X Y (pixels, depuis le haut)
      *   clavier CODE (code de touche LWJGL, F3 : 61)
+     *   ecouter FICHIER | ensemble GX GY DX DY BOUTONS MS
      *   appui BOUTON[+BOUTON] [MS] | gauche X Y MS | droite X Y MS (sticks, -100 à 100) | dire MOT | fin (rend la manette)
      */
     private final class Scenario {
@@ -343,6 +361,24 @@ final class Manette {
                 r.close();
             } catch (IOException e) { System.out.println("manette: scenario illisible : " + e); }
         }
+        private List<long[]> partie;
+        private int lu;
+        private void partie(String f) {
+            partie = new ArrayList<long[]>(); lu = 0;
+            long t0 = -1;
+            try {
+                BufferedReader r = new BufferedReader(new FileReader(f));
+                for (String l; (l = r.readLine()) != null; ) {
+                    String[] c = l.split(" ");
+                    if (c.length != 8 || !c[0].equals("M") || t0 < 0 && !c[7].equals("0")) continue;       // d'abord les menus d'avant la partie
+                    long[] e = new long[6];
+                    for (int i = 0; i < 6; i++) e[i] = Long.parseLong(c[i + 1]);
+                    if (t0 < 0) t0 = e[0];
+                    e[0] -= t0; partie.add(e);
+                }
+                r.close();
+            } catch (Exception e) { System.out.println("manette: partie illisible : " + e); }
+        }
         private int code(String s) {
             int c = 0;
             for (String m : s.split("\\+")) {
@@ -350,6 +386,28 @@ final class Manette {
                 catch (Exception e) { System.out.println("manette: bouton inconnu " + m); }
             }
             return c;
+        }
+        private int numero = -1, annonce = -2;
+        private long relu;
+        /** « ecouter FICHIER » : attend un ordre d'un joueur qui regarde l'écran (tests/joueur). Première ligne : N numéro ; puis des pas. */
+        private void ecouter(String f, long ms) {
+            if (annonce != numero) { annonce = numero; System.out.println("manette: attend " + numero + ", " + (jeu ? "jeu" : "menu")); }
+            if (ms - relu < 300) return;
+            relu = ms;
+            List<String[]> ordres = new ArrayList<String[]>();
+            int v = numero;
+            try {
+                BufferedReader r = new BufferedReader(new FileReader(f));
+                try {
+                    String l = r.readLine();
+                    if (l == null || !l.startsWith("N ")) return;
+                    v = Integer.parseInt(l.substring(2).trim());
+                    while ((l = r.readLine()) != null) if (!(l = l.trim()).isEmpty() && l.charAt(0) != '#') ordres.add(l.split("\\s+"));
+                } finally { r.close(); }
+            } catch (IOException e) { return; } catch (NumberFormatException e) { return; }
+            if (v == numero) return;
+            numero = v; ordres.add(new String[] { "ecouter", f });
+            pas.clear(); pas.addAll(ordres); n = 0; debut = -1;
         }
         private int stick(String s) { return Math.max(0, Math.min(255, 128 + Integer.parseInt(s) * 128 / 100)); }
         boolean lire(long ms) {
@@ -362,7 +420,18 @@ final class Manette {
                 boolean fini = true;
                 if (p[0].equals("attendre")) fini = p[1].equals("jeu") ? jeu : p[1].equals("menu") ? !jeu && images > 30 : ecoule >= Long.parseLong(p[1]);
                 else if (p[0].equals("viser")) { x = Integer.parseInt(p[1]); y = h - 1 - Integer.parseInt(p[2]); evenement(-1, false, 0, 0, 0); }
+                else if (p[0].equals("ecouter")) { ecouter(p[1], ms); return true; }
+                else if (p[0].equals("ensemble")) {       // deux sticks et des boutons : ensemble GX GY DX DY BOUTONS|- MS
+                    fini = ecoule >= Long.parseLong(p[6]);
+                    if (!fini) { for (int i = 1; i < 5; i++) brut[i] = stick(p[i]); if (!p[5].equals("-")) brut[0] = code(p[5]); }
+                }
                 else if (p[0].equals("fin")) { scenario = null; return true; }
+                else if (p[0].equals("rejouer")) {       // partie enregistrée par pad_jni.c, à partir de l'entrée dans le monde
+                    if (partie == null) partie(p[1]);
+                    while (lu + 1 < partie.size() && partie.get(lu + 1)[0] <= ecoule) lu++;
+                    fini = lu + 1 >= partie.size();
+                    if (!fini) { brut[0] = (int)partie.get(lu)[1]; for (int i = 1; i < 5; i++) brut[i] = (int)partie.get(lu)[i + 1]; }
+                }
                 else if (p[0].equals("dire")) System.out.println((Partage.joueur == 0 ? "manette: " : "manette 2: ") + p[1] + ", image " + images);
                 else if (p[0].equals("clavier")) { fini = ecoule >= 200; if (ecoule < 100) touche = Integer.parseInt(p[1]); }
                 else if (p[0].equals("appui")) {

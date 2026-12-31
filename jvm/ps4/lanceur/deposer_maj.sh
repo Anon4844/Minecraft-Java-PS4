@@ -13,9 +13,13 @@ done < "$R/maj.txt"
 printf '%s' "$V" > "$W/maj_version.nv"; echo "0 ${#V} maj_version" >> "$W/etat"
 if [ -n "${DOSSIER:-}" ]; then mkdir -p "$DOSSIER/maj"; cp "$W"/*.nv "$DOSSIER/maj/"; cp "$W/etat" "$DOSSIER/maj/"; echo "$DOSSIER : $V déposée"; fi
 for h in "$@"; do F="ftp://$h:2121/data/mcps4/maj/"
-    for f in "$W"/*.nv; do
-        curl -sS --connect-timeout 8 --ftp-create-dirs -T "$f" "$F"
-        t="$(curl -sSI "$F$(basename "$f")" | tr -d '\r' | sed -n 's/^Content-Length: //p')"; [ "$t" = "$(stat -c %s "$f")" ] || { echo "ECHEC : $h, $(basename "$f") incomplet ($t)" >&2; exit 1; }
+    taille() { curl -sSI --connect-timeout 8 "$F$1" 2> /dev/null | tr -d "\r" | sed -n "s/^Content-Length: //p"; }
+    curl -sS --connect-timeout 8 "$F" -Q "-*DELE /data/mcps4/maj/etat" > /dev/null 2>&1 || true        # pas d'ancien état pendant la copie
+    for f in "$W"/*.nv; do n="$(basename "$f")"; s="$(stat -c %s "$f")"
+        # un fichier de même taille laissé par une copie coupée est gardé : le launcher revérifie les tailles, REFAIRE=1 renvoie tout
+        [ -z "${REFAIRE:-}" ] && [ "$(taille "$n")" = "$s" ] && continue
+        for essai in 1 2 3; do curl -sS --connect-timeout 8 --speed-limit 1000 --speed-time 20 --ftp-create-dirs -T "$f" "$F" || true; t="$(taille "$n")"; [ "$t" != "$s" ] || break; sleep 2; done
+        [ "$t" = "$s" ] || { echo "ECHEC : $h, $n incomplet ($t)" >&2; exit 1; }
     done
     curl -sS -T "$W/etat" "$F"; echo "$h : $V déposée, prise au prochain démarrage du launcher"      # en dernier : sans lui, rien n'est pris
 done

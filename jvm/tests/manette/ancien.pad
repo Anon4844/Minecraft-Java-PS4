@@ -1,0 +1,40 @@
+# 1.7 à 1.12 : boutons au stick, création, inventaire, menu rapide, F3
+attendre menu
+attendre 15000
+appui bas
+attendre 300
+gauche 0 -100 150
+attendre 400
+dire stick
+appui croix
+attendre 4500
+viser 877 592
+attendre 600
+appui croix
+attendre 4500
+viser 399 666
+attendre 600
+appui croix
+attendre jeu
+attendre 9000
+appui triangle
+attendre 1500
+appui bas
+attendre 300
+appui bas
+attendre 300
+dire case
+appui rond
+attendre jeu
+attendre 800
+appui droite
+attendre 500
+dire menu
+droite 100 0 400
+appui croix
+attendre 1500
+dire f3
+gauche 0 -100 1500
+dire fini
+attendre 500
+dire pause

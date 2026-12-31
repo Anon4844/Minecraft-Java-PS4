@@ -1,7 +1,9 @@
 /* La PS4 refuse plus de 250 fichiers ouverts, et un Minecraft chargé de mods garde chacun de ses jars ouvert.
  * Un jar ouvert en lecture reçoit donc un numéro virtuel ; NR d'entre eux au plus sont ouverts pour de vrai, les autres
  * sont rouverts quand on les lit. Tout le reste (mondes, réseau, écriture) passe tel quel. */
+#include <sys/socket.h>
 #include <errno.h>
+#include <stdio.h>
 #include <fcntl.h>
 #include <pthread.h>
 #include <stdlib.h>
@@ -148,4 +150,29 @@ off_t __wrap_lseek(int fd, off_t o, int d) {
     return jars[fd - BASE].pos = o;
 }
 /* Java remplace un fichier par une prise morte avant de le fermer : inutile pour un jar, close suit. */
-int __wrap_dup2(int a, int b) { return VIRTUEL(b) ? b : __real_dup2(a, b); }
+/* Java ferme une connexion qu'un fil écoute encore en posant par-dessus une prise témoin (AF_UNIX) puis en envoyant un signal à ce fil.
+   La console refuse ce dup2 (EPERM), et l'erreur tombait en plein « Sauvegarder et quitter » avec Simple Voice Chat. On coupe la connexion :
+   le fil est réveillé, voit que c'est fermé et s'en va. Les autres dup2 refusés restent des erreurs. */
+int __wrap_dup2(int a, int b) {
+    struct sockaddr_storage t; socklen_t l = sizeof(t); int r, e, attend = 0, fa, fb; static int dit;
+    if(VIRTUEL(b)) return b;
+    if((r = __real_dup2(a, b)) >= 0 || a == b) return r;
+    e = errno;
+    /* la prise témoin n'a pas d'adresse Internet (la console refuse même qu'on la lui demande) ; celle qu'on ferme en a une */
+    /* famille : le deuxième octet, comme sur BSD (le premier est la longueur) */
+    memset(&t, 0, sizeof(t)); fa = getsockname(a, (struct sockaddr *)&t, &l) == 0 ? ((unsigned char *)&t)[1] : -1;
+    l = sizeof(t); memset(&t, 0, sizeof(t)); fb = getsockname(b, (struct sockaddr *)&t, &l) == 0 ? ((unsigned char *)&t)[1] : -1;
+    if(fa != 2 && fa != 28 && (fb == 2 || fb == 28)) {        /* AF_INET, AF_INET6 */
+        socklen_t lt = sizeof(attend);
+        if(getsockopt(b, SOL_SOCKET, SO_ACCEPTCONN, &attend, &lt) == 0 && attend) {
+            /* en attente de connexions : ni signal ni coupure ne réveillent accept() ici, une connexion à soi-même si */
+            int c = socket(fb, SOCK_STREAM, 0);
+            if(c >= 0) { fcntl(c, F_SETFL, fcntl(c, F_GETFL) | O_NONBLOCK); connect(c, (struct sockaddr *)&t, l); usleep(2000); close(c); }
+        }
+        shutdown(b, SHUT_RDWR);
+        return b;
+    }
+    if(dit++ < 3) printf("dup2 %d sur %d refuse (%d), familles %d et %d\n", a, b, e, fa, fb);
+    errno = e;
+    return r;
+}

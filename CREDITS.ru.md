@@ -11,7 +11,7 @@
 - **Онлайн-сервис**: обращение только по просьбе игрока.
 - **Скачивается**: консоль получает это во время работы, этим проектом не распространяется.
 
-«Лицензия не опубликована» означает, что 24 декабря 2026 года мы не нашли файла лицензии в репозитории проекта. «Не проверена» означает, что мы не смогли это проверить.
+«Лицензия не опубликована» означает, что 24 декабря 2026 года мы не нашли файла лицензии в репозитории проекта. «Не проверена» означает, что мы не смогли это проверить. Строки о библиотеках для модов Linux, а также новые моды и модпаки добавлены и проверены 31 декабря 2026 года.
 
 Тексты лицензий распространяемых компонентов находятся в [jvm/ps4/licences](jvm/ps4/licences/AVIS.txt).
 
@@ -41,6 +41,17 @@
 | [libc++ и libc++abi](https://libcxx.llvm.org/) (через OpenOrbis) | Проект LLVM | Apache-2.0 с исключением LLVM | Встроено | Библиотека C++ |
 | [Корневые сертификаты Mozilla](https://wiki.mozilla.org/CA) | Mozilla | MPL-2.0 | Встроено | Проверка HTTPS |
 
+## Библиотеки для модов Linux
+
+Некоторым модам, сделанным для Linux, нужны эти библиотеки. Они есть в `atelier-ps4.pkg`. `atelier-ps4-leger.pkg` скачивает их из раздела «Releases» этого репозитория, только когда они нужны моду. Файлы не изменены.
+
+| Проект | Автор | Лицензия | Использование | Роль |
+|---|---|---|---|---|
+| [libstdc++ и libgcc](https://gcc.gnu.org/) (GCC) | Free Software Foundation и участники GCC | GPL-3.0 с GCC Runtime Library Exception | Встроено | Библиотеки времени выполнения C++ и GCC |
+| [Eclipse Temurin](https://adoptium.net/) 17, 21, 25: `libawt`, `libawt_headless`, `libfontmanager`, `libfreetype`, `libinstrument`, `libjli` | Eclipse Adoptium и участники OpenJDK | GPL-2.0 с исключением Classpath | Встроено | Отрисовка текста и агенты Java для некоторых модов |
+| [HarfBuzz](https://github.com/harfbuzz/harfbuzz) (внутри `libfontmanager`) | Авторы HarfBuzz | «Old MIT» | Встроено | Формирование текста |
+| [FreeType](https://freetype.org/) (`libfreetype`) | David Turner, Robert Wilhelm, Werner Lemberg и участники | Лицензия FreeType или GPL-2.0 | Встроено | Отрисовка шрифтов |
+
 ## Инструменты тестового варианта, отсутствующие в опубликованном пакете
 
 | Проект | Автор | Лицензия | Использование | Роль |
@@ -68,6 +79,7 @@
 | [Source Sans Pro](https://github.com/adobe-fonts/source-sans) Semibold | Adobe (Paul D. Hunt) | SIL OFL 1.1 | Встроен (текст лаунчера) |
 | [Noto Sans Arabic и Noto Sans CJK](https://github.com/notofonts) | Google и Adobe | SIL OFL 1.1 | Встроены (арабский, китайский, японский и корейский тексты лаунчера) |
 | [DejaVu Sans Mono](https://dejavu-fonts.github.io/) | Команда DejaVu, на основе Bitstream Vera | Лицензия Bitstream Vera и DejaVu | Встроен (экран разработки) |
+| [DejaVu Sans](https://dejavu-fonts.github.io/) | Команда DejaVu, на основе Bitstream Vera | Лицензия Bitstream Vera и DejaVu | Встроен (отрисовка текста некоторых модов) |
 
 ## PS4: инструменты и homebrew
 
@@ -83,6 +95,7 @@
 | [ps4debug](https://github.com/GoldHEN/ps4debug) | GoldHEN | лицензия не опубликована | Справочник | Изучение |
 | [VCFG](https://github.com/Melnikoff07/vcfg) | Melnikoff07 и участники | MIT | Адаптировано (принцип) | Управление файлом плагинов для GnmScale, увиденное в его лаунчере |
 | GnmScale | его разработчик (имя не подтверждено) | не проверена | Не включён | Независимый плагин, устанавливается пользователем |
+| [PS4 Developer wiki](https://www.psdevwiki.com/ps4/) | Участники вики | не проверена | Справочник | Документация по оборудованию и системе |
 
 ## Эмулятор и инструменты сборки
 
@@ -133,6 +146,23 @@
 | [FoamFix](https://github.com/asiekierka/FoamFix) | asie (asiekierka) | лицензия не опубликована | Замеры производительности |
 | [Just Enough Items](https://github.com/mezz/JustEnoughItems) | mezz | MIT | Проверки модов |
 | [Biomes O' Plenty](https://github.com/Glitchfiend/BiomesOPlenty) | Glitchfiend (Adubbz, Amnet, Cheeserolls, Forstride, ted80) | CC BY-NC-ND 4.0 | Проверки модов |
+| [Distant Horizons](https://gitlab.com/distant-horizons-team/distant-horizons) | jeseibel и участники | LGPL-3.0 | Проверка библиотек Linux из модов |
+| [Axiom](https://modrinth.com/mod/axiom) | Moulberry | Все права защищены | Проверка библиотек Linux из модов |
+| [Flashback](https://github.com/Moulberry/Flashback) | Moulberry | Все права защищены | Проверка библиотек Linux из модов |
+| [Physics Mod](https://modrinth.com/mod/physicsmod) | haubna | Все права защищены | Проверка библиотек Linux из модов и модпаков |
+| [Caxton](https://gitlab.com/Kyarei/caxton) | flirora | MIT | Проверка библиотек Linux из модов |
+
+## Модпаки, в которые играли на консоли
+
+Ни один из этих модпаков не входит в пакет. Указана лицензия, которую Modrinth показывает для модпака; у каждого мода остаётся своя.
+
+| Модпак | Автор | Лицензия | Роль |
+|---|---|---|---|
+| [Fabulously Optimized](https://modrinth.com/modpack/fabulously-optimized) | Команда Fabulously Optimized (robotkoer и участники) | BSD-3-Clause | Проверки совместимости |
+| [Remarkably Optimized](https://modrinth.com/modpack/remarkably) | ThatDeeJay | MIT | Проверки совместимости |
+| [THE DWELLERS](https://modrinth.com/modpack/dwellers-modpack) | Sfenel | CC BY-NC 4.0 | Проверки совместимости |
+| [Vanilla Perfected](https://modrinth.com/modpack/vanilla-perfected) | demonjoeTV | MIT | Проверки совместимости |
+| [Distant Horizons & Iris Shaders](https://modrinth.com/modpack/distant-horizons-iris-shaders) | Piotr_Barcz, SquireDot | Все права защищены | Проверки совместимости |
 
 ## Игроки для проверок
 

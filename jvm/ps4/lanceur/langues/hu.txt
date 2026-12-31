@@ -566,4 +566,53 @@ Nem érkezik adat: megszakadhatott a kapcsolat.
 Folytatás frissítés nélkül
 Ne kapcsold ki a konzolt, és ne zárd be az alkalmazást.
 Megszakadás esetén a jelenlegi verzió marad.
-Ketten egy konzolon, Minecraft 1.8.9-cel. Minden telepítésre érvényes; mindegyiknek lehet saját beállítása.
+Ketten egy konzolon, Minecraft 1.7.10–1.21.1 verziókkal. Minden telepítésre érvényes; mindegyiknek lehet saját beállítása.
+Befejezetlen telepítés: telepítsd újra ezt a modpackot a befejezéséhez.
+A Modrinth oldalon nem elérhető fájlok: %d. Nélkülük a játék nem indul el: %s (lista: fichiers_manquants.txt)
+A modcsomag telepítve, de hiányoznak a Modrinth oldalon nem elérhető fájlok: %d (lásd: fichiers_manquants.txt)
+Telepítés befejezendő
+Első indítás: a Forge előkészíti a játékot a konzolon. Több percig tart, csak egyszer. Ne zárd be az alkalmazást.
+A játék előkészítése
+A játék magától megnyílik.
+A játék leállt, mielőtt megnyílt volna
+Semmi sem veszett el: indítsd újra. Ha ismét előfordul, az Atelier jelentést ajánl.
+Java indítása
+Forge: Minecraft előkészítése
+Forge: Minecraft adaptálása
+Forge: javítások alkalmazása
+Modok keresése
+Modok betöltése
+Játék megnyitása
+A játék betöltődik. Ez a kép két percig mozdulatlan maradhat, ez normális.
+Ajánlott modok
+Könnyű modok, amelyek segítik a PS4-et: memória, indulás és képkocka másodpercenként.
+Telepítés és játék
+Telepíti a bejelölt modokat, majd elindítja a játékot.
+Játék nélkülük
+Elindítja a játékot úgy, ahogy van. Ez az oldal a telepítés beállításaiban marad.
+Csökkenti a blokkok és modellek által foglalt memóriát.
+Rövidebb indulás és kevesebb memória.
+Könnyíti a világ számításait: lények, blokkok és fizika.
+Nem rajzolja ki, ami egy fal mögött rejtőzik.
+Gyorsítja a szövegek, menük és lények megjelenítését.
+Elkerüli a felesleges képszámításokat.
+Nincs mit hozzáadni: ebben a telepítésben már megvan a lényeg.
+automatikus teszt
+PS4-en kikapcsolt modok
+PS4-en még nem működnek: a játék nélkülük indul el, és hiányos lesz.
+Javítások a modokhoz
+A példány modjaihoz nem találhatók javítások: ellenőrizd a hálózatot, vagy telepítsd a teljes PKG-t.
+GitHub-fiók
+GitHub-fiók összekapcsolva. Az eredményei maguktól elküldődnek.
+A GitHub-fiók eltávolítva a konzolról.
+Összekapcsolás
+Automatikus küldés
+Csendes mód
+Az eredmények megjelenítés nélkül küldődnek el. Számuk itt látható.
+Minden küldés után üzenet értesíti.
+Elküldött eredmények
+A GitHub elutasította az utolsó küldést. Távolítsa el a fiókot, majd kapcsolja össze újra.
+Eredményei nyilvánosak, ennek a fióknak a nevén.
+Kapcsolja össze GitHub-fiókját, és minden játék technikai eredménye magától elküldődik, QR-kód nélkül.
+A GitHub elutasítja ennek a launchernek a kérését.
+Eredménye elküldve a GitHubra. Köszönjük a többi játékos nevében!

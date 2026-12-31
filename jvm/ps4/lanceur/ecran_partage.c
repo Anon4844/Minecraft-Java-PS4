@@ -7,20 +7,22 @@ int sceKernelIsNeoMode(void) __attribute__((weak));       /* absente du paquet 0
 
 /* ---- les niveaux ---- */
 static PartageBase bases[2]; static volatile int baseLue = -1;       /* publiée par bascule : l'écran ne voit jamais une base à moitié */
+#include <dirent.h>
+#include "github.h"
 static const PartageBase *base(void) { int i = baseLue; return i < 0 ? NULL : &bases[i]; }
-typedef struct { int niveau, ips, emu; } Niveau;
+typedef struct { int niveau, ips, emu, robot; } Niveau;
 /* Une version qui ne peut pas démarrer (mcImpossible) le dit, mesure ou pas. */
 static Niveau niveauDe(const char *mc, const char *ch) {
     PartageEntree o[COMPAT_SOURCES];
     int vu[COMPAT_SOURCES], s;
-    Niveau n = { 0, 0, 0 };
+    Niveau n = { 0, 0, 0, 0 };
     if(mcImpossible(mc)) n.niveau = 1;
-    else if((s = partageChercher(base(), SORTE_VERSION, "", "", mc, ch, o, vu)) >= 0) { n.niveau = o[s].niveau; n.ips = o[s].ips; n.emu = s == COMPAT_EMULATEUR; }
+    else if((s = partageChercher(base(), SORTE_VERSION, "", "", mc, ch, o, vu)) >= 0) { n.niveau = o[s].niveau; n.ips = o[s].ips; n.emu = s == COMPAT_EMULATEUR; n.robot = s == COMPAT_CONSOLE && !o[s].joueur; }
     return n;
 }
 static const char *const nomsChargeurs[][2] = { { "", "Vanilla" }, { "forge", "Forge" }, { "neoforge", "NeoForge" }, { "fabric", "Fabric" }, { "quilt", "Quilt" } };
 static Niveau niveauMeilleur(const char *mc) {      /* tous chargeurs confondus ; l'émulateur seulement faute de mieux */
-    Niveau m = { 0, 0, 0 };
+    Niveau m = { 0, 0, 0, 0 };
     int i;
     for(i = 0; i < 5; i++) {
         Niveau n = niveauDe(mc, nomsChargeurs[i][0]);
@@ -102,6 +104,7 @@ static void preparerPartage(void) {
         r.plugins = n < 0 ? -1 : 0;
         for(i = 0; i < n; i++) if(g[i].actif || g[i].partout) { r.plugins++; if(strcasestr(g[i].fichier, "gnmscale") != NULL) r.gnmscale = 1; }
     }
+    { char noms[200]; r.eteints = modsEteints(id, noms, sizeof(noms)); }
     modpack = partageLirePack(LANCEUR, id, &r.pack, &modifie) == 0;
     r.modifie = modpack && modifie;
     if(!modpack || modifie) {       /* un modpack intact se dit d'un mot */
@@ -119,10 +122,28 @@ static void preparerPartage(void) {
 fin:
     free(journal);
 }
+/* Compte GitHub relié : tout ce qui attend part d'ici, sans rien demander. Ce qui n'est pas passé attend la prochaine fois. */
+static volatile int githubPartis;       /* à annoncer par l'écran, sauf en mode silencieux */
+static void envoyerPartages(void) {
+    char ligne[PARTAGE_LIEN];
+    struct dirent *e;
+    DIR *d;
+    Github g;
+    int n = 0, r;
+    if(!githubActif() || !partageActif(LANCEUR) || (d = opendir(LANCEUR "/instances")) == NULL) return;
+    while(n < 10 && (e = readdir(d)) != NULL) {
+        if(e->d_name[0] == '.' || !partagePret(LANCEUR, e->d_name, ligne, sizeof(ligne))) continue;
+        if((r = githubEnvoyer(ligne)) != 0) break;
+        partageClos(LANCEUR, e->d_name); n++;
+    }
+    closedir(d);
+    githubLire(&g);
+    if(n && !g.silencieux) githubPartis = n;
+}
 static void *partageFond(void *a) {
     Connexion *c;
     if(partageCharger(LANCEUR, &bases[0]) == 0) { __sync_synchronize(); baseLue = 0; }
-    if(partageActif(LANCEUR)) preparerPartage();
+    if(partageActif(LANCEUR)) { preparerPartage(); envoyerPartages(); }
     __sync_synchronize(); preparee = 1;
     if((c = httpsOuvrir()) != NULL) {       /* le dépôt peut manquer : silence */
         if(partageRecevoir(c, LANCEUR) == 0) {
@@ -172,7 +193,10 @@ static int aPartager, partageOuvert, partageAvisChoisi, partageReglages, coteQr;
 static char ligneAPartager[PARTAGE_LIEN];
 static unsigned char qrPartage[PARTAGE_QR * PARTAGE_QR];
 static void banderoleLire(void) {
-    aPartager = page == OPTIONS && partagePret(LANCEUR, instance, ligneAPartager, sizeof(ligneAPartager));
+    Github g;
+    githubLire(&g);
+    /* relié : la banderole ne sert plus, sauf si GitHub refuse ; jamais en mode silencieux */
+    aPartager = page == OPTIONS && !(githubActif() && (g.silencieux || !g.echec)) && partagePret(LANCEUR, instance, ligneAPartager, sizeof(ligneAPartager));
 }
 static void banderole(void) {      /* sous la liste, jamais sélectionnée */
     const float x = 64, y = 594, w = 1152;
@@ -253,7 +277,7 @@ static int compatFiche(float x, float *y, float w, const char *mc, const char *c
     snprintf(t, sizeof(t), "%s%s", _T(compatNom(o[s].niveau)), s == COMPAT_EMULATEUR ? "  ·  " COMPAT_SHADPS4 : "");
     texte(x + 40, *y, 26, CLAIR, w - 40, t); *y += 31;
     t[0] = 0;
-    if(s == COMPAT_CONSOLE) snprintf(t, sizeof(t), "%s", _T(compatSourceNom(s)));
+    if(s == COMPAT_CONSOLE) snprintf(t, sizeof(t), "%s%s%s", _T(compatSourceNom(s)), o[s].joueur ? "" : "  ·  ", o[s].joueur ? "" : _T(COMPAT_AUTO));
     else if(s == COMPAT_COMMUNAUTE) snprintf(t, sizeof(t), "%s  ·  %s", _T(compatSourceNom(s)), _T(compatConfiance(o[s].rapports)));
     if(t[0]) *y += paragraphe(x, *y, 22, GRIS, w, 2, t);
     if(vu[s] == 2) *y += paragraphe(x, *y, 22, GRIS, w, 2, _T("Mesuré sur une autre version"));

@@ -49,6 +49,8 @@ DONNÉES
 - Certificats racines de Mozilla. MPL 2.0 (MPL-2.0.txt). https://wiki.mozilla.org/CA
 - Police Source Sans Pro Semibold, Adobe. SIL Open Font License 1.1 (polices.txt).
   https://github.com/adobe-fonts/source-sans
+- Polices Noto Sans Arabic et Noto Sans CJK (texte arabe, chinois, japonais et coréen du launcher).
+  SIL Open Font License 1.1 (polices.txt). https://github.com/notofonts
 - Police DejaVu Sans Mono. Licence Bitstream Vera et DejaVu (polices.txt). https://dejavu-fonts.github.io
 
 VARIANTE D'ESSAI SEULEMENT (absente du paquet publié)
@@ -57,3 +59,11 @@ VARIANTE D'ESSAI SEULEMENT (absente du paquet publié)
   https://github.com/wolfSSL/wolfssl et https://github.com/wolfSSL/wolfssh
 
 GnmScale n'est pas inclus : c'est un greffon indépendant que chacun installe lui-même.
+
+CORRECTIFS POUR LES MODS (dossier « linux » du paquet complet, ou téléchargés par le paquet léger)
+Fichiers d'origine, non modifiés. Aucun fichier de mod n'est fourni : chaque mod apporte les siens.
+- libstdc++.so.6 et libgcc_s.so.1, bibliothèques de GCC. Licence : GPL version 3 avec la « GCC Runtime Library Exception » (GPL-3.0.txt).
+  Sources : https://gcc.gnu.org/releases.html ; exception : https://www.gnu.org/licenses/gcc-exception-3.1.html
+- java17, java21, java25 : libawt, libawt_headless, libfontmanager (avec HarfBuzz), libfreetype, libinstrument et libjli d'Eclipse Temurin.
+  Licence : GPL version 2 avec l'exception « Classpath » (OpenJDK-GPL-2.0.txt, OpenJDK17-21-25-tiers.txt). Sources : https://github.com/adoptium
+- DejaVuSans.ttf : voir polices.txt.

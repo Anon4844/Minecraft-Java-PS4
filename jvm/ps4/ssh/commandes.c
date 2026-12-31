@@ -17,6 +17,7 @@
 #include "../gfx/gfx.h"
 #include "../gl/distant.h"
 #include "jpeg.h"
+#include "../heure.h"
 #include "ecran.h"
 #include <zlib.h>
 
@@ -36,6 +37,20 @@ int sceKernelGetSystemSwVersion(void *v);
 size_t sceKernelGetDirectMemorySize(void);
 int sceKernelAvailableFlexibleMemorySize(size_t *out);
 int sceKernelAvailableDirectMemorySize(off_t from, off_t to, size_t align, off_t *where, size_t *size);
+/* Total libre : le noyau ne donne que le plus grand bloc d'un intervalle, on cherche donc de part et d'autre. */
+size_t memoireNative(int *n);
+void memoireTemps(long *fois, long *us);
+int filsOuverts(void (*dire)(const char *ligne));
+static void ecrire(Sortie *o, const char *fmt, ...);
+static Sortie *sortie_fils;
+static void direFils(const char *l) { ecrire(sortie_fils, "%s\n", l); }
+__attribute__((weak)) int ps4_morceaux(void);
+__attribute__((weak)) size_t ps4_octets(void (*dire)(const char *ligne));
+static size_t directLibre(off_t a, off_t b, int prof) {
+    off_t o = 0; size_t l = 0;
+    if(b - a < 0x100000 || prof > 12 || sceKernelAvailableDirectMemorySize(a, b, 0x4000, &o, &l) != 0 || l < 0x100000) return 0;
+    return l + directLibre(a, o, prof + 1) + directLibre(o + (off_t)l, b, prof + 1);
+}
 int sceKernelMprotect(const void *addr, size_t len, int prot);
 
 static volatile int java_state;         /* 0 : pas lancé, 1 : demandé, 2 : en cours, 3 : fini */
@@ -61,9 +76,28 @@ static int journal_fd = -1;
 ssize_t __real__write(int fd, const void *b, size_t n);
 ssize_t __real_write(int fd, const void *b, size_t n);
 ssize_t __real__writev(int fd, const struct iovec *v, int n);
-ssize_t __wrap__write(int fd, const void *b, size_t n) { return __real__write(VERS(fd), b, n); }
-ssize_t __wrap_write(int fd, const void *b, size_t n) { return __real_write(VERS(fd), b, n); }
-ssize_t __wrap__writev(int fd, const struct iovec *v, int n) { return __real__writev(VERS(fd), v, n); }
+#include "attente.h"
+static volatile int attend;             /* l'écran de préparation lit ce que le jeu écrit */
+static void ecouter(int fd, const char *b, size_t n) {
+    char l[304];
+    size_t i = 0, k;
+    if(!attend || (fd != 1 && fd != 2)) return;
+    while(i < n) {
+        const char *f = memchr(b + i, '\n', n - i);
+        size_t lg = f ? (size_t)(f - b) - i : n - i;
+        k = lg < sizeof(l) - 1 ? lg : sizeof(l) - 1;
+        memcpy(l, b + i, k); l[k] = 0;
+        if(k) attenteLigne(l);
+        i += lg + 1;
+    }
+}
+ssize_t __wrap__write(int fd, const void *b, size_t n) { ecouter(fd, b, n); return __real__write(VERS(fd), b, n); }
+ssize_t __wrap_write(int fd, const void *b, size_t n) { ecouter(fd, b, n); return __real_write(VERS(fd), b, n); }
+ssize_t __wrap__writev(int fd, const struct iovec *v, int n) {
+    int i;
+    for(i = 0; attend && i < n; i++) ecouter(fd, v[i].iov_base, v[i].iov_len);
+    return __real__writev(VERS(fd), v, n);
+}
 
 static void notifier(const char *text) {
     struct { int type, req, prio, msg, target, user, u1, u2, app, err, u3; unsigned char icon; char message[1024], uri[1024], unk[1024]; } r;
@@ -71,6 +105,16 @@ static void notifier(const char *text) {
     r.target = -1;
     snprintf(r.message, sizeof(r.message), "%s", text);
     sceKernelSendNotificationRequest(0, &r, sizeof(r), 0);
+}
+
+/* L'application est-elle vraiment devant ? Un essai mesuré derrière le menu de la console ne vaut rien. */
+int sceSystemServiceGetStatus(void *s);
+static void ecranEtat(char *t, size_t max) {
+    struct { int evenements; unsigned char dessus, fond, sept, direct, reste[256]; } s;
+    int rc;
+    memset(&s, 0, sizeof(s));
+    if((rc = sceSystemServiceGetStatus(&s)) != 0) snprintf(t, max, "ecran inconnu (0x%x)", rc);
+    else snprintf(t, max, "ecran %s", s.fond ? "en arriere-plan" : s.dessus ? "recouvert par la console" : "plein");
 }
 
 static int adresse(char *out) {     /* 16 octets */
@@ -82,14 +126,20 @@ static int adresse(char *out) {     /* 16 octets */
     return 0;
 }
 
+static int essaisAffichage(void);
+#define ESSAIS_MAX 3
+
 /* ---- plantages : noter la cause dans le journal, puis relancer l'atelier ---- */
 static __thread void *guard[8];          /* __builtin_setjmp */
 static __thread volatile int guarded, caught;
 
+void graphismeFin(int oui);
 static void relancer(const char *path) {
     int rc;
     fflush(stdout);
+    graphismeFin(1);
     rc = sceSystemServiceLoadExec(path, NULL);
+    graphismeFin(0);        /* refusé : le jeu continue */
     printf("atelier: LoadExec %s : 0x%x\n", path, rc);
     fflush(stdout);
 }
@@ -103,10 +153,15 @@ static void unblock(void) {
 }
 
 static void crash(int sig, void *context) {
-    static volatile int once;
+    static volatile int once; static pthread_t qui; static volatile int suite;
     unsigned long *mc = context != NULL ? (unsigned long *)((char *)context + 64) : NULL;   /* mcontext de FreeBSD */
     if(guarded) { guarded = 0; caught = sig; unblock(); __builtin_longjmp(guard, 1); }
-    if(!__sync_bool_compare_and_swap(&once, 0, 1)) for(;;) sceKernelUsleep(1000000);
+    if(!__sync_bool_compare_and_swap(&once, 0, 1)) {
+        /* le relevé ci-dessous a lui-même planté (pile lue trop loin) : on s'en passe, sinon l'Atelier restait figé */
+        if(pthread_self() == qui && __sync_bool_compare_and_swap(&suite, 0, 1)) goto suite;
+        for(;;) sceKernelUsleep(1000000);
+    }
+    qui = pthread_self();
     printf("\nPLANTAGE : signal %d", sig);
     if(mc != NULL)
         printf(", rip 0x%lx (programme en 0x%lx), adresse 0x%lx, rsp 0x%lx, rax 0x%lx, rdi 0x%lx, rsi 0x%lx",
@@ -118,9 +173,14 @@ static void crash(int sig, void *context) {
         printf("\nappelants (depuis le debut du code) :");
         for(i = 0; i < 400 && n < 24; i++) if(p[i] > base && p[i] < base + 0x860000) { printf(" %lx", p[i] - base); n++; }
     }
+suite:
     printf("\n");
     fflush(stdout);
     unblock();
+    if(essaisAffichage() >= ESSAIS_MAX) {        /* plante à chaque démarrage : rendre la main plutôt que boucler */
+        notifier("Atelier: startup crash. Remove recently added GoldHEN plugins, then reopen.\nPlantage au démarrage : retirez les plugins GoldHEN ajoutés récemment, puis rouvrez.");
+        _exit(1);
+    }
     relancer("/app0/eboot.bin");
     _exit(1);
 }
@@ -210,6 +270,94 @@ static int jit(Sortie *o, const char *arg) {
 static volatile int raised;
 static void onRaise(int sig, void *context) { raised = context != NULL ? 2 : 1; }
 static void *spin(void *stop) { while(!*(volatile int *)stop) sceKernelUsleep(1000); return NULL; }
+static Sortie *sortiePlages;
+static void direPlage(const char *l) { ecrire(sortiePlages, "%s\n", l); }
+/* ---- processeur : coeurs permis, et ce qu'ils donnent vraiment ensemble ---- */
+int sceKernelGetCpumode(void), sceKernelGetCurrentCpu(void), sceKernelIsNeoMode(void);
+int scePthreadGetaffinity(pthread_t t, unsigned long *m);
+static volatile int cpu_go; static volatile unsigned long cpu_tours[16]; static volatile unsigned int cpu_vus[16];
+static void *cpuFil(void *v) {
+    int i = (int)(long)v; unsigned long n = 0, x = 88172645463325252UL;
+    while(!cpu_go) sceKernelUsleep(200);
+    while(cpu_go == 1) { int k; for(k = 0; k < 20000; k++) { x ^= x << 13; x ^= x >> 7; x ^= x << 17; } n++; cpu_vus[i] |= 1u << sceKernelGetCurrentCpu(); }
+    cpu_tours[i] = n + (x == 1); return NULL;
+}
+static int processeur(Sortie *o) {
+    static const int essais[] = { 1, 2, 4, 6, 7, 8, 10 };
+    unsigned long m = 0, seul = 0; int e, i, rc = scePthreadGetaffinity(pthread_self(), &m);
+    ecrire(o, "mode %d, Pro %d, affinite 0x%lx (code 0x%x)\n", sceKernelGetCpumode(), sceKernelIsNeoMode(), m, rc);
+    for(e = 0; e < 7; e++) {
+        pthread_t t[16]; unsigned long s = 0; unsigned int v = 0;
+        cpu_go = 0; for(i = 0; i < essais[e]; i++) { cpu_vus[i] = 0; pthread_create(&t[i], NULL, cpuFil, (void *)(long)i); }
+        sceKernelUsleep(20000); cpu_go = 1; sceKernelUsleep(700000); cpu_go = 2;
+        for(i = 0; i < essais[e]; i++) { pthread_join(t[i], NULL); s += cpu_tours[i]; v |= cpu_vus[i]; }
+        if(e == 0) seul = s;
+        ecrire(o, "%2d fils : %.2f fois un seul, coeurs 0x%02x\n", essais[e], (double)s / seul, v);
+    }
+    return 0;
+}
+
+/* ---- combien de fils la console accepte : à la suite, puis ensemble ---- */
+static volatile int fils_stop, fils_vivants;
+static void *filCourt(void *u) { return NULL; }
+static void *filLong(void *u) { __sync_add_and_fetch(&fils_vivants, 1); while(!fils_stop) sceKernelUsleep(20000); __sync_sub_and_fetch(&fils_vivants, 1); return NULL; }
+static int fils(Sortie *o, const char *a) {
+    if(strcmp(a, "noms") == 0) { sortie_fils = o; ecrire(o, "%d fils\n", filsOuverts(direFils)); return 0; }
+    size_t pile = (atoi(a) > 0 ? atoi(a) : 256) * 1024UL, f1, f2;
+    pthread_attr_t at; pthread_t t;
+    int i, rc = 0;
+    if(java_state == 2) { ecrire(o, "Java tourne : a essayer avant.\n"); return 1; }
+    pthread_attr_init(&at); pthread_attr_setstacksize(&at, pile); pthread_attr_setdetachstate(&at, PTHREAD_CREATE_DETACHED);
+    sceKernelAvailableFlexibleMemorySize(&f1);
+    for(i = 0; i < 2000 && (rc = pthread_create(&t, &at, filCourt, NULL)) == 0; i++) sceKernelUsleep(1500);
+    sceKernelAvailableFlexibleMemorySize(&f2);
+    ecrire(o, "a la suite : %d, code %d ; flexible %zu puis %zu Ko\n", i, rc, f1 >> 10, f2 >> 10);
+    fils_stop = 0;
+    for(i = 0; i < 1500 && (rc = pthread_create(&t, &at, filLong, NULL)) == 0; i++) ;
+    sceKernelUsleep(300000); sceKernelAvailableFlexibleMemorySize(&f2);
+    ecrire(o, "ensemble : %d (vivants %d), piles de %zu Ko, code %d ; flexible %zu Ko\n", i, fils_vivants, pile >> 10, rc, f2 >> 10);
+    fils_stop = 1; for(i = 0; i < 100 && fils_vivants > 0; i++) sceKernelUsleep(20000);
+    sceKernelUsleep(200000); sceKernelAvailableFlexibleMemorySize(&f2); ecrire(o, "apres : flexible %zu Ko\n", f2 >> 10);
+    pthread_attr_destroy(&at);
+    return 0;
+}
+/* piles [FOIS] [PROFONDEUR] : où en est Java, plusieurs fois de suite à 50 ms d'écart */
+int javaPiles(void (*dire)(void *, const char *), void *o, int profondeur) __attribute__((weak));
+static char piles_t[8192]; static int piles_n;
+static void pilesDire(void *o, const char *s) { int n = (int)strlen(s); if(n > 1000) n = 1000; if(piles_n + n > (int)sizeof(piles_t)) { sshWrite(o, piles_t, piles_n); piles_n = 0; } memcpy(piles_t + piles_n, s, n); piles_n += n; }
+static int piles(Sortie *o, const char *a) {
+    int n = 1, p = 25, i;
+    sscanf(a, "%d %d", &n, &p);
+    if(java_state != 2 || !javaPiles) { ecrire(o, "Java ne tourne pas.\n"); return 1; }
+    for(i = 0, piles_n = 0; i < n && !o->closed; i++) { if(javaPiles(pilesDire, o, p) != 0) break; pilesDire(o, "=\n"); sceKernelUsleep(50000); }
+    sshWrite(o, piles_t, piles_n);
+    return 0;
+}
+/* natif [NOM] : adresses de code sur la pile de chaque fil, même bloqué dans du C ; à lire avec les symboles du programme non dépouillé.
+ * Java ne peut plus ensuite suspendre ses fils : seulement pour un jeu déjà figé. */
+int filOuvert(int i, const char **nom, pthread_t *t, void **fond);
+static unsigned long natif_a[48]; static volatile int natif_n; static unsigned long *natif_fond;
+static void natifVu(int sig, void *context) {
+    unsigned long *mc = (unsigned long *)((char *)context + 64), *p = (unsigned long *)(mc[23] & ~7UL), ici = (unsigned long)&natifVu;
+    int n = 0;
+    natif_a[n++] = mc[20]; natif_a[n++] = mc[1]; natif_a[n++] = mc[2];
+    for(; p < natif_fond && n < 48; p++) if(*p + (96UL << 20) > ici && *p < ici + (96UL << 20)) natif_a[n++] = *p;
+    __sync_synchronize(); natif_n = n;
+}
+static int natif(Sortie *o, const char *a) {
+    const char *nom; pthread_t t; void *fond; int i, k, r;
+    ecrire(o, "repere natifVu %p, installation 0x%x\n", (void *)&natifVu, (sceKernelRemoveExceptionHandler(SIGUSR1), sceKernelInstallExceptionHandler(SIGUSR1, natifVu)));
+    for(i = 0; (r = filOuvert(i, &nom, &t, &fond)) >= 0 && !o->closed; i++) {
+        if(r == 0 || pthread_equal(t, pthread_self()) || (*a && strstr(nom, a) == NULL)) continue;
+        natif_n = 0; natif_fond = fond;
+        r = sceKernelRaiseException(t, SIGUSR1);
+        for(k = 0; k < 60 && !natif_n; k++) sceKernelUsleep(5000);
+        ecrire(o, "@ %s (0x%x)", nom, r);
+        for(k = 0; k < natif_n; k++) ecrire(o, " %lx", natif_a[k]);
+        ecrire(o, "\n");
+    }
+    return 0;
+}
 static int exceptions(Sortie *o) {
     static volatile int stop;
     pthread_t t;
@@ -276,6 +424,7 @@ static int contexte(Sortie *o) {
     }
     munmap(page, 0x8000);
     catchCrashes();
+    { char h[160]; heureEtat(h, sizeof(h)); printf("atelier: %s\n", h); }
     return bad;
 }
 
@@ -418,10 +567,15 @@ static int etat(Sortie *o) {
     off_t where = 0;
     size_t large = 0;
     sceKernelAvailableDirectMemorySize(0, sceKernelGetDirectMemorySize(), 0x4000, &where, &large);
-    ecrire(o, "logiciel systeme %.27s (0x%08x)\nadresse %s, port %d\nplus grand bloc direct libre %zu Mo, flexible libre %zu Mo\n"
+    ecrire(o, "logiciel systeme %.27s (0x%08x)\nadresse %s, port %d\nplus grand bloc direct libre %zu Mo, total %zu Mo, flexible libre %zu Mo\n"
               "en marche depuis %lu s\nimages montrees %d\njava %s %s\n",
-           sw.text, sw.v, ip, ATELIER_PORT, large >> 20, flex >> 20,
+           sw.text, sw.v, ip, ATELIER_PORT, large >> 20, directLibre(0, sceKernelGetDirectMemorySize(), 0) >> 20, flex >> 20,
            sceKernelGetProcessTime() / 1000000, gfxImages(), names[java_state], java_args);
+    { int n; size_t t = memoireNative(&n); ecrire(o, "memoire native %zu Mo en %d blocs, Java %zu Mo en %d morceaux, %d fils\n", t >> 20, n, ps4_octets ? ps4_octets(NULL) >> 20 : 0, ps4_morceaux ? ps4_morceaux() : 0, filsOuverts(NULL)); }
+    { long f, u; memoireTemps(&f, &u); ecrire(o, "gros blocs : %ld prises et rendues, %ld ms en tout\n", f, u / 1000); }
+    char h[160];
+    heureEtat(h, sizeof(h)); ecrire(o, "%s\n", h);
+    ecranEtat(h, sizeof(h)); ecrire(o, "%s\n", h);
     return 0;
 }
 
@@ -460,6 +614,11 @@ int commande(Sortie *o, const char *line) {
 #endif
     if(strcmp(b, "contexte") == 0) return contexte(o);
     if(strcmp(b, "exceptions") == 0) return exceptions(o);
+    if(strcmp(b, "memoire") == 0) { sortiePlages = o; if(ps4_octets) ecrire(o, "%zu Mo\n", ps4_octets(direPlage) >> 20); return 0; }
+    if(strcmp(b, "processeur") == 0) return processeur(o);
+    if(strcmp(b, "fils") == 0) return fils(o, a);
+    if(strcmp(b, "piles") == 0) return piles(o, a);
+    if(strcmp(b, "natif") == 0) return natif(o, a);
     if(strcmp(b, "journal") == 0) { fflush(stdout); return montrer(o, ATELIER "/journal.txt", atol(a)); }
     if(strcmp(b, "suivre") == 0) return suivre(o, atoi(a));
     if(strcmp(b, "avant") == 0) return montrer(o, ATELIER "/journal.1.txt", 0);
@@ -524,6 +683,21 @@ static void verifierImports(void) {
 static int existe(const char *path) { struct stat s; return stat(path, &s) == 0; }
 static void poser(const char *path) { int fd = open(path, O_WRONLY | O_CREAT, 0666); if(fd >= 0) close(fd); }
 
+/* Lancements interrompus avant les premières images : le nombre est dans affichage.essai. Une fermeture par le joueur ou
+ * un plantage passager ne doit jamais priver l'écran d'image ; au bout de ESSAIS_MAX, on ne se relance plus tout seul. */
+static int essaisAffichage(void) {
+    int n = 0;
+    FILE *f = fopen(ATELIER "/affichage.essai", "r");
+    if(f == NULL) return 0;
+    if(fscanf(f, "%d", &n) != 1 || n < 1) n = 1;        /* vide : posé par une ancienne version */
+    fclose(f);
+    return n;
+}
+static void noterEssai(int n) {
+    FILE *f = fopen(ATELIER "/affichage.essai", "w");
+    if(f != NULL) { fprintf(f, "%d\n", n); fclose(f); }
+}
+
 
 /* Un jeu dit quel Java il veut par « -Dps4.java=17 » dans ses options (8 sinon). Si ce n'est pas le nôtre, on se relance
  * avec le bon moteur ; en quittant le jeu, l'application revient d'elle-même au premier. */
@@ -580,7 +754,70 @@ static void choisirMoteur(void) {
     if(preparerSuite(m, java_args) == 0) relancer("/app0/eboot.bin");
 }
 
+/* ---- fichiers temporaires de Java : ATELIER/tmp, vidé quand aucun jeu ne tourne ---- */
+static void viderDossier(const char *d, int fond) {
+    DIR *r = opendir(d);
+    struct dirent *e;
+    char f[1024];
+    if(r == NULL) return;
+    while((e = readdir(r)) != NULL) {
+        if(strcmp(e->d_name, ".") == 0 || strcmp(e->d_name, "..") == 0) continue;
+        if(snprintf(f, sizeof(f), "%s/%s", d, e->d_name) >= (int)sizeof(f)) continue;
+        if(e->d_type != DT_DIR) unlink(f);      /* un lien est retiré, jamais suivi ; pas de lstat ici : le nôtre les suit */
+        else if(fond < 32) { viderDossier(f, fond + 1); rmdir(f); }
+    }
+    closedir(r);
+}
+/* Jusqu'à la 01.02, Java écrivait dans /data. Seuls les dossiers vides des installeurs sont retirés : rmdir refuse les autres. */
+static void rangerAnciens(void) {
+    static const char *const noms[] = { "forge_installer", "neoforge_installer" };
+    DIR *r = opendir("/data");
+    struct dirent *e;
+    char f[300];
+    unsigned i;
+    if(r == NULL) return;
+    while((e = readdir(r)) != NULL) for(i = 0; i < 2; i++) {
+        size_t n = strlen(noms[i]);
+        if(strncmp(e->d_name, noms[i], n) != 0 || e->d_name[n] == 0 || e->d_name[n + strspn(e->d_name + n, "0123456789")] != 0) continue;
+        snprintf(f, sizeof(f), "/data/%.200s", e->d_name);
+        rmdir(f);
+    }
+    closedir(r);
+}
+
 #define SSH_COUPE -3
+/* ---- écran de préparation : de « Jouer » à la première image du jeu ---- */
+static volatile int attente_stop, attente_echec;     /* echec : voir ecranAttente() */
+static pthread_t attente_fil;
+static void *attenteTourner(void *x) {
+    int r = 0;
+    (void)x;
+    while(!attente_stop && (r = ecranAttente(attente_echec)) == 0) sceSystemServicePowerTick();
+    attend = 0;
+    if(r == 1) redemarrer();
+    ecranAttenteFermer();
+    return NULL;
+}
+static void attenteFin(void) {          /* du fil du jeu, quand il prend l'écran */
+    int w, h;
+    gfxAvantJeu = NULL; attente_echec = 2; sceKernelUsleep(50000);      /* l'image qui restera jusqu'à la première du jeu */
+    gfxFige = gfxCapture(&w, &h); attente_stop = 1;
+    pthread_join(attente_fil, NULL);
+}
+static void attenteCommencer(void) {
+    if(ecranAttenteOuvrir() != 0) return;
+    attend = 1; gfxAvantJeu = attenteFin;
+    if(pthread_create(&attente_fil, NULL, attenteTourner, NULL) != 0) { attend = 0; gfxAvantJeu = NULL; ecranAttenteFermer(); }
+}
+/* Java n'a pas pu démarrer, ou le jeu a échoué. S'il n'avait pas encore l'écran, on le dit ; sinon rien ne bougerait plus : retour au launcher. */
+static void attenteEchec(void) {
+    printf("atelier: exit(1), le jeu ne s'est pas ouvert\n");      /* outils.c y reconnaît un accident et propose le rapport */
+    if(gfxAvantJeu != NULL) { attente_echec = 1; return; }
+#ifdef PUBLIC
+    redemarrer();
+#endif
+}
+
 int atelierMain(void) {
     char ip[16] = "", old[16] = "-", line[128];
     int video, i, rc;
@@ -592,6 +829,8 @@ int atelierMain(void) {
     setvbuf(stdout, NULL, _IOLBF, 0);
     printf("atelier: demarrage, programme en 0x%lx\n", (unsigned long)&atelierMain);
     catchCrashes();
+    if(java_demande == NULL) { viderDossier(ATELIER "/tmp", 0); rangerAnciens(); }
+    mkdir(ATELIER "/tmp", 0777);
     verifierImports();
     printf("atelier: reseau 0x%x", sceNetInit());
     printf(" 0x%x\n", sceNetCtlInit());
@@ -604,13 +843,22 @@ int atelierMain(void) {
 #ifndef PUBLIC
     printf("atelier: ssh %d\n", rc);
 #endif
-    /* si l'affichage a fait planter le lancement précédent, on s'en passe : SSH d'abord */
-    if(existe(ATELIER "/affichage.essai")) { printf("atelier: affichage saute (rm " ATELIER "/affichage.essai)\n"); video = -1; }
-    else {
-        poser(ATELIER "/affichage.essai");
+    i = essaisAffichage();
+    if(i) printf("atelier: %d lancement(s) interrompu(s) avant la premiere image\n", i);
+#ifndef PUBLIC
+    /* avec le SSH, un affichage qui plante est laissé de côté : on répare à distance */
+    if(i >= ESSAIS_MAX && rc == 0) { printf("atelier: affichage saute (rm " ATELIER "/affichage.essai)\n"); video = -1; }
+    else
+#endif
+    {
+        noterEssai(i >= ESSAIS_MAX ? 1 : i + 1);
         video = gfxInit(1280, 720);
+        if(video != 0) notifier("Atelier: no display, please close and reopen.\nPas d'affichage : fermez puis rouvrez.");
     }
     printf("atelier: affichage 0x%x\n", video);
+#ifdef ESSAI_PLANTE         /* tests/reprise_ecran : plantage à chaque démarrage */
+    *(volatile int *)8 = 1;
+#endif
     sceSystemServiceHideSplashScreen();
     if(java_demande != NULL) {      /* venu d'un autre moteur : on lance le jeu sans passer par l'écran */
         snprintf(java_args, sizeof(java_args), "%s", java_demande); java_state = 1;
@@ -623,9 +871,11 @@ int atelierMain(void) {
             if(ip[0] && strcmp(ip, old) != 0) {
                 strcpy(old, ip);
 #ifndef PUBLIC
+                /* Au journal seulement : l'adresse est déjà en haut de l'Atelier, et une notification fait tomber l'interface de la console
+                 * (CE-36329-3) quand l'application a été ouverte à distance, sans joueur choisi. */
                 if(rc != SSH_COUPE) {
                     snprintf(line, sizeof(line), rc == 0 ? "Atelier pret : %s port %d" : "Atelier : SSH en panne (%s %d)", ip, ATELIER_PORT);
-                    notifier(line);
+                    printf("%s\n", line);
                 }
 #endif
                 printf("atelier: adresse %s\n", ip);
@@ -642,8 +892,10 @@ int atelierMain(void) {
     majArreter();
     choisirMoteur();
     java_state = 2;
+    if(video == 0 || video == 1) attenteCommencer();
     printf("atelier: java %s\n", java_args);
     rc = runJava(java_args);
+    if(rc != 0) attenteEchec();
     printf("atelier: fin de java, code %d\n", rc);
     java_state = 3;
     for(;;) { sceKernelUsleep(30000000); sceSystemServicePowerTick(); }     /* SSH reste ouvert */

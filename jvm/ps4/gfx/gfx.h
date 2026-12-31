@@ -11,7 +11,7 @@ enum { GFX_POINTS = 1, GFX_LINES, GFX_LINE_STRIP, GFX_TRIANGLES, GFX_TRIANGLE_FA
 
 typedef struct {
     int tex[2];                 /* 0 = blanc */
-    uint8_t linear[2], clamp[2][2];
+    uint8_t linear[2], reduit[2], mip[2], clamp[2][2];
     uint8_t blend, src, dst, srca, dsta, eq;    /* facteurs et équation du GPU */
     uint8_t depth_test, depth_write, depth_func;    /* 0 jamais .. 3 <=, 7 toujours */
     uint8_t cull;               /* 1 faces avant, 2 arrière */
@@ -25,6 +25,8 @@ typedef struct {
 } GfxState;
 
 int gfxInit(int width, int height);
+extern void (*gfxAvantJeu)(void);       /* appelé quand le jeu prend l'écran : l'écran de préparation s'arrête d'abord */
+extern uint32_t *gfxFige;               /* sa dernière image, 1280x720 en BGRA : Mesa la montre en attendant celles du jeu */
 void gfxDefaults(GfxState *s);
 void gfxBegin(void);            /* début d'image, facultatif */
 void gfxClear(const GfxState *s, const float rgba[4], float depth, int color, int zbuf);
@@ -44,12 +46,15 @@ typedef struct GfxProg GfxProg;
 GfxProg *gfxProgCreate(const GlslProgramme *p);     /* NULL : plus de mémoire */
 void gfxProgFree(GfxProg *g);
 typedef struct { const void *adr; int pas, n, dfmt, nfmt, taille; } GfxAttr;    /* adr NULL : 0,0,0,1 ; dans la mémoire de gfxFixedAlloc */
-typedef struct { int tex; uint8_t linear, clamp[2]; } GfxTexture;
+typedef struct { int tex; uint8_t linear, clamp[2], reduit, mip; } GfxTexture;     /* reduit : lissée quand elle est rapetissée ; mip : niveaux réduits, 0 aucun, 1 le plus proche, 2 mélangés */
 /* index NULL : sommets à la suite ; sinon numéros sur 16 bits, 32 si large = 1, 8 si large = 2 */
 int gfxDrawProg(const GfxState *s, GfxProg *g, const GfxAttr *attr, const uint32_t *constantes, const GfxTexture *tex,
                 int prim, int count, const void *index, int large);
 
 int gfxTexCreate(int width, int height);
+int gfxTexCreateN(int w, int h, int niveaux);    /* et ses versions réduites, chacune moitié de la précédente ; côtés puissances de deux, 64 au moins en largeur */
+int gfxTexNiveaux(int tex);
+uint32_t *gfxTexNiveau(int tex, int n, int *pitch);
 uint32_t *gfxTexPixels(int tex, int *pitch);    /* RGBA, pas en pixels */
 void gfxTexFree(int tex);
 int gfxCopyToTex(int tex, int tx, int ty, int w, int h, int sx, int sy);

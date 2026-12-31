@@ -4,7 +4,7 @@
 static Reglages rg;
 static char mcRegle[32];                /* la version de l'instance ouverte */
 static void versionReglee(void) { char ch[64]; decouper(&fiche, mcRegle, ch); }
-static const char *const nomsMoteur[MOTEUR_NB] = { "Automatique", "Atelier", "Mesa" };
+static const char *const nomsMoteur[MOTEUR_NB] = { "Automatique", "HalfBaked", "Mesa" };
 static const char *const nomsGroupe[OPT_GROUPES] = { "Image", "Son", "Confort" };
 static void valeur(int p, const char *v, int genre) { Ligne *l = &listes[p][nb[p] - 1]; snprintf(l->auteur, sizeof(l->auteur), "%s", v); l->extra = genre; }
 

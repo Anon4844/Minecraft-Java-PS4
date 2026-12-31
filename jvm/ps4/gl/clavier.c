@@ -153,6 +153,12 @@ static void texte(const Toile *t, int cx, int cy, int e, const int *s, unsigned 
     int n = longueur(s), x = cx - (n * 6 - 1) * e / 2;
     for(; *s; s++, x += 6 * e) caractere(t, x, cy - 7 * e / 2, e, *s, rgb);
 }
+void clavierTexte(ClavierRect rect, void *ctx, int cx, int cy, int e, const char *u, unsigned int rgb) {
+    Toile t = { rect, ctx };
+    int s[64], n = 0;
+    for(; *u && n < 63; u++) { int c = (unsigned char)*u; if(c >= 0xC0 && (u[1] & 0xC0) == 0x80) c = (c & 31) << 6 | (*++u & 63); s[n++] = c; }
+    s[n] = 0; texte(&t, cx, cy, e, s, rgb);
+}
 static void case_(const Toile *t, int x, int y, int w, int h, int choisie, int active) {
     if(choisie) t->rect(t->ctx, x - 3, y - 3, w + 6, h + 6, 0xFFD83D);
     t->rect(t->ctx, x, y, w, h, choisie ? 0x6A6A78 : active ? 0x3C6FB0 : 0x45454F);

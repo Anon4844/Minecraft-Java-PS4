@@ -34,7 +34,11 @@ public final class Partage {
     }
     public static void parti() { nParti(joueur); }
 
-    /* ---- noms de la 1.8.9 : d'origine, puis avec Forge ---- */
+    /* ---- noms du jeu : ceux de chaque version (relevés par tests/duo/noms.py), ou ceux, toujours les mêmes, que donne Forge ---- */
+    /** Minecraft, GuiScreen, GuiMainMenu, GuiDisconnected, GuiConnecting ; puis les méthodes ; puis les champs. */
+    private static final String[] NOMS = {
+        "1.7.10 bao bdw bee bdf bcx B H a aj d ai a a f n m r", "1.8.9 ave axu aya axh awz A G a ar d aq a a f m o q", "1.9.4 bcd bez bfg ben beg z F a an d am a a f m o r",
+        "1.10.2 bcx bft bga bfh bfa z F a an d am a a f m o r", "1.12.2 bib blk blr bky bkr z F a ao d an a a f m o q" };
     private static Class<?> jeu, ecran, accueil, coupe, connexion;
     private static Method mc, serveur, tourne, licence, afficher;
     private static Method annoncer, reseauDe, entrer;
@@ -45,7 +49,7 @@ public final class Partage {
 
     private static Class<?> classe(String a, String b) throws ClassNotFoundException {
         ClassLoader l = Thread.currentThread().getContextClassLoader();
-        try { return Class.forName(a, false, l); } catch (ClassNotFoundException e) { return Class.forName(b, false, l); }
+        try { return Class.forName(b, false, l); } catch (ClassNotFoundException e) { return Class.forName(a, false, l); }
     }
     private static Method methode(Class<?> c, String a, String b, Class<?>... t) throws NoSuchMethodException {
         Method m;
@@ -58,16 +62,19 @@ public final class Partage {
         f.setAccessible(true); return f;
     }
     private static void preparer() throws Exception {
-        jeu = classe("ave", "net.minecraft.client.Minecraft"); ecran = classe("axu", "net.minecraft.client.gui.GuiScreen");
-        accueil = classe("aya", "net.minecraft.client.gui.GuiMainMenu"); coupe = classe("axh", "net.minecraft.client.gui.GuiDisconnected");
-        connexion = classe("awz", "net.minecraft.client.multiplayer.GuiConnecting");
+        String mcv = System.getProperty("ps4.duo.mc", "1.8.9"); String[] n = null;
+        for (String l : NOMS) if (l.startsWith(mcv + " ")) n = l.split(" ");
+        if (n == null) throw new Exception("version inconnue " + mcv);
+        jeu = classe(n[1], "net.minecraft.client.Minecraft"); ecran = classe(n[2], "net.minecraft.client.gui.GuiScreen");
+        accueil = classe(n[3], "net.minecraft.client.gui.GuiMainMenu"); coupe = classe(n[4], "net.minecraft.client.gui.GuiDisconnected");
+        connexion = classe(n[5], "net.minecraft.client.multiplayer.GuiConnecting");
         Class<?> s = classe("net.minecraft.server.MinecraftServer", "net.minecraft.server.MinecraftServer");
-        mc = methode(jeu, "A", "func_71410_x"); serveur = methode(jeu, "G", "func_71401_C"); afficher = methode(jeu, "a", "func_147108_a", ecran);
-        monde = champ(jeu, "f", "field_71441_e"); vu = champ(jeu, "m", "field_71462_r");
-        tourne = methode(s, "ar", "func_71200_ad"); licence = methode(s, "d", "func_71229_d", boolean.class);
-        reseauDe = methode(s, "aq", "func_147137_ag"); entrer = methode(reseauDe.getReturnType(), "a", "func_151265_a", InetAddress.class, int.class);
-        commun = champ(serveur.getReturnType(), "o", "field_71346_p");
-        bandeau = champ(jeu, "q", "field_71456_v"); annoncer = methode(bandeau.getType(), "a", "func_110326_a", String.class, boolean.class);
+        mc = methode(jeu, n[6], "func_71410_x"); serveur = methode(jeu, n[7], "func_71401_C"); afficher = methode(jeu, n[8], "func_147108_a", ecran);
+        monde = champ(jeu, n[14], "field_71441_e"); vu = champ(jeu, n[15], "field_71462_r");
+        tourne = methode(s, n[9], "func_71200_ad"); licence = methode(s, n[10], "func_71229_d", boolean.class);
+        reseauDe = methode(s, n[11], "func_147137_ag"); entrer = methode(reseauDe.getReturnType(), n[12], "func_151265_a", InetAddress.class, int.class);
+        commun = champ(serveur.getReturnType(), n[16], "field_71346_p");
+        bandeau = champ(jeu, n[17], "field_71456_v"); annoncer = methode(bandeau.getType(), n[13], "func_110326_a", String.class, boolean.class);
         pret = true;
     }
 
@@ -160,10 +167,12 @@ public final class Partage {
         cache = nEtat() != 2;
         if (monde.get(m) != null) { if (essais > 0) { System.out.println("duo: le joueur 2 est dans le monde"); essais = 0; } System.clearProperty(PORT); return; }
         if (essais > 0 && !dit && System.currentTimeMillis() > suite + 3000) { dit = true; photo(e); }
+        // Forge 1.7.10 perd parfois un message à l'entrée et attendrait trente secondes : on frappe de nouveau, le serveur ferme l'ancienne
+        if (connexion.isInstance(e) && essais > 0 && essais < 5 && System.getProperty(PORT) != null && "1.7.10".equals(System.getProperty("ps4.duo.mc")) && System.currentTimeMillis() > suite + 5000) { afficher.invoke(m, accueil.getConstructor().newInstance()); return; }
         if (e == null || connexion.isInstance(e) || !charge && !accueil.isInstance(e)) return;      // hors du monde, seul l’accueil l’attend
         charge = true;
         String p = System.getProperty(PORT);
-        if (p != null && essais < 3) {
+        if (p != null && essais < 5) {
             if (System.currentTimeMillis() < suite) return;
             suite = System.currentTimeMillis() + 3000; essais++;
             System.out.println("duo: le joueur 2 rejoint le port " + p);

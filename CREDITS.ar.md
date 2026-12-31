@@ -13,7 +13,7 @@
 - **خدمة عبر الإنترنت**: لا يُتصل بها إلا عندما يطلب اللاعب ذلك.
 - **يُنزَّل**: يحصل عليه الجهاز أثناء الاستخدام، ولا يوزّعه هذا المشروع.
 
-«لا ترخيص منشور» تعني أننا لم نجد ملف ترخيص في مستودع المشروع في 24 ديسمبر 2026. و«لم يُتحقق منه» تعني أننا لم نتمكن من التحقق.
+«لا ترخيص منشور» تعني أننا لم نجد ملف ترخيص في مستودع المشروع في 24 ديسمبر 2026. و«لم يُتحقق منه» تعني أننا لم نتمكن من التحقق. أُضيفت الأسطر الخاصة بمكتبات مودات Linux، والمودات وحزم المودات الجديدة، وجرى التحقق منها في 31 ديسمبر 2026.
 
 نصوص تراخيص المكونات الموزَّعة موجودة في [jvm/ps4/licences](jvm/ps4/licences/AVIS.txt).
 
@@ -43,6 +43,17 @@
 | [libc++ وlibc++abi](https://libcxx.llvm.org/) (عبر OpenOrbis) | مشروع LLVM | Apache-2.0 مع استثناء LLVM | مُضمَّن | مكتبة C++ |
 | [شهادات Mozilla الجذرية](https://wiki.mozilla.org/CA) | Mozilla | MPL-2.0 | مُضمَّن | التحقق من HTTPS |
 
+## مكتبات لمودات Linux
+
+تحتاج بعض المودات المصنوعة لـ Linux إلى هذه المكتبات. وهي موجودة في `atelier-ps4.pkg`. أما `atelier-ps4-leger.pkg` فينزّلها من «Releases» في هذا المستودع، فقط عندما يحتاجها مود. الملفات غير معدَّلة.
+
+| المشروع | المؤلف | الترخيص | الاستخدام | الدور |
+|---|---|---|---|---|
+| [libstdc++ وlibgcc](https://gcc.gnu.org/) (GCC) | Free Software Foundation ومساهمو GCC | GPL-3.0 مع GCC Runtime Library Exception | مُضمَّن | مكتبات التشغيل لـ C++ وGCC |
+| [Eclipse Temurin](https://adoptium.net/) 17 و21 و25: `libawt`، `libawt_headless`، `libfontmanager`، `libfreetype`، `libinstrument`، `libjli` | Eclipse Adoptium ومساهمو OpenJDK | GPL-2.0 مع استثناء Classpath | مُضمَّن | رسم النص ووكلاء Java لبعض المودات |
+| [HarfBuzz](https://github.com/harfbuzz/harfbuzz) (داخل `libfontmanager`) | مؤلفو HarfBuzz | «Old MIT» | مُضمَّن | تشكيل النص |
+| [FreeType](https://freetype.org/) (`libfreetype`) | David Turner وRobert Wilhelm وWerner Lemberg والمساهمون | ترخيص FreeType أو GPL-2.0 | مُضمَّن | رسم الخطوط |
+
 ## أدوات النوع التجريبي، غير الموجودة في الحزمة المنشورة
 
 | المشروع | المؤلف | الترخيص | الاستخدام | الدور |
@@ -70,6 +81,7 @@
 | [Source Sans Pro](https://github.com/adobe-fonts/source-sans) Semibold | Adobe (Paul D. Hunt) | SIL OFL 1.1 | مُضمَّن (نص المشغّل) |
 | [Noto Sans Arabic وNoto Sans CJK](https://github.com/notofonts) | Google وAdobe | SIL OFL 1.1 | مُضمَّنان (النصوص العربية والصينية واليابانية والكورية في المشغّل) |
 | [DejaVu Sans Mono](https://dejavu-fonts.github.io/) | فريق DejaVu، انطلاقًا من Bitstream Vera | ترخيص Bitstream Vera وDejaVu | مُضمَّن (شاشة التطوير) |
+| [DejaVu Sans](https://dejavu-fonts.github.io/) | فريق DejaVu، انطلاقًا من Bitstream Vera | ترخيص Bitstream Vera وDejaVu | مُضمَّن (رسم النص في بعض المودات) |
 
 ## PS4: الأدوات والبرامج المنزلية
 
@@ -85,6 +97,7 @@
 | [ps4debug](https://github.com/GoldHEN/ps4debug) | GoldHEN | لا ترخيص منشور | مرجع | دراسة |
 | [VCFG](https://github.com/Melnikoff07/vcfg) | Melnikoff07 والمساهمون | MIT | مُكيَّف (المبدأ) | إدارة ملف الإضافات من أجل GnmScale، كما ظهرت في مشغّله |
 | GnmScale | مطوّره (الاسم غير مؤكد) | لم يُتحقق منه | غير مضمَّن | إضافة مستقلة يثبّتها المستخدم |
+| [PS4 Developer wiki](https://www.psdevwiki.com/ps4/) | مساهمو الويكي | لم يُتحقق منه | مرجع | توثيق العتاد والنظام |
 
 ## المحاكي وأدوات البناء
 
@@ -135,6 +148,23 @@
 | [FoamFix](https://github.com/asiekierka/FoamFix) | asie (asiekierka) | لا ترخيص منشور | قياسات الأداء |
 | [Just Enough Items](https://github.com/mezz/JustEnoughItems) | mezz | MIT | تجارب المودات |
 | [Biomes O' Plenty](https://github.com/Glitchfiend/BiomesOPlenty) | Glitchfiend (Adubbz، Amnet، Cheeserolls، Forstride، ted80) | CC BY-NC-ND 4.0 | تجارب المودات |
+| [Distant Horizons](https://gitlab.com/distant-horizons-team/distant-horizons) | jeseibel والمساهمون | LGPL-3.0 | تجربة مكتبات Linux في المودات |
+| [Axiom](https://modrinth.com/mod/axiom) | Moulberry | جميع الحقوق محفوظة | تجربة مكتبات Linux في المودات |
+| [Flashback](https://github.com/Moulberry/Flashback) | Moulberry | جميع الحقوق محفوظة | تجربة مكتبات Linux في المودات |
+| [Physics Mod](https://modrinth.com/mod/physicsmod) | haubna | جميع الحقوق محفوظة | تجربة مكتبات Linux في المودات وحزم المودات |
+| [Caxton](https://gitlab.com/Kyarei/caxton) | flirora | MIT | تجربة مكتبات Linux في المودات |
+
+## حزم المودات التي لُعبت على الجهاز
+
+لا تتضمن الحزمة أيًا من حزم المودات هذه. الترخيص المذكور هو ما يعرضه Modrinth للحزمة، ولكل مود ترخيصه الخاص.
+
+| حزمة المودات | المؤلف | الترخيص | الدور |
+|---|---|---|---|
+| [Fabulously Optimized](https://modrinth.com/modpack/fabulously-optimized) | فريق Fabulously Optimized (robotkoer والمساهمون) | BSD-3-Clause | تجارب التوافق |
+| [Remarkably Optimized](https://modrinth.com/modpack/remarkably) | ThatDeeJay | MIT | تجارب التوافق |
+| [THE DWELLERS](https://modrinth.com/modpack/dwellers-modpack) | Sfenel | CC BY-NC 4.0 | تجارب التوافق |
+| [Vanilla Perfected](https://modrinth.com/modpack/vanilla-perfected) | demonjoeTV | MIT | تجارب التوافق |
+| [Distant Horizons & Iris Shaders](https://modrinth.com/modpack/distant-horizons-iris-shaders) | Piotr_Barcz, SquireDot | جميع الحقوق محفوظة | تجارب التوافق |
 
 ## اللاعبون التجريبيون
 

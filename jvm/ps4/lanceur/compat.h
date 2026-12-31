@@ -4,11 +4,12 @@
 #include <string.h>
 #include <strings.h>
 /* niveau : 1 Cassé à 5 Platine (tests/compatibilite/NIVEAUX.md) ; ips : images par seconde ; monde : secondes du lancement au jeu ;
- * emulateur : essayée dans shadPS4 seulement, à dire avec COMPAT_SHADPS4. */
-typedef struct { const char *mc, *chargeur; int niveau, joues, ips, monde, emulateur; } Compat;
+ * emulateur : essayée dans shadPS4 seulement, à dire avec COMPAT_SHADPS4 ; joueur : une vraie personne y a joué, sinon c'est un parcours
+ * automatique, à dire avec COMPAT_AUTO, et Platine lui est refusé. */
+typedef struct { const char *mc, *chargeur; int niveau, joues, ips, monde, emulateur, joueur; } Compat;
 static const Compat compats[] = {
 #include "compat_table.h"
-    { NULL, NULL, 0, 0, 0, 0, 0 }
+    { NULL, NULL, 0, 0, 0, 0, 0, 0 }
 };
 /* chargeur : « Forge 11.15... », « NeoForge », vide sans mods. NULL si jamais essayé. */
 static inline const Compat *compatDe(const char *mc, const char *chargeur) {
@@ -26,6 +27,7 @@ static inline const char *compatNom(int niveau) {
     return noms[niveau < 0 || niveau > 5 ? 0 : niveau];
 }
 #define COMPAT_SHADPS4 "on shadPS4"       /* tel quel dans toutes les langues */
+#define COMPAT_AUTO "test automatique"      /* à passer à _T() */
 /* D'où vient un niveau (compat.json, partage.h) et combien on peut s'y fier : noms à passer à _T(). */
 enum { COMPAT_CONSOLE, COMPAT_COMMUNAUTE, COMPAT_EMULATEUR, COMPAT_SOURCES };
 static inline const char *compatSourceNom(int source) {

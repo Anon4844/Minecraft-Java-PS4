@@ -16,7 +16,13 @@ if [ ! -e "$T/src/.correctifs" ]; then
 fi
 # nos retouches : capture d'écran ; pas de variable par fil avec une valeur de départ (notre chargeur n'en veut pas)
 P="$T/src/src/egl/drivers/dri2/platform_orbis.c"; grep -q orbis_gl_ecran "$P" || cat "$R/ps4/mesa/capture.c.txt" >> "$P"
+# taille de texture permise : le quart du tas annoncé la bornait à 4096 points, trop peu pour les planches des gros modpacks
+P="$T/src/src/gallium/drivers/radeonsi/gfx/si_gfx_screen.c"; sed -i "s|caps->max_texture_mb = sscreen->info.max_heap_size_kb / 1024 / 4;|caps->max_texture_mb = 512;   /* PS4 : 8192 x 8192 avec ses niveaux */|" "$P"
 P="$T/src/src/mesa/glapi/shared-glapi/core.c"; grep -q 'ps4_sans_valeur' "$P" || perl -0pi -e 's/(__THREAD_INITIAL_EXEC struct _glapi_table \*_mesa_glapi_tls_Dispatch)\s*=[^;]*;/$1; \/* ps4_sans_valeur *\//; s/return _mesa_glapi_tls_Dispatch;/return _mesa_glapi_tls_Dispatch ? _mesa_glapi_tls_Dispatch : (struct _glapi_table *) table_noop_array;/' "$P"
+perl "$R/ps4/mesa/garlic.pl" "$T/src/src/amd/common/ac_orbis_drm.c" || { echo "refusé : garlic.pl"; exit 1; }
+# réserve : une image de plus est refusée (le jeu continue sans elle) avant que le pilote n'ait plus de quoi travailler, ce qui arrêtait tout
+P="$T/src/src/gallium/drivers/radeonsi/si_texture.c"; grep -q ps4_reserve "$P" || perl -0pi -e 's/(   tex = CALLOC_STRUCT_CL\(si_texture\);\n   if \(!tex\)\n      goto error;\n)/   \/* ps4_reserve *\/\n   if (!plane0 && !imported_buf && alloc_size > 65536) {\n      extern int ps4_images_pleines(uint64_t);\n      if (ps4_images_pleines(alloc_size))\n         return NULL;\n   }\n\n$1/ or die "motif absent"' "$P"
+python3 "$R/ps4/mesa/reserve.py" "$T/src" "$R/ps4/mesa/reserve.c.txt" || exit 1
 [ -e "$T/compat/build/liborbis-compat.a" ] && [ "${1:-}" != compat ] || bash "$T/compat/build.sh" --no-check > "$O/compat.txt" 2>&1 || { tail -20 "$O/compat.txt"; exit 1; }
 [ "${1:-}" != compat ] || exit 0
 mkdir -p "$O/cross/lib/pkgconfig"
@@ -29,10 +35,12 @@ export PKG_CONFIG_PATH= PKG_CONFIG_LIBDIR="$O/cross/lib/pkgconfig"
     -Dopengl=true -Dgles1=disabled -Dgles2=disabled -Degl=enabled -Dglx=disabled -Dgbm=disabled -Dglvnd=disabled -Dvideo-codecs= -Dxmlconfig=disabled -Dbuildtype=release -Dplatforms=orbis \
     -Dradeonsi-build-id="$(cat "$T"/src/orbis-port/patches/*.patch | sha1sum | cut -c1-40)" > "$O/config.txt" 2>&1 || { tail -25 "$O/config.txt"; exit 1; }
 [ "${1:-}" != config ] || exit 0
+if command -v ninja > /dev/null; then
 nice ninja -C "$O/obj" -j "${JOBS:-16}" -k 0 > "$O/ninja.txt" 2>&1 || { grep -a 'error:\|FAILED' "$O/ninja.txt" | sort | uniq -c | sort -rn | head -30 | cut -c1-240; exit 1; }
 tail -1 "$O/ninja.txt"
+else python3 "$R/ps4/mesa/sans_ninja.py" "$O/obj"; fi
 # un seul objet, dont seules nos entrées sont visibles : aucun conflit de noms avec Java ni avec nos bibliothèques
-NOMS="eglGetDisplay eglInitialize eglQueryString eglBindAPI eglChooseConfig eglCreateContext eglCreateWindowSurface eglMakeCurrent eglGetProcAddress eglGetError eglSwapBuffers orbis_gl_ecran"
+NOMS="eglGetDisplay eglInitialize eglQueryString eglBindAPI eglChooseConfig eglCreateContext eglCreateWindowSurface eglMakeCurrent eglGetProcAddress eglGetError eglSwapBuffers orbis_gl_ecran ps4_images_mo"
 S="$OO_PS4_TOOLCHAIN"
 clang --target=x86_64-pc-freebsd12-elf -isysroot "$S" -fPIC -O2 -std=gnu11 -D__PS4__ -DPS4 -D__ORBIS__ -D_BSD_SOURCE=1 -DHAVE_PTHREAD -DHAVE_STRUCT_TIMESPEC -isystem "$T/compat/include" -isystem "$S/include" \
     -I"$T/src/include" -I"$T/src/src" -I"$T/src/src/vulkan/wsi" -c "$T/src/src/vulkan/wsi/wsi_orbis.c" -o "$O/wsi.o"

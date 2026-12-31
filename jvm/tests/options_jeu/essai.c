@@ -18,7 +18,7 @@ static char *lire(const char *f, size_t *n) {
 static void mettre(const char *f, const void *t, size_t n) { FILE *s = fopen(f, "wb"); fwrite(t, 1, n, s); fclose(s); }
 static const char *const liees[] = { "cutoutLeaves", "improvedTransparency" };
 static const char *const conseillees[] = { "maxFps", "enableVsync", "renderDistance", "fancyGraphics", "ao", "particles", "renderClouds", "entityShadows",
-    "snooperEnabled", "pauseOnLostFocus", "graphicsMode", "graphicsPreset", "cutoutLeaves", "improvedTransparency", "clouds" };
+    "snooperEnabled", "pauseOnLostFocus", "graphicsMode", "graphicsPreset", "cutoutLeaves", "improvedTransparency", "clouds", "simulationDistance" };
 /* Le fichier sans les lignes des clés données : le reste doit être identique à l'octet près. */
 static char *sans(const char *t, const char *const *cles, int nc) {
     char *o = calloc(1, strlen(t) + 1), *w = o;
@@ -82,7 +82,7 @@ static void instance(const char *racine, const char *id, const char *mc) {
     avant = lire(f, &n0);
     VERIFIE(optionsJeuConseillees(racine, id, mc) == 0, "%s : conseillées", id);
     apres = lire(f, &n1);
-    a = sans(avant, conseillees, 15); b = sans(apres, conseillees, 15);
+    a = sans(avant, conseillees, 16); b = sans(apres, conseillees, 16);
     VERIFIE(strcmp(a, b) == 0, "%s : conseillées touche d'autres lignes", id);
     VERIFIE(optionsJeuConseillees(racine, id, mc) == 0, "%s", id);
     free(avant); avant = lire(f, &n0);
@@ -126,6 +126,18 @@ static void limites(const char *racine) {
     VERIFIE(strcmp(t, "renderDistance:8\r\nfov:0.0\r\nmaxFps:60\r\nao:0\r\ngamma:1.0\r\nrenderClouds:\"true\"\r\nguiScale:0\r\nkey_key.jump:57\r\nparticles:0\r\nparticles:0") == 0,
             "bords :\n%s", t);
     free(t); free(gros);
+    /* distance de simulation : 6 à partir de 1.18, jamais avant, et un choix déjà là reste */
+    snprintf(f, sizeof(f), "%s/.reglages_ps4", d); unlink(f); snprintf(f, sizeof(f), "%s/options.txt", d); unlink(f);
+    VERIFIE(optionsJeuChanger(racine, "bord", "1.17.1", "renderDistance", 1) == 0, "1.17.1");
+    t = lire(f, &n); VERIFIE(!strstr(t, "simulationDistance"), "avant 1.18 : %s", t); free(t);
+    snprintf(f, sizeof(f), "%s/.reglages_ps4", d); unlink(f); snprintf(f, sizeof(f), "%s/options.txt", d); unlink(f);
+    VERIFIE(optionsJeuChanger(racine, "bord", "1.18", "renderDistance", 1) == 0, "1.18");
+    t = lire(f, &n); VERIFIE(strstr(t, "simulationDistance:6\n") != NULL, "1.18 : %s", t); free(t);
+    snprintf(f, sizeof(f), "%s/.reglages_ps4", d); unlink(f); snprintf(f, sizeof(f), "%s/options.txt", d);
+    mettre(f, "simulationDistance:10\n", 22); VERIFIE(optionsJeuChanger(racine, "bord", "26.1.2", "renderDistance", 1) == 0, "26.1.2");
+    t = lire(f, &n); VERIFIE(strstr(t, "simulationDistance:10\n") != NULL, "choix du joueur : %s", t); free(t);
+    VERIFIE(optionsJeuConseillees(racine, "bord", "26.1.2") == 0, "conseillées");
+    t = lire(f, &n); VERIFIE(strstr(t, "simulationDistance:6\n") != NULL, "conseillées demandées : %s", t); free(t);
     snprintf(f, sizeof(f), "%s/options.txt.tmp", d); VERIFIE(access(f, F_OK) != 0, "temporaire resté");
 }
 int main(int c, char **v) {

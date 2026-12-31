@@ -566,4 +566,53 @@ Nothing is coming in: the connection may be down.
 Continue without updating
 Do not turn off the console or close the application.
 If it is interrupted, the current version stays in place.
-Two players on the same console, with Minecraft 1.8.9. This applies to every instance; each one can have its own choice in its options.
+Two players on the same console, with Minecraft 1.7.10 to 1.21.1. This applies to every instance; each one can have its own choice in its options.
+Unfinished installation: install this modpack again to complete it.
+Files not available on Modrinth: %d. The game will not start without them: %s (list: fichiers_manquants.txt)
+Modpack installed, but some files are missing because Modrinth does not have them: %d (see fichiers_manquants.txt)
+Installation to finish
+First launch: Forge prepares the game on the console. It takes several minutes, only once. Do not close the application.
+Preparing the game
+The game will open by itself.
+The game stopped before it could open
+Nothing is lost: start it again. If it keeps happening, Atelier offers a report.
+Starting Java
+Forge: preparing Minecraft
+Forge: adapting Minecraft
+Forge: applying patches
+Searching for mods
+Loading mods
+Opening the game
+The game is loading. This picture may stay still for two minutes, this is normal.
+Recommended mods
+Light mods that help the PS4: memory, startup and frames per second.
+Install and play
+Installs the ticked mods, then starts the game.
+Play without
+Starts the game as it is. This page stays in the instance options.
+Reduces the memory used by blocks and models.
+Shorter startup and less memory.
+Lightens world calculations: creatures, blocks and physics.
+Does not draw what is hidden behind a wall.
+Speeds up the drawing of text, menus and creatures.
+Avoids useless picture calculations.
+Nothing to add: this instance already has the essentials.
+automatic test
+Mods turned off on PS4
+They do not work on PS4 yet: the game opens without them and will be incomplete.
+Fixes for the mods
+Fixes for this instance's mods could not be found: check the network, or install the full PKG.
+GitHub account
+GitHub account linked. Your results will be sent on their own.
+GitHub account removed from the console.
+Link
+Automatic sending
+Silent mode
+Results are sent without showing anything. Their number stays visible here.
+A message tells you after each send.
+Results sent
+GitHub refused the last send. Remove the account, then link it again.
+Your results are public, under this account's name.
+Link your GitHub account so the technical result of each session is sent on its own, without a QR code.
+GitHub refuses this launcher's request.
+Your result has been sent to GitHub. Thank you on behalf of other players!

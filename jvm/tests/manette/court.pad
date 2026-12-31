@@ -1,0 +1,9 @@
+attendre menu
+attendre 8000
+appui bas
+attendre 300
+appui haut
+attendre 300
+appui droite
+attendre 300
+dire fin

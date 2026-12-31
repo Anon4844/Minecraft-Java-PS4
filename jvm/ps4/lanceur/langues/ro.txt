@@ -566,4 +566,53 @@ Nu mai sosește nimic: conexiunea poate fi întreruptă.
 Continuă fără actualizare
 Nu opri consola și nu închide aplicația.
 În caz de întrerupere, rămâne versiunea actuală.
-Doi jucători pe aceeași consolă, cu Minecraft 1.8.9. Se aplică tuturor instanțelor; fiecare poate avea propria alegere în opțiuni.
+Doi jucători pe aceeași consolă, cu Minecraft 1.7.10 – 1.21.1. Se aplică tuturor instanțelor; fiecare poate avea propria alegere în opțiuni.
+Instalare neterminată: instalați din nou acest modpack pentru a o termina.
+Fișiere care nu sunt pe Modrinth: %d. Jocul nu pornește fără ele: %s (listă: fichiers_manquants.txt)
+Modpack instalat, dar lipsesc fișiere care nu sunt pe Modrinth: %d (vezi fichiers_manquants.txt)
+Instalare de terminat
+Prima pornire: Forge pregătește jocul pe consolă. Durează câteva minute, o singură dată. Nu închide aplicația.
+Se pregătește jocul
+Jocul se va deschide singur.
+Jocul s-a oprit înainte să se deschidă
+Nu s-a pierdut nimic: pornește-l din nou. Dacă se întâmplă iar, Atelier propune un raport.
+Pornire Java
+Forge: pregătirea Minecraft
+Forge: adaptarea Minecraft
+Forge: aplicarea corecțiilor
+Se caută modurile
+Se încarcă modurile
+Se deschide jocul
+Jocul se încarcă. Această imagine poate rămâne nemișcată două minute, este normal.
+Moduri recomandate
+Moduri ușoare care ajută PS4: memorie, pornire și imagini pe secundă.
+Instalează și joacă
+Instalează modurile bifate, apoi pornește jocul.
+Joacă fără ele
+Pornește jocul așa cum este. Această pagină rămâne în opțiunile instanței.
+Reduce memoria ocupată de blocuri și modele.
+Pornire mai scurtă și mai puțină memorie.
+Ușurează calculele lumii: creaturi, blocuri și fizică.
+Nu desenează ce este ascuns în spatele unui zid.
+Accelerează afișarea textelor, meniurilor și creaturilor.
+Evită calculele de imagine inutile.
+Nimic de adăugat: această instanță are deja esențialul.
+test automat
+Moduri dezactivate pe PS4
+Nu funcționează încă pe PS4: jocul pornește fără ele și va fi incomplet.
+Corecții pentru moduri
+Corecțiile pentru modurile acestei instanțe nu au fost găsite: verificați rețeaua sau instalați PKG-ul complet.
+Cont GitHub
+Cont GitHub asociat. Rezultatele vor fi trimise singure.
+Contul GitHub a fost eliminat de pe consolă.
+Asociază
+Trimitere automată
+Mod silențios
+Rezultatele sunt trimise fără a afișa nimic. Numărul lor rămâne vizibil aici.
+Un mesaj vă anunță după fiecare trimitere.
+Rezultate trimise
+GitHub a refuzat ultima trimitere. Eliminați contul, apoi asociați-l din nou.
+Rezultatele sunt publice, sub numele acestui cont.
+Asociați contul GitHub pentru ca rezultatul tehnic al fiecărui joc să fie trimis singur, fără cod QR.
+GitHub refuză cererea acestui launcher.
+Rezultatul a fost trimis pe GitHub. Mulțumim în numele celorlalți jucători!

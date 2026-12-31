@@ -1,0 +1,38 @@
+# 1.18 et plus : création, inventaire, menu rapide, F3
+attendre menu
+attendre 110000
+viser 640 354
+attendre 600
+appui croix
+attendre 9000
+dire creation
+viser 354 666
+attendre 600
+appui croix
+attendre 4000
+viser 354 666
+attendre 300
+appui croix
+attendre jeu
+dire monde
+attendre 9000
+appui triangle
+attendre 1500
+appui bas
+attendre 300
+dire case
+appui rond
+attendre jeu
+attendre 800
+appui droite
+attendre 500
+dire menu
+droite 100 0 400
+appui croix
+attendre 1500
+dire f3
+gauche 0 -100 1500
+dire mesure
+attendre 500
+dire pause
+fin
