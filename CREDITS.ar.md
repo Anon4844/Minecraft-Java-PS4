@@ -54,13 +54,6 @@
 | [HarfBuzz](https://github.com/harfbuzz/harfbuzz) (داخل `libfontmanager`) | مؤلفو HarfBuzz | «Old MIT» | مُضمَّن | تشكيل النص |
 | [FreeType](https://freetype.org/) (`libfreetype`) | David Turner وRobert Wilhelm وWerner Lemberg والمساهمون | ترخيص FreeType أو GPL-2.0 | مُضمَّن | رسم الخطوط |
 
-## أدوات النوع التجريبي، غير الموجودة في الحزمة المنشورة
-
-| المشروع | المؤلف | الترخيص | الاستخدام | الدور |
-|---|---|---|---|---|
-| [wolfSSL](https://github.com/wolfSSL/wolfssl) | wolfSSL Inc. | GPL-3.0 أو أحدث | تجارب | HTTPS والتشفير |
-| [wolfSSH](https://github.com/wolfSSL/wolfssh) | wolfSSL Inc. | GPL-3.0 أو أحدث | تجارب | وصول SSH للتطوير |
-
 ## اللعبة وLWJGL والرسوميات
 
 | المشروع | المؤلف | الترخيص | الاستخدام | الدور |
@@ -73,15 +66,6 @@
 | [orbis-compat](https://github.com/orbis-ports/orbis-compat) | Mikołaj Mikołajczyk | MIT، وملف ترويسة واحد بترخيص BSD-3-Clause | مُضمَّن | التوافق مع النظام من أجل Mesa |
 | [orbis-porting-kit](https://github.com/orbis-ports/orbis-porting-kit) | Mikołaj Mikołajczyk | MIT، ونص برمجي للربط بترخيص GPL-3.0 | أداة | إعداد ترجمة Mesa |
 | [توثيق معالج الرسوم من AMD](https://gpuopen.com/) | AMD | لم يُتحقق منه | مرجع | سجلات الشريحة وتعليماتها (GCN) |
-
-## الخطوط
-
-| الخط | المؤلف | الترخيص | الاستخدام |
-|---|---|---|---|
-| [Source Sans Pro](https://github.com/adobe-fonts/source-sans) Semibold | Adobe (Paul D. Hunt) | SIL OFL 1.1 | مُضمَّن (نص المشغّل) |
-| [Noto Sans Arabic وNoto Sans CJK](https://github.com/notofonts) | Google وAdobe | SIL OFL 1.1 | مُضمَّنان (النصوص العربية والصينية واليابانية والكورية في المشغّل) |
-| [DejaVu Sans Mono](https://dejavu-fonts.github.io/) | فريق DejaVu، انطلاقًا من Bitstream Vera | ترخيص Bitstream Vera وDejaVu | مُضمَّن (شاشة التطوير) |
-| [DejaVu Sans](https://dejavu-fonts.github.io/) | فريق DejaVu، انطلاقًا من Bitstream Vera | ترخيص Bitstream Vera وDejaVu | مُضمَّن (رسم النص في بعض المودات) |
 
 ## PS4: الأدوات والبرامج المنزلية
 
@@ -138,22 +122,6 @@
 | [TPSLauncher](https://github.com/joaopradott-spec/TPSLauncher) | joaopradott-spec | لا ترخيص منشور | مرجع | نقل TLauncher إلى PS4؛ فكرة: لوحة مفاتيح تفتح على حقول النص |
 | Roberix Launcher | Minu Studios | الشيفرة المصدرية غير منشورة | مرجع | مشغّل لـ PS4 مبني على CyreneLauncher، دُرس فقط |
 
-## المودات المستخدمة في التجارب
-
-لم يُضمَّن أي من هذه المودات.
-
-| المود | المؤلف | الترخيص | الدور |
-|---|---|---|---|
-| [Entity Culling](https://github.com/tr7zw/EntityCulling) | tr7zw | tr7zw Protective License | قياسات الأداء |
-| [FoamFix](https://github.com/asiekierka/FoamFix) | asie (asiekierka) | لا ترخيص منشور | قياسات الأداء |
-| [Just Enough Items](https://github.com/mezz/JustEnoughItems) | mezz | MIT | تجارب المودات |
-| [Biomes O' Plenty](https://github.com/Glitchfiend/BiomesOPlenty) | Glitchfiend (Adubbz، Amnet، Cheeserolls، Forstride، ted80) | CC BY-NC-ND 4.0 | تجارب المودات |
-| [Distant Horizons](https://gitlab.com/distant-horizons-team/distant-horizons) | jeseibel والمساهمون | LGPL-3.0 | تجربة مكتبات Linux في المودات |
-| [Axiom](https://modrinth.com/mod/axiom) | Moulberry | جميع الحقوق محفوظة | تجربة مكتبات Linux في المودات |
-| [Flashback](https://github.com/Moulberry/Flashback) | Moulberry | جميع الحقوق محفوظة | تجربة مكتبات Linux في المودات |
-| [Physics Mod](https://modrinth.com/mod/physicsmod) | haubna | جميع الحقوق محفوظة | تجربة مكتبات Linux في المودات وحزم المودات |
-| [Caxton](https://gitlab.com/Kyarei/caxton) | flirora | MIT | تجربة مكتبات Linux في المودات |
-
 ## حزم المودات التي لُعبت على الجهاز
 
 لا تتضمن الحزمة أيًا من حزم المودات هذه. الترخيص المذكور هو ما يعرضه Modrinth للحزمة، ولكل مود ترخيصه الخاص.
@@ -193,23 +161,6 @@
 | [RetroArch](https://github.com/libretro/RetroArch) | libretro | GPL-3.0 |
 | [vitaGL](https://github.com/Rinnegatamante/vitaGL) | Rinnegatamante | GPL-3.0 وLGPL-3.0 |
 | [Sodium](https://github.com/CaffeineMC/sodium) | CaffeineMC (jellysquid3) | Polyform Shield 1.0.0 |
-
-## مراجع الواجهة
-
-ألهمت هذه المشاريع والوثائق طريقة عرض المشغّل. ولم يُؤخذ أي من صورها أو مواردها.
-
-| المرجع | المؤلف |
-|---|---|
-| [Playnite](https://playnite.link/) | Josef Nemec (ترخيص MIT) |
-| [ES-DE](https://es-de.org/) | فريق ES-DE |
-| [Modrinth App](https://modrinth.com/app) | Modrinth |
-| [Prism Launcher](https://prismlauncher.org/) | مساهمو Prism Launcher |
-| [مشغّل Minecraft الرسمي](https://www.minecraft.net/) | Mojang |
-| [SKLauncher](https://skmedix.pl/) | skmedix |
-| [TLauncher](https://tlauncher.org/) | TLauncher |
-| [GDLauncher](https://github.com/gorilla-devs/GDLauncher) | gorilla-devs |
-| [إرشادات Xbox لإمكانية الوصول](https://learn.microsoft.com/en-us/gaming/accessibility/) | Microsoft |
-| [WCAG، تباين النص](https://www.w3.org/TR/WCAG21/) | W3C |
 
 ## Minecraft وPlayStation
 

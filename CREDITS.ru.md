@@ -52,13 +52,6 @@
 | [HarfBuzz](https://github.com/harfbuzz/harfbuzz) (внутри `libfontmanager`) | Авторы HarfBuzz | «Old MIT» | Встроено | Формирование текста |
 | [FreeType](https://freetype.org/) (`libfreetype`) | David Turner, Robert Wilhelm, Werner Lemberg и участники | Лицензия FreeType или GPL-2.0 | Встроено | Отрисовка шрифтов |
 
-## Инструменты тестового варианта, отсутствующие в опубликованном пакете
-
-| Проект | Автор | Лицензия | Использование | Роль |
-|---|---|---|---|---|
-| [wolfSSL](https://github.com/wolfSSL/wolfssl) | wolfSSL Inc. | GPL-3.0 или более поздняя | Проверки | HTTPS и шифрование |
-| [wolfSSH](https://github.com/wolfSSL/wolfssh) | wolfSSL Inc. | GPL-3.0 или более поздняя | Проверки | SSH-доступ для разработки |
-
 ## Игра, LWJGL и графика
 
 | Проект | Автор | Лицензия | Использование | Роль |
@@ -71,15 +64,6 @@
 | [orbis-compat](https://github.com/orbis-ports/orbis-compat) | Mikołaj Mikołajczyk | MIT, один заголовочный файл BSD-3-Clause | Встроено | Системная совместимость для Mesa |
 | [orbis-porting-kit](https://github.com/orbis-ports/orbis-porting-kit) | Mikołaj Mikołajczyk | MIT, один скрипт компоновки GPL-3.0 | Инструмент | Конфигурация сборки Mesa |
 | [Документация AMD по GPU](https://gpuopen.com/) | AMD | не проверена | Справочник | Регистры и инструкции чипа (GCN) |
-
-## Шрифты
-
-| Шрифт | Автор | Лицензия | Использование |
-|---|---|---|---|
-| [Source Sans Pro](https://github.com/adobe-fonts/source-sans) Semibold | Adobe (Paul D. Hunt) | SIL OFL 1.1 | Встроен (текст лаунчера) |
-| [Noto Sans Arabic и Noto Sans CJK](https://github.com/notofonts) | Google и Adobe | SIL OFL 1.1 | Встроены (арабский, китайский, японский и корейский тексты лаунчера) |
-| [DejaVu Sans Mono](https://dejavu-fonts.github.io/) | Команда DejaVu, на основе Bitstream Vera | Лицензия Bitstream Vera и DejaVu | Встроен (экран разработки) |
-| [DejaVu Sans](https://dejavu-fonts.github.io/) | Команда DejaVu, на основе Bitstream Vera | Лицензия Bitstream Vera и DejaVu | Встроен (отрисовка текста некоторых модов) |
 
 ## PS4: инструменты и homebrew
 
@@ -136,22 +120,6 @@
 | [TPSLauncher](https://github.com/joaopradott-spec/TPSLauncher) | joaopradott-spec | лицензия не опубликована | Справочник | Порт TLauncher на PS4; идея: клавиатура, открывающаяся на текстовых полях |
 | Roberix Launcher | Minu Studios | исходный код не опубликован | Справочник | Лаунчер для PS4 на основе CyreneLauncher, только изучен |
 
-## Моды, использованные при проверках
-
-Ни один из этих модов не включён.
-
-| Мод | Автор | Лицензия | Роль |
-|---|---|---|---|
-| [Entity Culling](https://github.com/tr7zw/EntityCulling) | tr7zw | tr7zw Protective License | Замеры производительности |
-| [FoamFix](https://github.com/asiekierka/FoamFix) | asie (asiekierka) | лицензия не опубликована | Замеры производительности |
-| [Just Enough Items](https://github.com/mezz/JustEnoughItems) | mezz | MIT | Проверки модов |
-| [Biomes O' Plenty](https://github.com/Glitchfiend/BiomesOPlenty) | Glitchfiend (Adubbz, Amnet, Cheeserolls, Forstride, ted80) | CC BY-NC-ND 4.0 | Проверки модов |
-| [Distant Horizons](https://gitlab.com/distant-horizons-team/distant-horizons) | jeseibel и участники | LGPL-3.0 | Проверка библиотек Linux из модов |
-| [Axiom](https://modrinth.com/mod/axiom) | Moulberry | Все права защищены | Проверка библиотек Linux из модов |
-| [Flashback](https://github.com/Moulberry/Flashback) | Moulberry | Все права защищены | Проверка библиотек Linux из модов |
-| [Physics Mod](https://modrinth.com/mod/physicsmod) | haubna | Все права защищены | Проверка библиотек Linux из модов и модпаков |
-| [Caxton](https://gitlab.com/Kyarei/caxton) | flirora | MIT | Проверка библиотек Linux из модов |
-
 ## Модпаки, в которые играли на консоли
 
 Ни один из этих модпаков не входит в пакет. Указана лицензия, которую Modrinth показывает для модпака; у каждого мода остаётся своя.
@@ -191,23 +159,6 @@
 | [RetroArch](https://github.com/libretro/RetroArch) | libretro | GPL-3.0 |
 | [vitaGL](https://github.com/Rinnegatamante/vitaGL) | Rinnegatamante | GPL-3.0 и LGPL-3.0 |
 | [Sodium](https://github.com/CaffeineMC/sodium) | CaffeineMC (jellysquid3) | Polyform Shield 1.0.0 |
-
-## Ориентиры для интерфейса
-
-Эти проекты и документы вдохновили оформление лаунчера. Их изображения и ресурсы не заимствованы.
-
-| Ориентир | Автор |
-|---|---|
-| [Playnite](https://playnite.link/) | Josef Nemec (лицензия MIT) |
-| [ES-DE](https://es-de.org/) | Команда ES-DE |
-| [Modrinth App](https://modrinth.com/app) | Modrinth |
-| [Prism Launcher](https://prismlauncher.org/) | Участники Prism Launcher |
-| [Официальный лаунчер Minecraft](https://www.minecraft.net/) | Mojang |
-| [SKLauncher](https://skmedix.pl/) | skmedix |
-| [TLauncher](https://tlauncher.org/) | TLauncher |
-| [GDLauncher](https://github.com/gorilla-devs/GDLauncher) | gorilla-devs |
-| [Рекомендации Xbox по доступности](https://learn.microsoft.com/en-us/gaming/accessibility/) | Microsoft |
-| [WCAG, контраст текста](https://www.w3.org/TR/WCAG21/) | W3C |
 
 ## Minecraft и PlayStation
 

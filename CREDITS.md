@@ -52,13 +52,6 @@ Some mods made for Linux need these libraries. They are in `atelier-ps4.pkg`. `a
 | [HarfBuzz](https://github.com/harfbuzz/harfbuzz) (inside `libfontmanager`) | The HarfBuzz authors | "Old MIT" | Bundled | Text shaping |
 | [FreeType](https://freetype.org/) (`libfreetype`) | David Turner, Robert Wilhelm, Werner Lemberg and contributors | FreeType License or GPL-2.0 | Bundled | Font rendering |
 
-## Tools of the test variant, absent from the published package
-
-| Project | Author | License | Use | Role |
-|---|---|---|---|---|
-| [wolfSSL](https://github.com/wolfSSL/wolfssl) | wolfSSL Inc. | GPL-3.0 or later | Testing | HTTPS and encryption |
-| [wolfSSH](https://github.com/wolfSSL/wolfssh) | wolfSSL Inc. | GPL-3.0 or later | Testing | SSH access for development |
-
 ## Game, LWJGL and graphics
 
 | Project | Author | License | Use | Role |
@@ -71,15 +64,6 @@ Some mods made for Linux need these libraries. They are in `atelier-ps4.pkg`. `a
 | [orbis-compat](https://github.com/orbis-ports/orbis-compat) | Mikołaj Mikołajczyk | MIT, one BSD-3-Clause header | Bundled | System compatibility for Mesa |
 | [orbis-porting-kit](https://github.com/orbis-ports/orbis-porting-kit) | Mikołaj Mikołajczyk | MIT, one GPL-3.0 linker script | Tool | Mesa build configuration |
 | [AMD GPU documentation](https://gpuopen.com/) | AMD | not verified | Reference | Registers and instructions of the chip (GCN) |
-
-## Fonts
-
-| Font | Author | License | Use |
-|---|---|---|---|
-| [Source Sans Pro](https://github.com/adobe-fonts/source-sans) Semibold | Adobe (Paul D. Hunt) | SIL OFL 1.1 | Bundled (launcher text) |
-| [Noto Sans Arabic and Noto Sans CJK](https://github.com/notofonts) | Google and Adobe | SIL OFL 1.1 | Bundled (Arabic, Chinese, Japanese and Korean text of the launcher) |
-| [DejaVu Sans Mono](https://dejavu-fonts.github.io/) | DejaVu team, based on Bitstream Vera | Bitstream Vera and DejaVu license | Bundled (development screen) |
-| [DejaVu Sans](https://dejavu-fonts.github.io/) | DejaVu team, based on Bitstream Vera | Bitstream Vera and DejaVu license | Bundled (text drawing for some mods) |
 
 ## PS4: tools and homebrew
 
@@ -136,22 +120,6 @@ Three other teams have brought Minecraft Java to the PS4. None of their files is
 | [TPSLauncher](https://github.com/joaopradott-spec/TPSLauncher) | joaopradott-spec | no published license | Reference | Port of TLauncher to PS4; idea: keyboard opening on text fields |
 | Roberix Launcher | Minu Studios | source code not published | Reference | PS4 launcher based on CyreneLauncher, studied only |
 
-## Mods used for testing
-
-None of these mods is included.
-
-| Mod | Author | License | Role |
-|---|---|---|---|
-| [Entity Culling](https://github.com/tr7zw/EntityCulling) | tr7zw | tr7zw Protective License | Performance measurements |
-| [FoamFix](https://github.com/asiekierka/FoamFix) | asie (asiekierka) | no published license | Performance measurements |
-| [Just Enough Items](https://github.com/mezz/JustEnoughItems) | mezz | MIT | Mod testing |
-| [Biomes O' Plenty](https://github.com/Glitchfiend/BiomesOPlenty) | Glitchfiend (Adubbz, Amnet, Cheeserolls, Forstride, ted80) | CC BY-NC-ND 4.0 | Mod testing |
-| [Distant Horizons](https://gitlab.com/distant-horizons-team/distant-horizons) | jeseibel and contributors | LGPL-3.0 | Testing the Linux libraries of mods |
-| [Axiom](https://modrinth.com/mod/axiom) | Moulberry | All rights reserved | Testing the Linux libraries of mods |
-| [Flashback](https://github.com/Moulberry/Flashback) | Moulberry | All rights reserved | Testing the Linux libraries of mods |
-| [Physics Mod](https://modrinth.com/mod/physicsmod) | haubna | All rights reserved | Testing the Linux libraries of mods and modpacks |
-| [Caxton](https://gitlab.com/Kyarei/caxton) | flirora | MIT | Testing the Linux libraries of mods |
-
 ## Modpacks played on console
 
 None of these modpacks is included. The license is the one shown on Modrinth for the pack; each mod keeps its own.
@@ -191,23 +159,6 @@ No code was taken from them.
 | [RetroArch](https://github.com/libretro/RetroArch) | libretro | GPL-3.0 |
 | [vitaGL](https://github.com/Rinnegatamante/vitaGL) | Rinnegatamante | GPL-3.0 and LGPL-3.0 |
 | [Sodium](https://github.com/CaffeineMC/sodium) | CaffeineMC (jellysquid3) | Polyform Shield 1.0.0 |
-
-## Interface references
-
-These projects and documents inspired the look of the launcher. None of their images or assets is reused.
-
-| Reference | Author |
-|---|---|
-| [Playnite](https://playnite.link/) | Josef Nemec (MIT license) |
-| [ES-DE](https://es-de.org/) | ES-DE team |
-| [Modrinth App](https://modrinth.com/app) | Modrinth |
-| [Prism Launcher](https://prismlauncher.org/) | Prism Launcher contributors |
-| [Official Minecraft Launcher](https://www.minecraft.net/) | Mojang |
-| [SKLauncher](https://skmedix.pl/) | skmedix |
-| [TLauncher](https://tlauncher.org/) | TLauncher |
-| [GDLauncher](https://github.com/gorilla-devs/GDLauncher) | gorilla-devs |
-| [Xbox Accessibility Guidelines](https://learn.microsoft.com/en-us/gaming/accessibility/) | Microsoft |
-| [WCAG, text contrast](https://www.w3.org/TR/WCAG21/) | W3C |
 
 ## Minecraft and PlayStation
 

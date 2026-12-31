@@ -52,13 +52,6 @@
 | [HarfBuzz](https://github.com/harfbuzz/harfbuzz)（在 `libfontmanager` 中） | HarfBuzz 作者 | “Old MIT” | 内置 | 文字排版 |
 | [FreeType](https://freetype.org/)（`libfreetype`） | David Turner、Robert Wilhelm、Werner Lemberg 及贡献者 | FreeType 许可证或 GPL-2.0 | 内置 | 字体渲染 |
 
-## 测试变体使用的工具（发布的安装包中没有）
-
-| 项目 | 作者 | 许可证 | 用途 | 作用 |
-|---|---|---|---|---|
-| [wolfSSL](https://github.com/wolfSSL/wolfssl) | wolfSSL Inc. | GPL-3.0 或更高版本 | 测试 | HTTPS 和加密 |
-| [wolfSSH](https://github.com/wolfSSL/wolfssh) | wolfSSL Inc. | GPL-3.0 或更高版本 | 测试 | 开发用 SSH 访问 |
-
 ## 游戏、LWJGL 和图形
 
 | 项目 | 作者 | 许可证 | 用途 | 作用 |
@@ -71,15 +64,6 @@
 | [orbis-compat](https://github.com/orbis-ports/orbis-compat) | Mikołaj Mikołajczyk | MIT，一个头文件为 BSD-3-Clause | 内置 | Mesa 的系统兼容层 |
 | [orbis-porting-kit](https://github.com/orbis-ports/orbis-porting-kit) | Mikołaj Mikołajczyk | MIT，一个链接脚本为 GPL-3.0 | 工具 | Mesa 的编译配置 |
 | [AMD 的 GPU 文档](https://gpuopen.com/) | AMD | 未核实 | 参考 | 芯片（GCN）的寄存器和指令 |
-
-## 字体
-
-| 字体 | 作者 | 许可证 | 用途 |
-|---|---|---|---|
-| [Source Sans Pro](https://github.com/adobe-fonts/source-sans) Semibold | Adobe（Paul D. Hunt） | SIL OFL 1.1 | 内置（启动器文字） |
-| [Noto Sans Arabic 和 Noto Sans CJK](https://github.com/notofonts) | Google 和 Adobe | SIL OFL 1.1 | 内置（启动器的阿拉伯文、中文、日文和韩文） |
-| [DejaVu Sans Mono](https://dejavu-fonts.github.io/) | DejaVu 团队，基于 Bitstream Vera | Bitstream Vera 和 DejaVu 许可证 | 内置（开发界面） |
-| [DejaVu Sans](https://dejavu-fonts.github.io/) | DejaVu 团队，基于 Bitstream Vera | Bitstream Vera 和 DejaVu 许可证 | 内置（部分模组的文字绘制） |
 
 ## PS4：工具与自制软件
 
@@ -136,22 +120,6 @@
 | [TPSLauncher](https://github.com/joaopradott-spec/TPSLauncher) | joaopradott-spec | 未发布许可证 | 参考 | TLauncher 在 PS4 上的移植；思路：在文本框上弹出键盘 |
 | Roberix Launcher | Minu Studios | 源代码未公开 | 参考 | 基于 CyreneLauncher 的 PS4 启动器，仅作研究 |
 
-## 测试中使用的模组
-
-这些模组均未包含在内。
-
-| 模组 | 作者 | 许可证 | 作用 |
-|---|---|---|---|
-| [Entity Culling](https://github.com/tr7zw/EntityCulling) | tr7zw | tr7zw Protective License | 性能测量 |
-| [FoamFix](https://github.com/asiekierka/FoamFix) | asie（asiekierka） | 未发布许可证 | 性能测量 |
-| [Just Enough Items](https://github.com/mezz/JustEnoughItems) | mezz | MIT | 模组测试 |
-| [Biomes O' Plenty](https://github.com/Glitchfiend/BiomesOPlenty) | Glitchfiend（Adubbz、Amnet、Cheeserolls、Forstride、ted80） | CC BY-NC-ND 4.0 | 模组测试 |
-| [Distant Horizons](https://gitlab.com/distant-horizons-team/distant-horizons) | jeseibel 及贡献者 | LGPL-3.0 | 测试模组的 Linux 库 |
-| [Axiom](https://modrinth.com/mod/axiom) | Moulberry | 保留所有权利 | 测试模组的 Linux 库 |
-| [Flashback](https://github.com/Moulberry/Flashback) | Moulberry | 保留所有权利 | 测试模组的 Linux 库 |
-| [Physics Mod](https://modrinth.com/mod/physicsmod) | haubna | 保留所有权利 | 测试模组的 Linux 库和整合包 |
-| [Caxton](https://gitlab.com/Kyarei/caxton) | flirora | MIT | 测试模组的 Linux 库 |
-
 ## 在主机上玩过的整合包
 
 这些整合包均未包含在内。所列许可证为 Modrinth 上整合包标注的许可证；每个模组保留各自的许可证。
@@ -191,23 +159,6 @@
 | [RetroArch](https://github.com/libretro/RetroArch) | libretro | GPL-3.0 |
 | [vitaGL](https://github.com/Rinnegatamante/vitaGL) | Rinnegatamante | GPL-3.0 和 LGPL-3.0 |
 | [Sodium](https://github.com/CaffeineMC/sodium) | CaffeineMC（jellysquid3） | Polyform Shield 1.0.0 |
-
-## 界面设计参考
-
-以下项目和文档启发了启动器的界面呈现。我们没有沿用它们的任何图片或资源。
-
-| 参考 | 作者 |
-|---|---|
-| [Playnite](https://playnite.link/) | Josef Nemec（MIT 许可证） |
-| [ES-DE](https://es-de.org/) | ES-DE 团队 |
-| [Modrinth App](https://modrinth.com/app) | Modrinth |
-| [Prism Launcher](https://prismlauncher.org/) | Prism Launcher 贡献者 |
-| [Minecraft 官方启动器](https://www.minecraft.net/) | Mojang |
-| [SKLauncher](https://skmedix.pl/) | skmedix |
-| [TLauncher](https://tlauncher.org/) | TLauncher |
-| [GDLauncher](https://github.com/gorilla-devs/GDLauncher) | gorilla-devs |
-| [Xbox 无障碍指南](https://learn.microsoft.com/en-us/gaming/accessibility/) | Microsoft |
-| [WCAG，文字对比度](https://www.w3.org/TR/WCAG21/) | W3C |
 
 ## Minecraft 和 PlayStation
 
