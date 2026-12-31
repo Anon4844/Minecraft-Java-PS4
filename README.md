@@ -346,3 +346,5 @@ The code of this project is distributed under the GPL-2.0 license or, at your op
 This project is not affiliated with, approved or supported by Mojang, Microsoft or Sony. Minecraft is a trademark of Mojang and Microsoft. PlayStation, PS4 and DualShock are trademarks of Sony.
 
 The project provides no game files. The software is provided without warranty. Using a modified console is your own responsibility.
+
+If you're not okay with the usage of LLMs, please understand that this project is fully made by Silicium. Only my ideas and advice are human inputs in this process.
