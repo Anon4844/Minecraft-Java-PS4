@@ -273,7 +273,7 @@ Messungen vom 24. bis 28. Dezember 2026 auf zwei PS4 (Systemsoftware 12.00 und 1
 |---|---|---|
 | [ShadPS4](https://github.com/shadps4-emu/shadPS4) | Emulator, auf dem PC | |
 | PS4 Fat (Aeolia A2, 0x10300) | 12.00 mit GoldHEN | Festplatte, 500 GB |
-| PS4 Slim | 14.00 mit GoldHEN | Festplatte mit 5400 U/min, 250 GB |
+| PS4 Slim (Belize2 A0, 0x40100) | 14.00 mit GoldHEN | Festplatte mit 5400 U/min, 250 GB |
 
 Die PS4 Pro wurde nie getestet.
 
