@@ -273,7 +273,7 @@
 |---|---|---|
 | [ShadPS4](https://github.com/shadps4-emu/shadPS4) | PC 上的模拟器 | |
 | PS4 Fat (Aeolia A2, 0x10300) | 12.00，装有 GoldHEN | 机械硬盘，500 GB |
-| PS4 Slim | 14.00，装有 GoldHEN | 5400 转机械硬盘，250 GB |
+| PS4 Slim (Belize2 A0, 0x40100) | 14.00，装有 GoldHEN | 5400 转机械硬盘，250 GB |
 
 从未在 PS4 Pro 上测试过。
 
