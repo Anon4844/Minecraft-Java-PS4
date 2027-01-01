@@ -273,7 +273,7 @@ Minecraft Java Edition, которая целиком работает на PS4 
 |---|---|---|
 | [ShadPS4](https://github.com/shadps4-emu/shadPS4) | Эмулятор, на ПК | |
 | PS4 Fat (Aeolia A2, 0x10300) | 12.00 с GoldHEN | Жёсткий диск, 500 ГБ |
-| PS4 Slim | 14.00 с GoldHEN | Жёсткий диск 5400 об/мин, 250 ГБ |
+| PS4 Slim (Belize2 A0, 0x40100) | 14.00 с GoldHEN | Жёсткий диск 5400 об/мин, 250 ГБ |
 
 PS4 Pro ни разу не проверялась.
 
